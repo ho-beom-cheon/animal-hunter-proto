@@ -51,6 +51,12 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .quest .bar{height:1.4cqw;background:#d8c49a;border-radius:99px;margin-top:.8cqw;overflow:hidden}
 .quest .bar i{display:block;height:100%;width:0;background:#6fbf4a;transition:width .3s}
 #speedBtn{position:absolute;right:2cqw;top:calc(15cqw + var(--sat));z-index:50;font-size:3.6cqw}
+/* 좌측 상단 마을 주민 원정 버튼 (퀘스트 아래) */
+#expBtn{position:absolute;left:2cqw;top:calc(25.5cqw + var(--sat));z-index:50;height:11.5cqw;min-width:27cqw;padding:0 2.6cqw;border-radius:99px;border:.6cqw solid #b8e986;background:linear-gradient(#2e6b34,#17401d);color:#eaffd0;font-family:inherit;font-weight:900;font-size:3.6cqw;line-height:1.15;box-shadow:0 3px 8px #0008;cursor:pointer;white-space:nowrap;text-align:left}
+#expBtn small{display:block;font-size:max(2.7cqw,10px);color:#c8f0a8}
+#expBtn.live{animation:expPulse 1s ease-in-out infinite alternate}
+@keyframes expPulse{from{box-shadow:0 0 0 0 rgba(140,230,90,0),0 3px 8px #0008}to{box-shadow:0 0 0 1.6cqw rgba(140,230,90,.45),0 3px 8px #0008}}
+#stage.editing #expBtn{display:none}
 /* 우측 상단 보스레이드 버튼 (배속 버튼 아래) */
 #raidBtn{position:absolute;right:2cqw;top:calc(28.5cqw + var(--sat));z-index:50;height:11.5cqw;min-width:27cqw;padding:0 2.6cqw;border-radius:99px;border:.6cqw solid #ffd75e;background:linear-gradient(#8a2a1a,#5c1708);color:#ffe9b0;font-family:inherit;font-weight:900;font-size:3.6cqw;line-height:1.15;box-shadow:0 3px 8px #0008;cursor:pointer;white-space:nowrap}
 #raidBtn small{display:block;font-size:max(2.7cqw,10px);color:#ffd0c8}
@@ -117,7 +123,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .badge{position:absolute;right:-.6cqw;top:-.8cqw;width:3.4cqw;height:3.4cqw;border-radius:50%;background:#ff4b3a;border:.4cqw solid #fff;display:none}
 .badge.show{display:block}
 /* 습득·안내 알림: 좌측 상단(퀘스트 아래)에 쌓여서 표시 */
-#toast{position:absolute;left:2cqw;top:calc(25cqw + var(--sat));z-index:200;display:flex;flex-direction:column;align-items:flex-start;gap:1.4cqw;pointer-events:none;max-width:72%}
+#toast{position:absolute;left:2cqw;top:calc(38.5cqw + var(--sat));z-index:200;display:flex;flex-direction:column;align-items:flex-start;gap:1.4cqw;pointer-events:none;max-width:72%}
 #toast .note{background:#fff8e6;border:.6cqw solid #9a6a33;border-radius:3cqw;padding:1.8cqw 3cqw;font-weight:900;box-shadow:0 8px 24px #0007;text-align:left;font-size:max(3.1cqw,12px);line-height:1.35;opacity:0;transform:translateX(-3cqw);transition:opacity .25s,transform .25s}
 #toast .note.show{opacity:1;transform:none}
 /* 패널 */
@@ -234,7 +240,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .hcard.dragsrc{opacity:.35}
 #dragGhost{position:absolute;z-index:300;pointer-events:none;transform:translate(-50%,-60%) rotate(-3deg) scale(1.06);box-shadow:0 10px 24px #0008}
 /* 저장 실패 경고 */
-#saveWarn{position:absolute;left:2cqw;top:calc(27cqw + var(--sat));z-index:55;display:none;min-height:11cqw;border:.5cqw solid #fff;border-radius:2.6cqw;background:#c0392b;color:#fff;font-family:inherit;font-weight:900;font-size:max(3cqw,12px);padding:1cqw 2.6cqw;cursor:pointer}
+#saveWarn{position:absolute;left:2cqw;top:calc(38.5cqw + var(--sat));z-index:55;display:none;min-height:11cqw;border:.5cqw solid #fff;border-radius:2.6cqw;background:#c0392b;color:#fff;font-family:inherit;font-weight:900;font-size:max(3cqw,12px);padding:1cqw 2.6cqw;cursor:pointer}
 #saveWarn.show{display:block}
 /* 가로 모드(터치 기기) 회전 안내 */
 #rotate{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;text-align:center;background:#14220f;color:#ffe9b0;font-size:20px;font-weight:900;line-height:1.7;padding:24px}
@@ -268,6 +274,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
  <button class="iconbtn" data-act="open" data-arg="settings" aria-label="설정">⚙</button>
 </div>
 <div class="quest"><span id="questText"></span><div class="bar"><i id="questBar"></i></div></div>
+<button id="expBtn" data-act="open" data-arg="expedition" aria-label="마을 주민 원정">🧭 주민 원정<small id="expSub">원정 보내기</small></button>
 <button class="iconbtn" id="speedBtn" data-act="speed">1×</button>
 <button id="raidBtn" data-act="open" data-arg="raid" aria-label="보스 레이드">👑 보스레이드<small id="raidSub">현황 보기</small></button>
 <div id="sheet"></div>
@@ -470,7 +477,7 @@ const RAID_MIN_RATE=.03; // 보스·네임드 레이드 인정 최소 데미지:
 const namedT={farleft:rnd(25,45),left:rnd(18,35),right:rnd(25,45),farright:rnd(30,50)}; // 네임드 랜덤 등장 타이머
 
 const newState=()=>({gold:500,gems:100,kills:0,quest:{n:0,goal:10,done:0},speed:1,auto:false,
- b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1,weapon:1,board:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,mob:1,visitor:null,skins:[],items:{},jobsDone:0,t:Date.now()});
+ b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1,weapon:1,board:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,mob:1,visitor:null,skins:[],items:{},jobsDone:0,expedition:null,expDone:0,expLast:'',t:Date.now()});
 
 /* ---------- 계산식 ---------- */
 function bagCap(l){return 7+Math.floor(l/2);}
@@ -618,6 +625,7 @@ function waypoint(u,tx,ty){
 function separateHeroes(dt){
  for(let i=0;i<heroes.length;i++)for(let j=i+1;j<heroes.length;j++){
   const a=heroes[i],b=heroes[j];
+  if(a.state==='expedition'||b.state==='expedition')continue;
   if(a.state==='facility'&&b.state==='facility')continue;
   let dx=b.x-a.x,dy=(b.y-a.y)*1.7,d=Math.hypot(dx,dy);
   if(d>=6)continue;
@@ -742,6 +750,7 @@ function removeHero(h){
  save();
 }
 function setAssign(h,a){
+ if(h.state==='expedition')return; // 원정 중에는 배치 변경 불가
  h.d.assign=a;h.target=null;
  if(a!=='village'&&h.d.job&&h.d.job.side!==a)h.d.job=null; // 다른 사냥터 의뢰는 반납하고 다음 귀환 때 새로 수령
  if(h.state!=='return'&&h.state!=='facility'){
@@ -1002,6 +1011,7 @@ const BUSY={trade:'흥정 중…',food:'우물우물…',hospital:'치료 중…
 const CHAT=['오늘도 평화롭다~','장비 바꾸고 싶다','숲에 가고 싶다','촌장님 안녕!','날씨 좋다'];
 
 function updateHero(h,dt){
+ if(h.state==='expedition')return; // 원정 중: 마을·사냥터에 없음
  const d=h.d,walk=17;
  tickBubble(h,dt);
  if(h.state==='hunt'){
@@ -1155,12 +1165,77 @@ function render(){
  if(visitor)place(visitor);
 }
 
+/* ---------- 마을 주민 원정 (좌측 상단) ----------
+   주민 최대 3명을 목적지로 보내면 그동안 마을·사냥터에서 사라지고,
+   시간이 지나면 광장으로 귀환하며 골드·보석·재료·경험치를 가져온다.
+   종료 시각은 벽시계로 저장돼 게임을 꺼도 원정은 진행된다. */
+const EXPEDITIONS={
+ near:{name:'가까운 숲',icon:'🌲',sec:60,rec:1,gold:120,gems:1,items:2,xp:30,pool:['herb','wood','hide','stone']},
+ valley:{name:'안개 계곡',icon:'🏞️',sec:180,rec:10,gold:450,gems:3,items:4,xp:90,pool:['iron','crystal','stone','bless','herb']},
+ peak:{name:'먼 설산',icon:'🏔️',sec:600,rec:20,gold:1800,gems:8,items:7,xp:240,pool:['crystal','ancient','darkfang','stone','guard','bless']}};
+let expDest='near';const expSel=new Set();
+const expMembers=()=>S.expedition?heroes.filter(h=>S.expedition.members.includes(h.d.name)):[];
+const expLeft=()=>S.expedition?Math.max(0,(S.expedition.endsAt-Date.now())/1000):0;
+const fmtTime=sec=>{sec=Math.ceil(sec);return sec>=3600?`${Math.floor(sec/3600)}시간 ${Math.floor(sec%3600/60)}분`:sec>=60?`${Math.floor(sec/60)}분 ${String(sec%60).padStart(2,'0')}초`:`${sec}초`;};
+function expReward(destKey,list){
+ const d=EXPEDITIONS[destKey],n=Math.max(1,list.length);
+ const avg=list.length?list.reduce((a,h)=>a+powerLv(h.d)+h.d.grade*2,0)/list.length:1;
+ return {gold:Math.round(d.gold*(.7+.3*n)*(1+avg*.05)*rewardMul()),
+  gems:d.gems+n-1,items:d.items+n-1,xp:d.xp,
+  chance:Math.round(clamp(70+(avg-d.rec)*4,45,97))};
+}
+function ensureExpSel(){
+ for(const name of[...expSel])if(!heroes.some(h=>h.d.name===name))expSel.delete(name);
+ if(!expSel.size)[...heroes].sort((a,b)=>powerLv(b.d)+b.d.grade*2-powerLv(a.d)-a.d.grade*2)
+  .slice(0,3).forEach(h=>expSel.add(h.d.name));
+}
+function applyExpeditionAway(){
+ for(const h of expMembers()){h.state='expedition';h.target=null;h.queue=[];h.el.style.display='none';
+  for(const e of enemies)if(e.aggro===h)e.aggro=null;}
+}
+function startExpedition(){
+ if(S.expedition)return;
+ ensureExpSel();
+ const list=heroes.filter(h=>expSel.has(h.d.name)).slice(0,3);
+ if(!list.length)return toast('원정 보낼 주민을 골라주세요');
+ if(list.length>=heroes.length)return toast('마을을 지킬 주민이 최소 1명은 남아야 해요');
+ const d=EXPEDITIONS[expDest];
+ S.expedition={dest:expDest,members:list.map(h=>h.d.name),endsAt:Date.now()+d.sec*1000};
+ applyExpeditionAway();save();
+ toast(`🧭 원정대 출발! ${d.icon} ${d.name} · ${list.map(h=>h.d.name).join(', ')} · ${fmtTime(d.sec)} 뒤 귀환`,true);
+}
+function finishExpedition(){
+ const ex=S.expedition;if(!ex)return;
+ const d=EXPEDITIONS[ex.dest]||EXPEDITIONS.near,list=expMembers();
+ const r=expReward(ex.dest,list),ok=Math.random()*100<r.chance;
+ const gold=ok?r.gold:Math.round(r.gold*.4),gems=ok?r.gems:0;
+ const itemN=ok?r.items:Math.ceil(r.items/2),got={};
+ for(let i=0;i<itemN;i++){const id=pick(d.pool);got[id]=(got[id]||0)+1;S.items[id]=(S.items[id]||0)+1;}
+ const drops=Object.entries(got).map(([id,c])=>`${ITEMS[id][0]}${ITEMS[id][1]}×${c}`).join(' ');
+ list.forEach((h,i)=>{const hd=h.d;
+  h.el.style.display='';h.x=h.tx=142+i*8;h.y=h.ty=GATE_Y;h.px=h.x;h.py=h.y;
+  h.state='wander';h.wait=1;h.target=null;h.queue=[];
+  hd.sat=clamp(hd.sat-25,0,100);hd.sta=clamp(hd.sta-30,0,100);
+  hd.mood=clamp(hd.mood+(ok?10:-5),0,100);
+  if(!ok)h.hp=Math.max(1,h.hp-h.maxHp*.1);
+  bubble(h,ok?'원정 다녀왔어!':'힘들었지만 돌아왔어…',3);
+  gainXp(h,ok?r.xp:Math.round(r.xp/2));});
+ S.expedition=null;S.expDone=(S.expDone||0)+1;
+ S.expLast=`${d.icon} ${d.name} ${ok?'원정 성공':'원정 고전'} · +${fmt(gold)} 골드${gems?`, 보석 +${gems}`:''}${drops?', '+drops:''}`;
+ addGold(gold);if(gems)addGems(gems);hud();save();
+ toast(`🧭 원정대 귀환! ${S.expLast}`,true);
+}
+
 /* ---------- HUD ---------- */
 function hud(){
  $('gold').textContent=fmt(S.gold);$('gems').textContent=fmt(S.gems);
  const q=S.quest;$('questText').textContent=`사냥 목표 ${q.n} / ${q.goal} · ${fmt(questReward())}G`;$('questBar').style.width=Math.min(100,q.n/q.goal*100)+'%';
 }
 function slowHud(){
+ if(S.expedition&&expLeft()<=0)finishExpedition();
+ const expBtn=$('expBtn');
+ if(expBtn){expBtn.classList.toggle('live',!!S.expedition);
+  $('expSub').textContent=S.expedition?`${EXPEDITIONS[S.expedition.dest].icon} 귀환까지 ${fmtTime(expLeft())}`:'원정 보내기';}
  const centers=[[150,-50],[50,50],[150,50],[250,50],[150,150]];
  let idx=0,best=1e9;
  centers.forEach(([cx,cy],i)=>{const d=Math.hypot(cam+50-cx,camY-cy);if(d<best){best=d;idx=i;}});
@@ -1191,7 +1266,7 @@ const btn=(label,act,arg='',cls='')=>`<button class="b ${cls}" data-act="${act}"
 const bar=(label,v,color,text)=>`<div class="stat"><span>${label}</span><div class="bar"><i style="width:${clamp(v,0,100)}%;background:${color}"></i></div><em>${text??Math.round(v)}</em></div>`;
 const gradeChip=g=>`<span class="grade${gradeCls(g)}" style="color:${GRADES[g].color}">${GRADES[g].name}</span>`;
 const PLACE={farleft:'설원 사냥터',left:'숲 사냥터',village:'마을 대기',right:'깊은 숲',farright:'용암 사냥터'};
-const STATE={hunt:'사냥 중',toField:'사냥터로 이동',return:'마을 복귀 중',facility:'시설 이용 중',wander:'마을 산책'};
+const STATE={hunt:'사냥 중',toField:'사냥터로 이동',return:'마을 복귀 중',facility:'시설 이용 중',wander:'마을 산책',expedition:'🧭 원정 중'};
 const assignBtns=(h,short)=>['farleft','left','village','right','farright'].map(a=>btn(short?{farleft:'설원',left:'숲',village:'마을',right:'깊은 숲',farright:'용암'}[a]:PLACE[a],'assign',h.uid+':'+a,h.d.assign===a?'on':'')).join('');
 
 // 직업별 장비 [아이콘, 이름]. 장비 등급은 헌터 등급, 강화는 대장간 수치
@@ -1385,6 +1460,29 @@ const PANELS={
   return ['👑 보스 레이드',
   `<div class="sub">사냥터마다 보스가 주기적으로 출현해요. <b>레이드 시작</b>을 누르면 헌터 전원이 그 사냥터로 집합하고 화면이 보스에게 이동해요.<br>보상: 골드 + 보석·재료·강화템 7~10개 · 최대 체력의 ${Math.round(RAID_MIN_RATE*100)}% 이상 데미지를 넣은 헌터만 레이드 인정</div>${rows}`];
  },
+ expedition(){
+  const ex=S.expedition;
+  if(ex){const d=EXPEDITIONS[ex.dest],list=expMembers(),r=expReward(ex.dest,list);
+   const total=d.sec,left=expLeft();
+   return ['🧭 마을 주민 원정',
+   `<div class="sub"><b>${d.icon} ${d.name}</b> 원정 중 · 귀환까지 <b>${fmtTime(left)}</b></div>
+   <div class="stat"><span>진행</span><div class="bar"><i style="width:${clamp((1-left/total)*100,0,100)}%;background:#6fbf4a"></i></div><em>${Math.round(clamp((1-left/total)*100,0,100))}%</em></div>
+   ${list.map(h=>heroLine(h,'🧭 원정 중')).join('')}
+   <div class="sub" style="margin-top:2cqw">예상 보상: <span class="coin"></span> ${fmt(r.gold)} · 보석 ${r.gems} · 재료·강화템 ${r.items}개 · 경험치 ${r.xp} (성공률 ${r.chance}%)<br>귀환하면 광장에 도착하고 보상은 자동으로 지급돼요. 게임을 꺼도 원정은 진행돼요.</div>`];}
+  ensureExpSel();
+  const list=heroes.filter(h=>expSel.has(h.d.name)),r=expReward(expDest,list);
+  const dests=Object.entries(EXPEDITIONS).map(([k,d])=>
+   `<div class="row"><div class="nm">${d.icon} ${d.name}<small>${fmtTime(d.sec)} · 권장 Lv.${d.rec} · 골드·보석·재료·경험치</small></div>${btn(expDest===k?'선택됨':'선택','expDest',k,expDest===k?'on':'')}</div>`).join('');
+  const members=[...heroes].sort((a,b)=>powerLv(b.d)+b.d.grade*2-powerLv(a.d)-a.d.grade*2).map(h=>{
+   const on=expSel.has(h.d.name);
+   return `<div class="row"><div class="nm" data-act="hero" data-arg="${h.uid}">${gradeChip(h.d.grade)}${h.d.name}<small>Lv.${h.d.lv} · ${SPECIES[h.d.sp].job} · ${STATE[h.state]}</small></div>${btn(on?'🧭 원정대':'넣기','expPick',h.d.name,on?'on':'')}</div>`;}).join('');
+  return ['🧭 마을 주민 원정',
+  `<div class="sub">주민 최대 3명을 보내면 그동안 마을·사냥터에서 사라지고, 시간이 지나면 보상을 들고 귀환해요. (완료 ${S.expDone||0}회)${S.expLast?`<br>최근: ${S.expLast}`:''}</div>
+  <div>🗺️ 목적지</div>${dests}
+  <div style="margin-top:2cqw">🧭 원정대 ${list.length}/3명</div>${members}
+  <div class="sub" style="margin-top:2cqw">예상 보상: <span class="coin"></span> ${fmt(r.gold)} · 보석 ${r.gems} · 재료·강화템 ${r.items}개 · 경험치 ${r.xp} · 성공률 ${r.chance}%<br>실패하면 보상이 줄고 주민들이 지쳐서 돌아와요.</div>
+  <div class="btns">${btn(list.length?`🧭 ${EXPEDITIONS[expDest].name}(으)로 출발 (${fmtTime(EXPEDITIONS[expDest].sec)})`:'주민을 골라주세요','expStart','',list.length&&list.length<heroes.length?'gold':'off')}</div>`];
+ },
  settings(){
   return ['설정',
   `<div class="sub">${saveError?`<b style="color:#c0392b">⚠ ${saveError}</b><br>`:'자동 저장 중 (5초마다, 직전 백업 보관)<br>'}처치 ${fmt(S.kills)}마리<br>자리를 비우면 최대 8시간까지 오프라인 보상이 쌓여요.</div>
@@ -1447,6 +1545,7 @@ const ACT={
  speed:()=>{toggleSpeed();},
  hero:a=>openSheet('hero',+a),
  assign:a=>{const [id,to]=a.split(':'),h=heroes.find(x=>x.uid===+id);if(!h)return;
+  if(h.state==='expedition')return toast(`${h.d.name}은(는) 원정 중이에요`);
   setAssign(h,to);const rec={right:10,farleft:20,farright:30}[to];toast(`${h.d.name} · ${PLACE[to]}`+(rec&&h.d.lv<rec-2&&!h.d.reb?` (권장 Lv.${rec}, 위험해요!)`:''));save();},
  all:a=>{heroes.forEach(h=>setAssign(h,a));toast(`모두 · ${PLACE[a]}`);save();},
  raidGo:side=>{if(!SIDES.includes(side))return;
@@ -1459,6 +1558,7 @@ const ACT={
   if(h.d.lv<REBIRTH_LV)return toast(`Lv.${REBIRTH_LV}부터 환생할 수 있어요`);rebirth(h);},
  find:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;closeSheet();goCam(h.x-50,h.y-5);ring(h.x,h.y,'#fff27a',26);},
  fire:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;
+  if(h.state==='expedition')return toast(`${h.d.name}은(는) 원정 중이에요`);
   if(heroes.length<=1)return toast('마지막 헌터는 보낼 수 없어요');
   if(confirmKey!=='fire'+a){confirmKey='fire'+a;return;}
   removeHero(h);closeSheet();toast(`${h.d.name}, 잘 가!`);},
@@ -1480,6 +1580,11 @@ const ACT={
  recruit,
  dismiss:()=>{if(S.visitor&&S.visitor.paid&&confirmKey!=='dismiss'){confirmKey='dismiss';return;}
   dismissVisitor();closeSheet();save();},
+ expDest:k=>{if(EXPEDITIONS[k])expDest=k;},
+ expPick:name=>{if(expSel.has(name))expSel.delete(name);
+  else if(expSel.size>=3)toast('원정대는 최대 3명까지예요');
+  else expSel.add(name);},
+ expStart:()=>{startExpedition();},
  soon:()=>toast('결제 기능은 준비 중이에요'),
  auto:()=>{S.auto=!S.auto;save();},
  mob:a=>{S.mob=+a;applyMobLevel();save();},
@@ -1529,7 +1634,7 @@ function endCardDrag(e,cancel){
  if(cancel)return;
  if(!d.moved)return openSheet('hero',d.uid); // 그냥 누르면 상세 정보
  const to=d.over?.dataset.zone,h=heroes.find(x=>x.uid===d.uid);
- if(h&&to&&to!==h.d.assign){
+ if(h&&to&&to!==h.d.assign&&h.state!=='expedition'){
   setAssign(h,to);
   const rec={right:10,farleft:20,farright:30}[to];
   toast(`${h.d.name} · ${PLACE[to]}`+(rec&&h.d.lv<rec-2&&!h.d.reb?` (권장 Lv.${rec}, 위험해요!)`:''));
@@ -1727,6 +1832,9 @@ function parseSave(text){
   if(s.visitor&&!(okHero(s.visitor.d)&&num(s.visitor.life)))s.visitor=null;
   if(!num(s.tier))s.tier=0;
   if(![0,1,2].includes(s.mob))s.mob=1;
+ if(!(s.expedition&&EXPEDITIONS[s.expedition.dest]&&num(s.expedition.endsAt)&&Array.isArray(s.expedition.members)
+   &&s.expedition.members.length&&s.expedition.members.every(n=>s.heroes.some(h=>h.name===n))))s.expedition=null;
+ if(!num(s.expDone))s.expDone=0;if(typeof s.expLast!=='string')s.expLast='';
   s.layout=fixLayout(s.layout);
   // 모르는 스킨·안 산 스킨은 정리
   s.skins=Array.isArray(s.skins)?[...new Set(s.skins.filter(id=>Object.hasOwn(SKINS,id)))]:[];
@@ -1784,6 +1892,7 @@ function init(){
  applyLayout();
  // 예전 저장에 없는 필드 채우기
  S.heroes.forEach(d=>spawnHero(Object.assign(d,{...HERO_DEFAULTS,...d})));
+ applyExpeditionAway(); // 원정 중인 주민은 화면에서 빼고, 시간 지났으면 slowHud가 귀환 처리
  syncTier();
  if(S.visitor)spawnVisitor(S.visitor.paid,S.visitor);
  for(const side of SIDES)for(let i=0;i<MOB_LEVELS[S.mob].n;i++)makeEnemy(side,side==='left'?rollFoe(side):FOES[side][i%FOES[side].length],false);
