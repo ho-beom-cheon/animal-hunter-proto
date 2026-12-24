@@ -112,8 +112,10 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .menu.on{background:linear-gradient(#a9742f,#6b4423);border-color:#ffe98a}
 .badge{position:absolute;right:-.6cqw;top:-.8cqw;width:3.4cqw;height:3.4cqw;border-radius:50%;background:#ff4b3a;border:.4cqw solid #fff;display:none}
 .badge.show{display:block}
-#toast{position:absolute;left:50%;top:calc(27cqw + var(--sat));transform:translateX(-50%) translateY(-10px);z-index:200;background:#fff8e6;border:.6cqw solid #9a6a33;border-radius:3cqw;padding:2cqw 3.4cqw;font-weight:900;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 8px 24px #0007;text-align:center;width:max-content;max-width:90%;font-size:3.2cqw}
-#toast.show{opacity:1;transform:translateX(-50%)}
+/* 습득·안내 알림: 좌측 상단(퀘스트 아래)에 쌓여서 표시 */
+#toast{position:absolute;left:2cqw;top:calc(25cqw + var(--sat));z-index:200;display:flex;flex-direction:column;align-items:flex-start;gap:1.4cqw;pointer-events:none;max-width:72%}
+#toast .note{background:#fff8e6;border:.6cqw solid #9a6a33;border-radius:3cqw;padding:1.8cqw 3cqw;font-weight:900;box-shadow:0 8px 24px #0007;text-align:left;font-size:max(3.1cqw,12px);line-height:1.35;opacity:0;transform:translateX(-3cqw);transition:opacity .25s,transform .25s}
+#toast .note.show{opacity:1;transform:none}
 /* 패널 */
 #sheet{position:absolute;left:2.4cqw;right:2.4cqw;bottom:calc(34cqw + var(--sab));z-index:90;background:rgba(255,248,230,.98);border:.6cqw solid #9a6a33;border-radius:4cqw;box-shadow:0 10px 30px #000a;display:none;max-height:min(110cqw,calc(100% - 62cqw - var(--sat) - var(--sab)));flex-direction:column}
 #sheet.show{display:flex}
@@ -527,9 +529,10 @@ function shoot(from,target,kind,cb){
 /* ---------- 재화 ---------- */
 function addGold(n,u){S.gold+=n;if(u&&n>=1)pop(u,'+'+fmt(n)+' 골드');hud();}
 function addGems(n){S.gems+=n;hud();}
-let toastTimer;
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');
- clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400);}
+function toast(msg){const box=$('toast');const n=document.createElement('div');n.className='note';n.textContent=msg;box.appendChild(n);
+ while(box.children.length>4)box.firstChild.remove();
+ requestAnimationFrame(()=>n.classList.add('show'));
+ setTimeout(()=>{n.classList.remove('show');setTimeout(()=>n.remove(),280);},2600);}
 
 /* ---------- 헌터 ---------- */
 function rollGrade(premium){
