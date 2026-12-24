@@ -584,9 +584,9 @@ function shoot(from,target,kind,cb){
 /* ---------- 재화 ---------- */
 function addGold(n,u){S.gold+=n;if(u&&n>=1)pop(u,'+'+fmt(n)+' 골드');hud();}
 function addGems(n){S.gems+=n;hud();}
-/* 왼쪽 알림은 중요한 것만: 보스·네임드 출현/토벌, 달성·환생·마을 레벨업·영입,
+/* 왼쪽 알림은 중요한 것만: 보스·네임드 출현/토벌, 환생·마을 레벨업·영입,
    그리고 골드 부족 같은 경고. 재료 판매·배치·속도 전환 같은 일상 습득/조작 안내는 띄우지 않는다. */
-const TOAST_IMPORTANT=/토벌|출현|달성|환생|난이도 상승|마을 Lv|영입|스킨 획득|부족|정원|⚠|손상|위험해요|떠나요|결제 기능은 준비 중|실패|복사할 수 없는|중단|마지막 헌터|방문 중인 헌터가 없어요|2배속: 마을|헌터를 눌러보고/;
+const TOAST_IMPORTANT=/토벌|출현|환생 가능|환생|난이도 상승|마을 Lv|영입|스킨 획득|부족|정원|⚠|손상|위험해요|떠나요|결제 기능은 준비 중|실패|복사할 수 없는|중단|마지막 헌터|방문 중인 헌터가 없어요|2배속: 마을|헌터를 눌러보고/;
 function toast(msg,important){if(!important&&!TOAST_IMPORTANT.test(msg))return;
  const box=$('toast');const n=document.createElement('div');n.className='note';n.textContent=msg;box.appendChild(n);
  while(box.children.length>4)box.firstChild.remove();
@@ -754,7 +754,7 @@ function killEnemy(h,e){
  if(q.n>=q.goal){
   const reward=questReward();
   q.n=0;q.done++;q.goal=Math.min(50,10+q.done*5);
-  addGold(reward);addGems(3);toast(`사냥 목표 달성! +${fmt(reward)} 골드, 보석 +3`);
+  addGold(reward);addGems(3); /* 사냥 목표 보상은 알림 없이 지급 (자잘한 알림 제거) */
  }
  hud();
 }
