@@ -53,6 +53,12 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .r-brazier.l{left:24%}.r-brazier.r{left:76%}
 @keyframes rflame{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.14) translateY(-.6cqw)}}
 .road{position:absolute;pointer-events:none;border-radius:99px;opacity:.78;background:radial-gradient(circle at 50% 40%,#e6c98f 0 1.2cqw,transparent 2.4cqw) 0 0/8cqw 7cqw,linear-gradient(90deg,transparent,#dcbc7e 18% 82%,transparent);box-shadow:inset 0 0 2.4cqw rgba(146,104,48,.55)}
+/* 레이드 길: 마을 북쪽 문에서 동쪽으로, 전당 서쪽 입구까지 이어지는 돌길 (헌터는 이 길로만 오감) */
+.raid-road{position:absolute;pointer-events:none;border-radius:2.2cqw;background:repeating-linear-gradient(90deg,rgba(255,213,106,.14) 0 .5cqw,transparent .5cqw 7cqw),repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 .45cqw,transparent .45cqw 5.5cqw),linear-gradient(180deg,#4c3a68,#35254e 55%,#281a3e);box-shadow:inset 0 .65cqw 0 rgba(255,213,106,.8),inset 0 -.65cqw 0 rgba(255,213,106,.8),inset .65cqw 0 0 rgba(255,213,106,.35),inset -.65cqw 0 0 rgba(255,213,106,.35),0 1cqw 2.2cqw rgba(0,0,0,.5)}
+.raid-road.v{background:repeating-linear-gradient(0deg,rgba(255,213,106,.14) 0 .5cqw,transparent .5cqw 7cqw),repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 .45cqw,transparent .45cqw 5.5cqw),linear-gradient(90deg,#4c3a68,#35254e 55%,#281a3e);box-shadow:inset .65cqw 0 0 rgba(255,213,106,.8),inset -.65cqw 0 0 rgba(255,213,106,.8),0 1cqw 2.2cqw rgba(0,0,0,.5)}
+/* 전당 서쪽 입구 기둥 + 화로 */
+.raid-gate{position:absolute;pointer-events:none;width:3.4cqw;height:9cqw;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;border-radius:1cqw;background:repeating-linear-gradient(90deg,#241638 0 22%,#4c3870 22% 48%,#6a5296 48% 66%,#2c1c48 66%);border:.45cqw solid #c9973f;box-shadow:0 1.2cqw 2cqw rgba(0,0,0,.6);z-index:60}
+.raid-gate::before{content:'🔥';position:absolute;left:50%;top:-4.6cqw;transform:translateX(-50%);font-size:4.6cqw;filter:drop-shadow(0 0 1.8cqw rgba(255,150,50,.95));animation:rflame 1.1s ease-in-out infinite alternate}
 .plaza{position:absolute;pointer-events:none;border:none;border-radius:50%/58% 62% 38% 42%;background:radial-gradient(30cqw 14cqw at 32% 38%,#ecd3a0 0 52%,transparent 74%),radial-gradient(circle at 50% 40%,#e8cd96 0 1.6cqw,transparent 3cqw) 0 0/9cqw 8cqw,#dec08a;box-shadow:inset 0 0 4cqw rgba(150,110,52,.6),0 1cqw 3cqw rgba(60,40,10,.35)}
 .lot{position:absolute;border:none;border-radius:21% 27% 19% 25%/33% 38% 29% 35%;box-shadow:0 2.2cqw 3.4cqw rgba(20,36,8,.55),inset 0 -2cqw 3cqw rgba(30,50,14,.35);background-repeat:no-repeat;background-color:#7fb24c;cursor:pointer;transform-origin:50% 100%}
 .wall,.wallh{display:none}
@@ -434,6 +440,12 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
  <div class="zone hunt deep" style="left:66.667%;top:29.333%;width:33.333%;height:41.334%"></div>
  <div class="zone hunt lava" style="left:1.667%;top:66.667%;width:96.667%"></div>
  <div class="zone hunt ruler" style="left:66.667%;top:0"><div class="r-dais"></div><div class="r-carpet"></div><div class="r-pillar l"></div><div class="r-pillar r"></div><div class="r-banner l"></div><div class="r-banner r"></div><div class="r-throne"></div><div class="r-brazier l"></div><div class="r-brazier r"></div></div>
+ <!-- 레이드 길: 마을 북쪽 문(x180,y-16) → 동쪽 → 북쪽 → 전당 서쪽 입구(x240,y-48) → 붉은 융단 -->
+ <div class="raid-road" style="left:48.333%;top:26.667%;width:17.222%;height:2.667%"></div>
+ <div class="raid-road v" style="left:63.333%;top:16%;width:2.222%;height:12%"></div>
+ <div class="raid-road" style="left:63.333%;top:16%;width:8.889%;height:2.667%"></div>
+ <div class="raid-gate" style="left:66.667%;top:15.667%"></div>
+ <div class="raid-gate" style="left:66.667%;top:19.333%"></div>
  <div id="town"></div>
  <div class="wall" style="left:32.778%;top:29.333%;height:20.667%"></div><div class="wall" style="left:32.778%;top:54.333%;height:16.333%"></div>
  <div class="wall" style="left:67.222%;top:29.333%;height:20.667%"></div><div class="wall" style="left:67.222%;top:54.333%;height:16.333%"></div>
@@ -620,7 +632,7 @@ const inVillage=(x,y)=>x>116&&x<244&&y>-12&&y<112; // 마을 경계: 마을(x118
 // 사냥터별 마을 출입문 [사냥터쪽, 마을쪽]
 const GATES={farleft:[[180,-16],[180,-8]],left:[[112,GATE_Y],[124,GATE_Y]],
  right:[[248,GATE_Y],[236,GATE_Y]],farright:[[180,116],[180,108]],
- ruler:[[236,-16],[180,-8]]}; // 지배자 전용 사냥터: 북쪽 문 밖 통로(y=-16)를 거쳐 우측 상단으로
+ ruler:[[240,-48],[232,-48]]}; // 지배자 전용 사냥터 입구: 레이드 길 끝 전당 서쪽 문 (마을 북쪽 문→동쪽 길→북쪽 길→입구)
 const regionOf=(x,y)=>inVillage(x,y)?'village':y<=-12?(x>236?'ruler':'farleft'):y>=112?'farright':x<=116?'left':'right';
 /* 적 종류: [스프라이트, 이름, 레벨, 크기, 색 필터, 체력배수, 공격배수] */
 const FOES={
@@ -1000,17 +1012,29 @@ function gatePoint(side,idx,lane,dir){ // dir: 1=마을→사냥터, -1=사냥�
 }
 function waypoint(u,tx,ty){
  const here=regionOf(u.x,u.y),there=regionOf(tx,ty),lane=u.lane||0;
- if(there==='ruler'&&here!=='ruler'){ // 전용 사냥터로: 북쪽 문 밖 통로를 거쳐 우측 상단으로
-  if(here==='farleft')return u.x<230?[236,-16+lane*.3]:[tx,ty]; // 설원 남쪽 통로에서 동쪽으로
-  if(here==='right')return u.y>-16?[clamp(u.x,250,346),-16+lane*.3]:[tx,ty]; // 깊은 숲에서 북쪽으로
-  if(here==='village'){ // 가운데 길 -> 북쪽 문 -> 통로
+ if(there==='ruler'&&here!=='ruler'){ // 전용 사냥터로: 레이드 길로만 들어감 (마을 북쪽 문→동쪽 길→북쪽 길→서쪽 입구→융단)
+  const ly=-16+lane*.3,ey=-48+lane*.3; // 길 차선 (마주 오는 헌터와 안 겹치게)
+  if(u.x>=229&&u.y<=-44)return [256,ey]; // 입구 앞: 융단을 따라 전당 안으로
+  if(u.x>=229&&u.y<=-8)return [232+lane*.3,ey]; // 북쪽 길: 입구 높이까지 북행 (모퉁이까지 와서 꺾음)
+  if(u.y>=-24&&u.y<=-8&&u.x>=168)return u.x>238?[232+lane*.3,ly]:[232+lane*.3,ly]; // 동쪽 길 위: 모퉁이까지 동행 (동쪽에서 왔으면 서행으로 합류)
+  if(here==='farleft'&&u.x>=168)return [clamp(u.x,180,232),ly]; // 설원 동쪽: 남쪽 길로 내려와 합류
+  if(here==='village'&&u.y<=-6&&u.x>=168)return [clamp(u.x,180,232),ly]; // 마을 북쪽 가장자리: 길로 바로 합류
+  if(here==='village'){ // 가운데 길 -> 북쪽 문 -> 레이드 길 시작점
    if(Math.abs(u.x-(180+lane))>6)return [180+lane,Math.min(u.y,GATE_Y)];
-   return u.y>-14?[180+lane,-16]:[236,-16+lane*.3];}
-  // 숲·용암에서는 자기 문으로 마을에 먼저 들어간 뒤 아래 마을 경로를 탐
+   return [180+lane,ly];}
+  if(here==='farleft')return [180+lane,ly]; // 설원 서쪽: 북쪽 문 앞 길 시작점으로
+  // 숲·깊은 숲·용암에서는 자기 문으로 마을에 먼저 들어간 뒤 위 마을 경로를 탐
  }
- if(here==='ruler'&&there!=='ruler'){ // 전용 사냥터에서 나가기: 서쪽 통로로 빠져나감
-  if(u.x>238)return [236,-16+lane*.3];
-  return [180+lane,-16]; // 이후 설원 지역 판정으로 북쪽 문을 통해 마을로
+ if(here==='ruler'&&there!=='ruler'){ // 전용 사냥터에서 나가기: 들어온 레이드 길을 거꾸로 따라 나감
+  const ly=-16-lane*.3,ey=-48-lane*.3; // 귀환 차선은 반대쪽
+  if(u.x>238)return [232-lane*.3,ey]; // 융단·입구를 빠져나와 북쪽 길 모퉁이로
+  if(u.y<-24)return [232-lane*.3,ly]; // 북쪽 길을 남행
+  if(u.x>186)return [180-lane,ly]; // 동쪽 길을 서행해 북쪽 문 앞으로
+  return [180-lane,-8]; // 이후 설원 지역 판정으로 북쪽 문을 통해 마을로
+ }
+ if(here==='farleft'&&there!=='ruler'&&there!=='farleft'&&u.x>=224&&u.y<=-8){ // 레이드 길에서 나가는 중이면 길 따라 북쪽 문 앞까지
+  if(u.y<-24)return [232-lane*.3,-16-lane*.3]; // 북쪽 길 남행
+  if(u.x>186)return [180-lane,-16-lane*.3]; // 동쪽 길 서행
  }
  if(here===there){
   if(here==='village'&&Math.abs(u.y-ty)>3)return Math.abs(u.x-(180+lane))>6?[180+lane,u.y]:[180+lane,ty];
@@ -2508,7 +2532,7 @@ const PANELS={
    <p>사냥터는 숲(Lv.1~10) · 깊은 숲(Lv.10~20) · 설원(Lv.20~30) · 용암(Lv.30~40) 네 곳이에요. 권장 레벨보다 낮은 헌터를 보내면 위험해요. 사냥터마다 작은 동상이 하나씩 있어요. 동상을 누르면 그 사냥터 몬스터 수가 쉬움 5마리 → 보통 9마리 → 어려움 14마리 순으로 바뀌고, 어려움에서 쉬움으로 내려오면 30초 동안 다시 바꿀 수 없어요. 난이도는 좌측 제일 상단의 ⚔️ 난이도 버튼을 눌러 쉬움 1부터 악몽 10까지 60단계로 세세하게 고를 수 있어요. 해금은 헌터 중 최대 환생 횟수 기준이라 환생 1회 헌터가 있으면 보통, 5회면 악몽까지 열려요. 환생해도 지금 난이도는 자동으로 오르지 않으니 직접 올려주세요. 단계가 오를수록 적 체력·공격과 보상이 조금씩 올라요.</p>
    <p>적은 육식동물들이에요. 가끔 이름이 붙은 네임드 몬스터가 랜덤하게 나타나고, 사냥터마다 필드 보스가 주기적으로 출현해요. 네임드 이상은 종별 스킬을 써요 — 늑대 달빛 울부짖음, 여우 그림자 분신, 뱀 독니 분사, 멧돼지 대지 돌진. 시전 예고가 뜰 때 기절시키면 스킬이 중단돼요. 보스는 체력이 30% 이하가 되면 광폭화해요.</p>
    <p>보상은 골드와 함께 재료·강화템이 나와요. 일반 몬스터 1~3개, 네임드 4~6개, 보스 7~10개이고, 실제 아이템이 막타 헌터의 가방(50칸)에 들어가요. 가방이 차면 더 쌓이지 않으니 거래소에 들러 팔아야 해요. 보석은 일반 몬스터가 주지 않고 네임드 3개, 보스 6개, 지배자 12개를 줘요.</p>`)
-  +sec('🔱 지배자 레이드',`<p>필드 보스와 별개로, 우측 상단 보스 전용 사냥터에만 지배자급 보스가 있어요. 마을에는 나타나지 않아요. 지배자 도전 버튼을 누르면 헌터 전원이 전용 사냥터로 이동해 제한 시간 안에 토벌해야 해요.</p>
+  +sec('🔱 지배자 레이드',`<p>필드 보스와 별개로, 우측 상단 보스 전용 사냥터에만 지배자급 보스가 있어요. 마을에는 나타나지 않아요. 지배자 도전 버튼을 누르면 헌터 전원이 마을 북쪽 문에서 전당 서쪽 입구까지 이어진 레이드 길을 따라 전용 사냥터로 이동해 제한 시간 안에 토벌해야 해요. 토벌하거나 물러날 때도 같은 길로 돌아와요.</p>
    <p>난이도가 오르면 지배자가 교체돼요: 쉬움 대지의 지배자 고르막, 보통 달빛의 지배자 루나르크, 어려움 심연의 지배자 네르갈, 매우 어려움 환영의 지배자 미라쥬, 지옥 지옥의 지배자 헬바르크, 악몽 종말의 지배자 아포피스. 보상은 골드와 보석 12개·재료·강화템 11~15개예요. 지배자가 스킬을 쓸 때마다 그 기운이 마을 건물 하나의 내구도를 조금씩 깎아요.</p>
    <p>보스·네임드·지배자 레이드에서는 최대 체력의 3% 이상 데미지를 넣은 헌터만 인정돼요. 옆에 서 있기만 하거나 막타만 친 헌터는 제외돼요.</p>`)
   +sec('🧭 주민 원정',`<p>좌측 상단 주민 원정에서 주민 최대 3명을 목적지로 보내요. 가까운 숲 1분, 안개 계곡 3분, 먼 설산 10분이에요. 원정 중에는 마을·사냥터에서 사라지고, 귀환하면 광장에 도착하며 골드·보석·재료·경험치가 자동으로 지급돼요. 성공률에 따라 고전하면 보상이 줄고 지쳐서 돌아와요. 게임을 꺼도 원정은 벽시계로 진행돼요. 마을을 지킬 1명은 남아야 출발할 수 있어요.</p>`)
@@ -2811,7 +2835,11 @@ addEventListener('blur',()=>{touches.clear();drag=pinch=null;world.classList.rem
 /* ---------- 맵 장식: 나무·덤불·바위·꽃 (각진 경계 대신 자연 경계) ---------- */
 {let seed=20261224;const srnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
  const decoEl=$('deco');
- const put=(cls,x,y,sc)=>{const d=document.createElement('div');d.className='deco '+cls;
+ const put=(cls,x,y,sc)=>{ // 레이드 길(동쪽 길·북쪽 길·서쪽 입구) 위에는 나무·덤불을 심지 않음
+  if(y>26.4&&y<29.2&&x>47.5&&x<66.5)return;
+  if(x>62.4&&x<66.6&&y>14.8&&y<29.2)return;
+  if(x>=66.6&&x<70.5&&y>14.8&&y<19.8)return;
+  const d=document.createElement('div');d.className='deco '+cls;
   d.style.left=x+'%';d.style.top=y+'%';d.style.transform=`translate(-50%,-100%) scale(${(sc||1).toFixed(2)},${((sc||1)*1.19).toFixed(2)})`;
   d.style.zIndex=Math.round(y*3);decoEl.appendChild(d);};
  // 사냥터 둘레에 나무 울타리처럼 둘러 경계를 자연스럽게
