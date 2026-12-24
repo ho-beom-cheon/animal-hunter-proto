@@ -251,7 +251,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
  <div class="area wild" style="left:0;top:0;width:100%;height:100%"></div>
  <div class="area wild snow" style="left:33.333%;top:0;width:33.334%;height:33.333%"></div>
  <div class="area wild" style="left:0;top:33.333%;width:33.333%;height:33.334%"></div>
- <div class="area town" style="left:33.333%;top:33.333%;width:33.334%;height:33.334%"></div>
+ <div class="area town" style="left:30.667%;top:30.667%;width:38.666%;height:38.666%"></div>
  <div class="area wild deep" style="left:66.667%;top:33.333%;width:33.333%;height:33.334%"></div>
  <div class="area wild lava" style="left:33.333%;top:66.667%;width:33.334%;height:33.333%"></div>
  <div class="zone hunt snow" style="left:35%;top:5.667%"></div>
@@ -259,10 +259,10 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
  <div class="zone hunt deep" style="left:68.333%;top:39%"></div>
  <div class="zone hunt lava" style="left:35%;top:72.333%"></div>
  <div id="town"></div>
- <div class="wall" style="left:33.333%;top:33.333%;height:17%"></div><div class="wall" style="left:33.333%;top:54.333%;height:12.334%"></div>
- <div class="wall" style="left:66.667%;top:33.333%;height:17%"></div><div class="wall" style="left:66.667%;top:54.333%;height:12.334%"></div>
- <div class="wallh" style="left:33.333%;top:33.333%;width:13.667%"></div><div class="wallh" style="left:53%;top:33.333%;width:13.667%"></div>
- <div class="wallh" style="left:33.333%;top:66.667%;width:13.667%"></div><div class="wallh" style="left:53%;top:66.667%;width:13.667%"></div>
+ <div class="wall" style="left:30.667%;top:30.667%;height:19.666%"></div><div class="wall" style="left:30.667%;top:54.333%;height:15%"></div>
+ <div class="wall" style="left:69.333%;top:30.667%;height:19.666%"></div><div class="wall" style="left:69.333%;top:54.333%;height:15%"></div>
+ <div class="wallh" style="left:30.667%;top:30.667%;width:16.333%"></div><div class="wallh" style="left:53%;top:30.667%;width:16.333%"></div>
+ <div class="wallh" style="left:30.667%;top:69.333%;width:16.333%"></div><div class="wallh" style="left:53%;top:69.333%;width:16.333%"></div>
  <!-- 사냥터 정보 표지판(이름·권장 레벨·헌터 수·보스 안내)은 표시하지 않음 -->
  <div id="facs"></div><div id="units"></div><div id="fx"></div>
 </div></div>
@@ -348,16 +348,22 @@ const FAC={
  forge:{name:'대장간',icon:'⚒',crop:[430,305,290],base:220,desc:l=>`장비 최대 +${l*3} (강화당 공격 +6%)`},
  tavern:{name:'주점',icon:'🍺',crop:[120,45,290],base:130,desc:l=>`기분 회복 · 경험치 +${(l-1)*5}%`},
  weapon:{name:'무기상점',icon:'⚔️',crop:[150,650,300],base:180,desc:l=>`헌터 공격력 +${(l-1)*3}% · 장비 진열 ${l}단계`},
- board:{name:'게시판',icon:'📋',crop:[450,80,260],base:100,desc:l=>`사냥 의뢰 보상 +${(l-1)*10}% · 의뢰 ${l}단계`}};
+ board:{name:'게시판',icon:'📋',crop:[450,80,260],base:100,desc:l=>`사냥 의뢰 보상 +${(l-1)*10}% · 의뢰 ${l}단계`},
+ training:{name:'훈련장',icon:'🏋️',crop:[0,900,320],base:200,desc:l=>`헌터 스킬 재사용 대기 -${Math.min(30,(l-1)*2)}%`},
+ arena:{name:'아레나',icon:'🏟️',crop:[380,900,320],base:260,desc:l=>`보스·네임드 토벌 골드 +${(l-1)*10}%`}};
 const PLAZA={x:150,y:57},GUILD={x:150,y:81};
 const LOT={w:40,h:11.2};        // 부지 크기 (마을 %, 화면 %)
 // 부지 8칸 [px,py] (2열 x 4줄). 건물 8채
-const SLOTS=[16,28,40,65.5].flatMap(py=>[[4,py],[56,py]]);
-const DEFAULT_LAYOUT={hospital:0,inn:1,food:2,tavern:3,weapon:4,board:5,trade:6,forge:7};
+const SLOTS=[16,28,40,65.5,79.5].flatMap(py=>[[4,py],[56,py]]); // 마지막 줄 = 마을 확장 구역
+const DEFAULT_LAYOUT={hospital:0,inn:1,food:2,tavern:3,weapon:4,board:5,trade:6,forge:7,training:8,arena:9};
 function fixLayout(l){
- const v=Object.keys(DEFAULT_LAYOUT).map(k=>l&&l[k]);
- const ok=v.every(i=>Number.isInteger(i)&&i>=0&&i<SLOTS.length)&&new Set(v).size===v.length;
- return {...(ok?l:DEFAULT_LAYOUT)};
+ const out={},used=new Set();
+ for(const k in DEFAULT_LAYOUT){const i=l&&l[k];
+  if(Number.isInteger(i)&&i>=0&&i<SLOTS.length&&!used.has(i)){out[k]=i;used.add(i);}}
+ for(const k in DEFAULT_LAYOUT)if(!(k in out)){
+  let i=DEFAULT_LAYOUT[k];if(used.has(i))i=SLOTS.findIndex((_,j)=>!used.has(j));
+  out[k]=i;used.add(i);}
+ return out;
 }
 const GATE_Y=57;                // 마을 동·서 출입문 높이
 // 마을(x100~200,y0~100) 중심, 사냥터 동서남북. 키는 저장 호환용으로 유지
@@ -367,11 +373,11 @@ const FIELD={farleft:{xmin:111,xmax:189,ymin:-66,ymax:-23,lv:'20~30'},
  right:{xmin:211,xmax:289,ymin:34,ymax:77,lv:'10~20'},
  farright:{xmin:111,xmax:189,ymin:134,ymax:177,lv:'30~40'}};
 const SIDES=Object.keys(FIELD);
-const inVillage=(x,y)=>x>100&&x<200&&y>0&&y<100;
+const inVillage=(x,y)=>x>92&&x<208&&y>-8&&y<108; // 확장된 마을 경계
 // 사냥터별 마을 출입문 [사냥터쪽, 마을쪽]
-const GATES={farleft:[[150,-4],[150,4]],left:[[96,GATE_Y],[104,GATE_Y]],
- right:[[204,GATE_Y],[196,GATE_Y]],farright:[[150,104],[150,96]]};
-const regionOf=(x,y)=>inVillage(x,y)?'village':y<=0?'farleft':y>=100?'farright':x<=100?'left':'right';
+const GATES={farleft:[[150,-12],[150,-4]],left:[[88,GATE_Y],[96,GATE_Y]],
+ right:[[212,GATE_Y],[204,GATE_Y]],farright:[[150,112],[150,104]]};
+const regionOf=(x,y)=>inVillage(x,y)?'village':y<=-8?'farleft':y>=108?'farright':x<=92?'left':'right';
 /* 적 종류: [스프라이트, 이름, 레벨, 크기, 색 필터, 체력배수, 공격배수] */
 const FOES={
  left:[['fox','새끼 여우',1,7.5,'brightness(1.15)',.8,.8],['snake','풀뱀',2,7.8,'',.9,.9],['wolf','회색 늑대',4,10,'',1,1],
@@ -483,14 +489,14 @@ const RAID_MIN_RATE=.03; // 보스·네임드 레이드 인정 최소 데미지:
 const namedT={farleft:rnd(25,45),left:rnd(18,35),right:rnd(25,45),farright:rnd(30,50)}; // 네임드 랜덤 등장 타이머
 
 const newState=()=>({gold:500,gems:100,kills:0,quest:{n:0,goal:10,done:0},speed:1,auto:false,
- b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1,weapon:1,board:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,mob:1,visitor:null,skins:[],items:{},jobsDone:0,expedition:null,expDone:0,expLast:'',t:Date.now()});
+ b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1,weapon:1,board:1,training:1,arena:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,mob:1,visitor:null,skins:[],items:{},jobsDone:0,expedition:null,expDone:0,expLast:'',t:Date.now()});
 
 /* ---------- 계산식 ---------- */
 function bagCap(l){return 7+Math.floor(l/2);}
 function facTime(l){return Math.max(.6,1.9-(l-1)*.08);}
 function drainMul(l){return Math.max(.45,1-(l-1)*.045);}
 const villageLv=()=>1+Math.floor((Object.values(S.b).reduce((a,b)=>a+b,0)-8)/3);
-const heroCap=()=>Math.min(20,7+villageLv());
+const heroCap=()=>Math.min(22,9+villageLv()); // 마을 확장으로 정원 +2
 const totalReb=()=>S.heroes.reduce((a,h)=>a+h.reb,0);
 // 난이도: 환생 상위 5명의 평균(빈자리는 0). 한 번 오른 단계는 S.tier에 남아 방출해도 안 내려감
 const teamReb=()=>S.heroes.map(h=>h.reb).sort((a,b)=>b-a).slice(0,5).reduce((a,b)=>a+b,0)/5;
@@ -827,7 +833,7 @@ function killEnemy(h,e){
  e.el.classList.add('dead');e.aggro=null;
  const d=h.d,rm=rewardMul();
  S.kills++;S.quest.n++;
- const g=Math.round((3+e.baseLv*2)*rm*(e.boss?25:e.named?12:1));
+ const g=Math.round((3+e.baseLv*2)*rm*(e.boss?25:e.named?12:1)*((e.boss||e.named)?1+(S.b.arena-1)*.1:1));
  addGold(g,e);
  ring(e.x,e.y-3,'#fff',e.boss?50:e.named?38:14);
  const xp=(7+e.baseLv*4)*(1+tier()*.3);
@@ -1094,7 +1100,7 @@ function updateHero(h,dt){
    else{
     setWalk(h,false);setFacing(h,e.x-h.x);
     if(!e.aggro)e.aggro=h;
-    if(h.skillCd<=0){useSkill(h,e);h.skillCd=h.skillMax=rnd(...SKILL_CD);h.cd=Math.max(h.cd,.8);}
+    if(h.skillCd<=0){useSkill(h,e);h.skillCd=h.skillMax=rnd(...SKILL_CD)*(1-Math.min(.3,(S.b.training-1)*.02));h.cd=Math.max(h.cd,.8);}
     else if(h.cd<=0){attack(h,e);h.cd=sp.cd*rnd(.9,1.15);}
    }
   }else if(moveToward(h,h.tx,h.ty,dt,walk*.6)){h.tx=rnd(f.xmin,f.xmax);h.ty=rnd(f.ymin+6,f.ymax);}
@@ -1123,7 +1129,7 @@ function updateHero(h,dt){
   if(q.length){h.queue=q;h.state='return';bubble(h,q[0]==='trade'?'전리품 팔러 가야지':q[0]==='food'?'밥 먹을 시간!':'잠깐 들렀다 올게',1.8);return;}
   if(travel(h,h.tx,h.ty,dt,walk*.5)){
    h.wait-=dt;
-   if(h.wait<=0){const p=pick([...Object.values(FAC),PLAZA,PLAZA]);h.tx=p.x+rnd(-7,7);h.ty=clamp(p.y+rnd(-1,2),24,80);h.wait=rnd(1,3);
+   if(h.wait<=0){const p=pick([...Object.values(FAC),PLAZA,PLAZA]);h.tx=p.x+rnd(-7,7);h.ty=clamp(p.y+rnd(-1,2),24,94);h.wait=rnd(1,3);
     if(Math.random()<.3)bubble(h,pick(CHAT),1.8);}
   }
  }
@@ -1449,6 +1455,20 @@ const FAC_BODY={
   <div class="sub" style="margin-top:2cqw">헌터가 마을에 돌아오면 게시판에서 의뢰를 알아서 가져가고, 완료하면 보상 골드를 지갑에 받아요.<br>👑⭐ 보스·네임드 레이드는 최대 체력의 ${Math.round(RAID_MIN_RATE*100)}% 이상 데미지를 넣어야 인정돼요.</div>
   <div style="margin-top:2cqw">📋 헌터들이 가져간 의뢰 ${mine.length}건</div>${rows}
   <div style="margin-top:2cqw">📌 붙어 있는 의뢰</div>${jobs}`;
+ },
+ training(l){
+  const cd=Math.min(30,(l-1)*2);
+  return `<div class="money">${cell('스킬 쿨타임','-'+cd+'%')}${cell('훈련 단계',l+'단계')}${cell('헌터 정원',heroes.length+'/'+heroCap()+'명')}</div>
+  <div class="sub" style="margin-top:2cqw">마을 확장 구역에 새로 지은 훈련장이에요. 헌터들이 산책하다 들러 스킬을 연습하고, 레벨이 오르면 스킬을 더 자주 써요.</div>
+  <div style="margin-top:2cqw">🏋️ 강한 헌터 순</div>
+  ${[...heroes].sort((a,b)=>atkOf(b.d)-atkOf(a.d)).slice(0,8).map(h=>heroLine(h,'공격 '+fmt(atkOf(h.d)))).join('')}`;
+ },
+ arena(l){
+  const rows=SIDES.map(side=>{const b=boss[side],nm=enemies.find(e=>e.side===side&&e.named&&e.hp>0);
+   return `<div class="row"><div class="nm">${PLACE[side]}<small>${b.u?'👑 보스 출현 중!':'보스까지 '+Math.max(0,Math.ceil(b.t))+'초'}${nm?' · ⭐ 네임드 '+nm.name:''}</small></div></div>`;}).join('');
+  return `<div class="money">${cell('토벌 골드 보너스','+'+(l-1)*10+'%')}${cell('아레나 단계',l+'단계')}${cell('완료한 의뢰',(S.jobsDone||0)+'회')}</div>
+  <div class="sub" style="margin-top:2cqw">마을 확장 구역에 새로 지은 아레나예요. 보스·네임드를 토벌하면 골드를 더 받아요. 우측 상단 보스레이드에서 전원을 집합시킬 수 있어요.</div>
+  <div style="margin-top:2cqw">🏟️ 사냥터 강적 현황</div>${rows}`;
  }};
 
 const PANELS={
@@ -1489,7 +1509,7 @@ const PANELS={
  },
  build(){
   return [`마을 건물 · Lv.${villageLv()}`,
-  `<div class="btns" style="margin:0 0 2cqw">${btn('🏗 건물 배치 바꾸기','layout')}</div><div class="sub">건물 3단계를 올릴 때마다 마을 레벨 +1 (헌터 정원 +1)<br>마을 Lv.3부터 2배속 무료 개방<br>난이도 ${tierName()} (상위 5명 평균 환생 ${teamReb().toFixed(1)}회 · 내려가지 않음)<br>거래소 수수료 ${TRADE_FEE*100}%는 판매액에서 차감. 시설 이용료는 헌터 지갑에서 내며, 모자라면 있는 만큼만 받고 무료 (외상 없음)</div>`+
+  `<div class="btns" style="margin:0 0 2cqw">${btn('🏗 건물 배치 바꾸기','layout')}</div><div class="sub">마을 확장: 부지 10칸(훈련장·아레나 추가) · 헌터 정원 +2<br>건물 3단계를 올릴 때마다 마을 레벨 +1 (헌터 정원 +1)<br>마을 Lv.3부터 2배속 무료 개방<br>난이도 ${tierName()} (상위 5명 평균 환생 ${teamReb().toFixed(1)}회 · 내려가지 않음)<br>거래소 수수료 ${TRADE_FEE*100}%는 판매액에서 차감. 시설 이용료는 헌터 지갑에서 내며, 모자라면 있는 만큼만 받고 무료 (외상 없음)</div>`+
   Object.keys(FAC).map(k=>{const l=S.b[k],c=upCost(k);
    return `<div class="row"><div class="nm" data-act="facOpen" data-arg="${k}">${FAC[k].icon} ${FAC[k].name} Lv.${l} ›<small>${FAC[k].desc(l)}${FEES[k]?` · 이용료 ${fmt(feeOf(k))}`:''}${l<20?`<br>다음: ${FAC[k].desc(l+1)}`:''}</small></div>`+
    (l>=20?btn('MAX','none','','off'):btn(`<span class="coin"></span> ${fmt(c)}<br>업그레이드`,'up',k,S.gold>=c?'gold':'off'))+'</div>';}).join('')];
@@ -1713,7 +1733,7 @@ addEventListener('pointercancel',()=>pressing=false);
 
 /* ---------- 카메라 드래그 & 터치 ---------- */
 // cam: 화면 가운데의 월드 x - 50 (배율 1일 때 왼쪽 끝), camY: 가운데 y(%), zoom: 배율
-const ZOOM_MIN=1,ZOOM_MAX=2.5;
+const ZOOM_MIN=.8,ZOOM_MAX=2.5; // 확장된 마을 전체 보기용 축소
 let cam=100,camY=50,zoom=1,camTarget=null,drag=null,pinch=null;
 const touches=new Map();
 // 배율에 맞춰 월드 밖이 보이지 않게 제한
@@ -1810,7 +1830,8 @@ box('plaza',4,52.2,92,11.3);box('road',0,52.5,4,9);box('road',96,52.5,4,9);
 // 동서남북 출입문으로 이어지는 길 (헌터 여럿이 차선 나눠 지나갈 폭)
 box('road',42.5,0,15,14);box('road',42.5,83,15,17);
 box('road',42.5,-19.5,15,19.5);box('road',42.5,100,15,17);
-box('road',-5,52.5,5,9);box('road',100,52.5,5,9);
+box('road',-8,52.5,8,9);box('road',100,52.5,8,9);
+box('road',42.5,76.7,15,23.3);box('road',0,77.8,100,.8);box('plaza',4,91,92,6); // 남쪽 확장 구역 길·작은 광장
 const lotEls={},padEls=SLOTS.map(([px,py])=>{const d=box('pad',px,py,LOT.w,LOT.h);d.textContent='빈 부지';return d;});
 for(const k in FAC){
  const f=FAC[k],[sx,sy,sw]=f.crop,full=sw/1.5,sh=sw*LOT.h*16/9/LOT.w,el=box('lot',0,0,LOT.w,LOT.h);
