@@ -683,7 +683,7 @@ function shoot(from,target,kind,cb){
 }
 
 /* ---------- 재화 ---------- */
-function addGold(n,u){S.gold+=n;if(u&&n>=1)pop(u,'+'+fmt(n)+' 골드');hud();}
+function addGold(n,u){S.gold+=n;hud();} // 아이템·돈 습득 팝업은 띄우지 않음
 function addGems(n){S.gems+=n;hud();}
 /* 왼쪽 알림은 중요한 것만: 보스·네임드 출현/토벌, 환생·마을 레벨업·영입,
    그리고 골드 부족 같은 경고. 재료 판매·배치·속도 전환 같은 일상 습득/조작 안내는 띄우지 않는다. */
@@ -747,7 +747,7 @@ function rebirth(h){
  d.reb++;d.lv=1;d.xp=0;h.maxHp=maxHpOf(d);h.hp=h.maxHp;
  syncTier();setAssign(h,'left'); // 레벨 1에 맞는 숲으로 자동 배치
  updateTag(h);fxEl('pillar',h.x,h.y,900);ring(h.x,h.y,'#8ff0ff',36);pop(h,'환생!','lvup');addGems(30);
- toast(tier()>before?`난이도 상승: ${tierName()}! ${d.name}은(는) 숲에 배치`:`${d.name} 환생 ${d.reb}회! 숲에 자동 배치 (+보석 30)`);
+ toast(tier()>before?`난이도 상승: ${tierName()}! ${d.name}은(는) 숲에 배치`:`${d.name} 환생 ${d.reb}회! 숲에 자동 배치`);
  save();
 }
 function removeHero(h){
@@ -835,17 +835,16 @@ function killEnemy(h,e){
  const n=e.boss?7+(Math.random()*4|0):e.named?4+(Math.random()*3|0):1+(Math.random()*3|0);
  addGems(n);
  const drops=dropItems(e,n);
- after(.3,()=>pop(e,`💎+${n} ${drops}`,'loot'));
  if(e.boss){
   const raid=raidQualifiers(e);
   for(const o of raid)gainXp(o,xp*6);
-  shake(e.x,2.5,e.y);toast(`👑 ${e.name} 토벌! 레이드 인정 ${raid.length}명 · +${fmt(g)} 골드, 보석 +${n}, ${drops}`,true);
+  shake(e.x,2.5,e.y);toast(`👑 ${e.name} 토벌! 레이드 인정 ${raid.length}명`,true);
   boss[e.side].u=null;boss[e.side].t=90;boss[e.side].n++;
   after(.5,()=>{e.el.remove();enemies.splice(enemies.indexOf(e),1);});
  }else if(e.named){
   const raid=raidQualifiers(e);
   for(const o of raid)gainXp(o,o===h?xp*5:xp*3);
-  shake(e.x,1.2,e.y);toast(`⭐ 네임드 ${e.name} 토벌! 레이드 인정 ${raid.length}명 · +${fmt(g)} 골드, 보석 +${n}, ${drops}`,true);
+  shake(e.x,1.2,e.y);toast(`⭐ 네임드 ${e.name} 토벌! 레이드 인정 ${raid.length}명`,true);
   namedT[e.side]=rnd(45,90);
   e.respawn=rnd(2,4.5);
  }else{
@@ -994,7 +993,7 @@ function progressJobs(h,e){
   j.prog++;
   if(j.prog>=j.need){
    o.d.purse+=j.reward;addGems(j.gems);S.jobsDone=(S.jobsDone||0)+1;
-   bubble(o,`📋 의뢰 완료! +${fmt(j.reward)} 골드`,2.6);ring(o.x,o.y-4,'#ffd75e',18);
+   bubble(o,'📋 의뢰 완료!',2.6);ring(o.x,o.y-4,'#ffd75e',18);
    o.d.job=null;
   }
  }
@@ -1285,7 +1284,7 @@ function finishExpedition(){
   bubble(h,ok?'원정 다녀왔어!':'힘들었지만 돌아왔어…',3);
   gainXp(h,ok?r.xp:Math.round(r.xp/2));});
  S.expedition=null;S.expDone=(S.expDone||0)+1;
- S.expLast=`${d.icon} ${d.name} ${ok?'원정 성공':'원정 고전'} · +${fmt(gold)} 골드${gems?`, 보석 +${gems}`:''}${drops?', '+drops:''}`;
+ S.expLast=`${d.icon} ${d.name} ${ok?'원정 성공':'원정 고전'}`;
  addGold(gold);if(gems)addGems(gems);hud();save();
  toast(`🧭 원정대 귀환! ${S.expLast}`,true);
 }
