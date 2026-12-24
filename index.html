@@ -575,7 +575,7 @@ function damageBuilding(k,amt){
  const before=bhpRatio(k);if(before<=0)return;
  S.bhp[k]=Math.max(0,bhpOf(k)-amt);
  const c=facCenter(k),after=bhpRatio(k);
- ring(c.x,c.y,'#ff7a4a',40);shake(c.x,1.1,c.y);
+ ring(c.x,c.y,'#ff7a4a',40);
  const el=lotEls[k];if(el){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');}
  if(after<=.2&&before>.2)toast(`🏚 ${FAC[k].name} 파괴! 수리해야 이용할 수 있어요`,true);
  else if(after<=.5&&before>.5)toast(`⚠ ${FAC[k].name} 내구도 위험 (${Math.ceil(after*100)}%)`,true);
@@ -774,7 +774,8 @@ function fxEl(cls,x,y,life,text){
 const pop=(u,text,cls='')=>fxEl('pop '+cls,u.x+rnd(-1.5,1.5),u.y-6,1000,text);
 const ring=(x,y,color,w)=>{const r=fxEl('ring',x,y,600);r.style.borderColor=color;r.style.setProperty('--w',w+'cqw');};
 function slash(x,y){const s=fxEl('slash',x+rnd(-2,2),y-4+rnd(-2,2),320);s.style.setProperty('--r',rnd(-60,60)+'deg');}
-function shake(x,power=1,y=camY){
+function shake(x,power=1,y=camY,rulerSkill=false){
+ if(!rulerSkill)return; // 화면 흔들림은 지배자 레이드에서 지배자 스킬이 발동할 때만
  if(Math.abs(x-(cam+50))>50/zoom+5||Math.abs(y-camY)>50/zoom+5||!shaker.animate)return; // 화면에 보일 때만
  const p=power*1.2;
  shaker.animate([{transform:'translate(0,0)'},{transform:`translate(${p}cqw,${-p}cqw)`},{transform:`translate(${-p}cqw,${p*.6}cqw)`},{transform:`translate(${p*.5}cqw,0)`},{transform:'translate(0,0)'}],{duration:240});
@@ -943,7 +944,7 @@ function startRulerRaid(){
  e.cd=rnd(1,2);e.stun=0;e.aggro=null;e.respawn=0;e.speed=3.2;
  setupEnemy(e,r.def,false,null,true);place(e);enemies.push(e);
  rulerUnit=e;rulerT=RULER_TIME;
- ring(e.x,e.y-4,'#c05aff',64);ring(e.x,e.y-4,'#ffd75e',44);shake(e.x,2.2,e.y);
+ ring(e.x,e.y-4,'#c05aff',64);ring(e.x,e.y-4,'#ffd75e',44);
  bubble(e,`🔱 ${r.title}`,3);
  heroes.forEach(h=>{if(h.state!=='expedition'){h.state='raid';h.target=e;h.queue=[];bubble(h,'지배자 사냥터로 출발!',2.4);}});
  goCam(e.x-50,e.y);
@@ -987,7 +988,7 @@ function killEnemy(h,e){
  if(e.ruler){
   const raid=raidQualifiers(e);
   for(const o of raid)gainXp(o,xp*10);
-  shake(e.x,3,e.y);ring(e.x,e.y-4,'#c05aff',70);
+  ring(e.x,e.y-4,'#c05aff',70);
   toast(`🔱 지배자 ${e.name} 토벌!`,true);
   S.rulerKills=(S.rulerKills||0)+1;S.rulerCd=Date.now()+RULER_CD_KILL*1000;
   rulerUnit=null;endRaidHeroes('지배자를 잡았다! 🎉');
@@ -996,13 +997,13 @@ function killEnemy(h,e){
  }else if(e.boss){
   const raid=raidQualifiers(e);
   for(const o of raid)gainXp(o,xp*6);
-  shake(e.x,2.5,e.y);toast(`👑 ${e.name} 토벌!`,true);
+  toast(`👑 ${e.name} 토벌!`,true);
   boss[e.side].u=null;boss[e.side].t=90;boss[e.side].n++;
   after(.5,()=>{e.el.remove();enemies.splice(enemies.indexOf(e),1);});
  }else if(e.named){
   const raid=raidQualifiers(e);
   for(const o of raid)gainXp(o,o===h?xp*5:xp*3);
-  shake(e.x,1.2,e.y);toast(`⭐ 네임드 ${e.name} 토벌!`,true);
+  toast(`⭐ 네임드 ${e.name} 토벌!`,true);
   namedT[e.side]=rnd(45,90);
   e.respawn=rnd(2,4.5);
  }else{
@@ -1066,11 +1067,11 @@ function useSkill(h,e){
   for(let i=0;i<3;i++)after(.12+i*.13,()=>{if(e.hp>0){slash(e.x,e.y);lunge(h,(e.x<h.x?-1:1)*3,0,.08);hitEnemy(h,e,damageOf(h,1.1),true);}});
  }else if(sp==='dog'){
   lunge(h,(e.x-h.x)*.6,(e.y-h.y)*.6,.34);
-  after(.18,()=>{ring(e.x,e.y,'#7fd0ff',30);shake(e.x,1,e.y);
+  after(.18,()=>{ring(e.x,e.y,'#7fd0ff',30);
    for(const t of foesNear(side,e,14)){t.stun=2.2;t.el.classList.add('stun');hitEnemy(h,t,damageOf(h,1.5),false);}
    h.hp=Math.min(h.maxHp,h.hp+h.maxHp*.15);pop(h,'회복','info');});
  }else if(sp==='hamster'){
-  shoot(h,e,'magic',()=>{const c={x:e.x,y:e.y};ring(c.x,c.y,'#d08bff',48);after(.1,()=>ring(c.x,c.y,'#fff',30));shake(c.x,1.6,c.y);
+  shoot(h,e,'magic',()=>{const c={x:e.x,y:e.y};ring(c.x,c.y,'#d08bff',48);after(.1,()=>ring(c.x,c.y,'#fff',30));
    for(const t of foesNear(side,c,22))hitEnemy(h,t,damageOf(h,2.2),false);});
  }else if(sp==='rabbit'){
   const ts=foesNear(side,h,45).sort((a,b)=>dist(h,a)-dist(h,b)).slice(0,4);
@@ -1078,7 +1079,7 @@ function useSkill(h,e){
   for(let i=0;i<4;i++){const t=ts[i%ts.length];after(i*.1,()=>{lunge(h,(t.x<h.x?1:-1)*1.5,0,.07);shoot(h,t,'arrow',()=>hitEnemy(h,t,damageOf(h,1.05),Math.random()<.4));});}
  }else{
   lunge(h,0,-4,.22);
-  after(.24,()=>{ring(h.x,h.y,'#ffb05a',44);ring(h.x,h.y,'#ff6a3a',26);shake(h.x,2,h.y);
+  after(.24,()=>{ring(h.x,h.y,'#ffb05a',44);ring(h.x,h.y,'#ff6a3a',26);
    for(const t of foesNear(side,h,18))hitEnemy(h,t,damageOf(h,2.3),true);});
  }
 }
@@ -1098,9 +1099,10 @@ function useEnemySkill(e,h){
   if(e.stun>0){pop(e,'스킬 중단!','info');return;}
   const target=((h.state==='hunt'&&h.d.assign===e.side)||(e.ruler&&h.state==='raid'))?h:heroesNear(e,sk.range*1.4)[0];
   if(!target)return;
+  if(e.ruler)shake(e.x,2.2,e.y,true); // 화면 흔들림은 지배자 레이드 지배자 스킬 때만 (종류 무관, 발동 시 1회)
   const sp=e.def[0];
   if(sp==='wolf'){
-   ring(e.x,e.y,sk.color,52);shake(e.x,1.4,e.y);lunge(e,0,-3,.25);
+   ring(e.x,e.y,sk.color,52);lunge(e,0,-3,.25);
    for(const o of heroesNear(e,radius))hurtHero(e,o,mul);
    e.buffT=6;pop(e,'공격 강화!','info');
   }else if(sp==='fox'){
@@ -1121,7 +1123,7 @@ function useEnemySkill(e,h){
   }else{ // boar
    const f=fieldOf(e.side);
    e.x=clamp(e.x+(target.x-e.x)*.65,f.xmin,f.xmax);e.y=clamp(e.y+(target.y-e.y)*.65,f.ymin,f.ymax);
-   setFacing(e,target.x-e.x);ring(e.x,e.y,sk.color,46);shake(e.x,1.8,e.y);lunge(e,(target.x<e.x?-1:1)*3,0,.25);
+   setFacing(e,target.x-e.x);ring(e.x,e.y,sk.color,46);lunge(e,(target.x<e.x?-1:1)*3,0,.25);
    for(const o of heroesNear(e,radius)){hurtHero(e,o,mul);if(o.state==='hunt'||o.state==='raid'){o.stunT=e.boss?1.1:.8;pop(o,'기절!','hurt');}}
   }
  });
@@ -1326,7 +1328,7 @@ function updateEnemy(e,dt){
  else if(a&&!e.ruler&&(a.state!=='hunt'||a.d.assign!==e.side))e.aggro=null;
  if(e.boss&&!e.enraged&&e.hp<e.maxHp*.3){ // 보스 광폭화
   e.enraged=true;e.atk*=1.3;e.speed*=1.25;e.skillCd=Math.min(e.skillCd,2);
-  bubble(e,(e.ruler?'🔱':'👑')+' 광폭화!',2);ring(e.x,e.y,'#ff5a4a',56);shake(e.x,1.8,e.y);
+  bubble(e,(e.ruler?'🔱':'👑')+' 광폭화!',2);ring(e.x,e.y,'#ff5a4a',56);
  }
  if(e.casting>0){e.casting-=dt;setWalk(e,false);return;} // 스킬 시전 중 이동·공격 정지
  if(e.aggro){
