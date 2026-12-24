@@ -21,7 +21,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .zone{position:absolute;pointer-events:none;border:1cqw solid #8a5a2b;box-shadow:0 0 0 .6cqw #4a2e12,0 2cqw 4cqw #0008}
 /* 울타리 말뚝 */
 .zone::after{content:'';position:absolute;inset:-2.2cqw;border:2.2cqw solid transparent;border-image:repeating-linear-gradient(45deg,#d9a662 0 1.6cqw,#6b4320 1.6cqw 3.2cqw) 8;-webkit-mask:repeating-linear-gradient(90deg,#000 0 2cqw,#000a 2cqw 4cqw)}
-.zone.hunt{width:30%;height:21.167%;background:linear-gradient(rgba(40,70,20,.28) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(40,70,20,.28) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#86b954 0 25%,#7aae4a 0 50%) 0 0/22.5cqw 22.5cqw}
+.zone.hunt{width:31.667%;height:26%;background:linear-gradient(rgba(40,70,20,.28) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(40,70,20,.28) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#86b954 0 25%,#7aae4a 0 50%) 0 0/22.5cqw 22.5cqw}
 .zone.hunt.snow{background:linear-gradient(rgba(90,140,180,.3) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(90,140,180,.3) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#eef7ff 0 25%,#dceefb 0 50%) 0 0/22.5cqw 22.5cqw}
 .zone.hunt.lava{background:linear-gradient(rgba(60,10,0,.4) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(60,10,0,.4) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#8a3a20 0 25%,#74301a 0 50%) 0 0/22.5cqw 22.5cqw}
 .zone.hunt.deep{background:linear-gradient(rgba(10,10,40,.35) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(10,10,40,.35) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#5d7a78 0 25%,#526d70 0 50%) 0 0/22.5cqw 22.5cqw}
@@ -251,18 +251,18 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
  <div class="area wild" style="left:0;top:0;width:100%;height:100%"></div>
  <div class="area wild snow" style="left:33.333%;top:0;width:33.334%;height:33.333%"></div>
  <div class="area wild" style="left:0;top:33.333%;width:33.333%;height:33.334%"></div>
- <div class="area town" style="left:30.667%;top:30.667%;width:38.666%;height:38.666%"></div>
+ <div class="area town" style="left:29.333%;top:29.333%;width:41.334%;height:41.334%"></div>
  <div class="area wild deep" style="left:66.667%;top:33.333%;width:33.333%;height:33.334%"></div>
  <div class="area wild lava" style="left:33.333%;top:66.667%;width:33.334%;height:33.333%"></div>
- <div class="zone hunt snow" style="left:35%;top:5.667%"></div>
- <div class="zone hunt" style="left:1.667%;top:39%"></div>
- <div class="zone hunt deep" style="left:68.333%;top:39%"></div>
- <div class="zone hunt lava" style="left:35%;top:72.333%"></div>
+ <div class="zone hunt snow" style="left:34.167%;top:2.333%"></div>
+ <div class="zone hunt" style="left:.167%;top:38.833%"></div>
+ <div class="zone hunt deep" style="left:68.167%;top:38.833%"></div>
+ <div class="zone hunt lava" style="left:34.167%;top:71.667%"></div>
  <div id="town"></div>
- <div class="wall" style="left:30.667%;top:30.667%;height:19.666%"></div><div class="wall" style="left:30.667%;top:54.333%;height:15%"></div>
- <div class="wall" style="left:69.333%;top:30.667%;height:19.666%"></div><div class="wall" style="left:69.333%;top:54.333%;height:15%"></div>
- <div class="wallh" style="left:30.667%;top:30.667%;width:16.333%"></div><div class="wallh" style="left:53%;top:30.667%;width:16.333%"></div>
- <div class="wallh" style="left:30.667%;top:69.333%;width:16.333%"></div><div class="wallh" style="left:53%;top:69.333%;width:16.333%"></div>
+ <div class="wall" style="left:29.333%;top:29.333%;height:20.667%"></div><div class="wall" style="left:29.333%;top:54.333%;height:16.333%"></div>
+ <div class="wall" style="left:70.667%;top:29.333%;height:20.667%"></div><div class="wall" style="left:70.667%;top:54.333%;height:16.333%"></div>
+ <div class="wallh" style="left:29.333%;top:29.333%;width:16.667%"></div><div class="wallh" style="left:54%;top:29.333%;width:16.667%"></div>
+ <div class="wallh" style="left:29.333%;top:70.667%;width:16.667%"></div><div class="wallh" style="left:54%;top:70.667%;width:16.667%"></div>
  <!-- 사냥터 정보 표지판(이름·권장 레벨·헌터 수·보스 안내)은 표시하지 않음 -->
  <div id="facs"></div><div id="units"></div><div id="fx"></div>
 </div></div>
@@ -368,16 +368,16 @@ function fixLayout(l){
 const GATE_Y=57;                // 마을 동·서 출입문 높이
 // 마을(x100~200,y0~100) 중심, 사냥터 동서남북. 키는 저장 호환용으로 유지
 // farleft=북쪽 설원, left=서쪽 숲, right=동쪽 깊은 숲, farright=남쪽 용암
-const FIELD={farleft:{xmin:111,xmax:189,ymin:-66,ymax:-23,lv:'20~30'},
- left:{xmin:11,xmax:89,ymin:34,ymax:77,lv:'1~10'},
- right:{xmin:211,xmax:289,ymin:34,ymax:77,lv:'10~20'},
- farright:{xmin:111,xmax:189,ymin:134,ymax:177,lv:'30~40'}};
+const FIELD={farleft:{xmin:102,xmax:198,ymin:-90,ymax:-18,lv:'20~30'},
+ left:{xmin:7,xmax:86,ymin:24,ymax:87,lv:'1~10'},
+ right:{xmin:214,xmax:293,ymin:24,ymax:87,lv:'10~20'},
+ farright:{xmin:102,xmax:198,ymin:118,ymax:190,lv:'30~40'}};
 const SIDES=Object.keys(FIELD);
-const inVillage=(x,y)=>x>92&&x<208&&y>-8&&y<108; // 확장된 마을 경계
+const inVillage=(x,y)=>x>88&&x<212&&y>-12&&y<112; // 확장된 마을 경계
 // 사냥터별 마을 출입문 [사냥터쪽, 마을쪽]
-const GATES={farleft:[[150,-12],[150,-4]],left:[[88,GATE_Y],[96,GATE_Y]],
- right:[[212,GATE_Y],[204,GATE_Y]],farright:[[150,112],[150,104]]};
-const regionOf=(x,y)=>inVillage(x,y)?'village':y<=-8?'farleft':y>=108?'farright':x<=92?'left':'right';
+const GATES={farleft:[[150,-16],[150,-8]],left:[[84,GATE_Y],[92,GATE_Y]],
+ right:[[216,GATE_Y],[208,GATE_Y]],farright:[[150,116],[150,108]]};
+const regionOf=(x,y)=>inVillage(x,y)?'village':y<=-12?'farleft':y>=112?'farright':x<=88?'left':'right';
 /* 적 종류: [스프라이트, 이름, 레벨, 크기, 색 필터, 체력배수, 공격배수] */
 const FOES={
  left:[['fox','새끼 여우',1,7.5,'brightness(1.15)',.8,.8],['snake','풀뱀',2,7.8,'',.9,.9],['wolf','회색 늑대',4,10,'',1,1],
@@ -487,11 +487,11 @@ function dressHTML(sp,id,style=''){
  const img=path&&!badImg.has(path),deco=k&&!img;
  return `<div class="dress" data-skin="${k?id:''}" style="aspect-ratio:${ar};--x:${x}%;--y:${y}%;${style}">`+
   (deco&&k.aura?`<b class="aura" style="--c:${k.aura}"></b>`:'')+
-  `<img src="${img?path:`assets-v2/${sp}.png`}" alt="${SPECIES[sp].animal}" draggable="false"${img?' onerror="skinFallback(this)"':''} style="filter:${deco?k.filter:'none'}">`+
+  `<img src="${img?path:`assets-v2/walk/${sp}-idle.png`}" alt="${SPECIES[sp].animal}" draggable="false"${img?' onerror="skinFallback(this)"':''} style="filter:${deco?k.filter:'none'}">`+
   (deco?(k.halo?'<b class="halo"></b>':'')+(k.hat?`<i class="hat">${k.hat}</i>`:'')+(k.acc?`<i class="acc">${k.acc}</i>`:''):'')+'</div>';
 }
 // 마을·사냥터 캐릭터에 착용 스킨 반영
-function dressUnit(u){u.face.innerHTML=dressHTML(u.sprite,u.d.skin,`width:${u.h*BODY[u.sprite][0]}cqw;height:${u.h}cqw`);}
+function dressUnit(u){u.face.innerHTML=dressHTML(u.sprite,u.d.skin,`width:${u.h*BODY[u.sprite][0]}cqw;height:${u.h}cqw`);u.frame=-1;}
 function skinFallback(el){badImg.add(el.getAttribute('src'));heroes.forEach(dressUnit);sheetHtml='';renderSheet();}
 
 /* ---------- 상태 ---------- */
@@ -538,12 +538,12 @@ const after=(sec,fn)=>timers.push({t:sec,fn});
 /* ---------- 유닛 DOM ---------- */
 function makeUnit(sprite,h,filter,cls){
  const el=document.createElement('div');el.className='unit '+cls;
- el.innerHTML=`<div class="shadow"></div><div class="tag"></div><div class="hp"><i></i></div><div class="bubble"></div><div class="body"><div class="bob"><div class="face"><img src="assets-v2/${sprite}.png" alt="" draggable="false" style="height:${h}cqw;filter:${filter||'none'}"></div></div></div>`;
+ el.innerHTML=`<div class="shadow"></div><div class="tag"></div><div class="hp"><i></i></div><div class="bubble"></div><div class="body"><div class="bob"><div class="face"><img src="assets-v2/walk/${sprite}-idle.png" alt="" draggable="false" style="height:${h}cqw;filter:${filter||'none'}"></div></div></div>`;
  unitsEl.appendChild(el);
  const q=s=>el.querySelector(s);
  return {el,sprite,h,body:q('.body'),bob:q('.bob'),shadow:q('.shadow'),face:q('.face'),tagEl:q('.tag'),hpBar:q('.hp i'),hpBox:q('.hp'),bubbleEl:q('.bubble'),
   x:150,y:64,tx:150,ty:64,bubbleT:0,walking:false,flip:false,
-  px:150,py:64,phase:rnd(0,6.28),seed:rnd(0,100),moveAmt:0,lean:0,hitT:0,kbX:0,spawnT:0,deadT:0,pauseT:0};
+  px:150,py:64,phase:rnd(0,6.28),seed:rnd(0,100),moveAmt:0,lean:0,hitT:0,kbX:0,spawnT:0,deadT:0,pauseT:0,frame:-1};
 }
 function setFacing(u,dx){
  if(Math.abs(dx)<.6)return; // 거의 수직 이동·목표 근처 미세 흔들림에서는 방향 유지 (반복 뒤집힘 방지)
@@ -563,6 +563,8 @@ const GAIT={ // stride: 한 걸음 거리, amp: 몸이 뜨는 높이, sway: 좌�
  wolf:{stride:6,amp:.4,sway:1.4,squash:.02},fox:{stride:5.2,amp:.38,sway:1.5,squash:.02},
  boar:{stride:4.6,amp:.42,sway:2,squash:.028},snake:{stride:4.2,amp:.05,sway:4.2,squash:.012}};
 let animT=0,animDt=0;
+// 걷기 프레임 미리 불러오기 (프레임 교체 때 깜빡임 방지)
+for(const sp of Object.keys(GAIT))for(let i=0;i<8;i++){const im=new Image();im.src=`assets-v2/walk/${sp}-${i}.png`;}
 function animateUnit(u){
  const dt=animDt,g=GAIT[u.sprite]||GAIT.cat,big=u.boss?1.35:u.named?1.15:1;
  // 실제 이동량으로 속도·위상 계산 (순간이동은 제외)
@@ -573,6 +575,11 @@ function animateUnit(u){
  u.moveAmt+=(target-u.moveAmt)*Math.min(1,dt*7); // 붙고 빠지는 속도를 부드럽게
  if(dist>0)u.phase+=dist/g.stride*Math.PI;      // 거리만큼만 걸음이 진행
  const m=u.moveAmt,ph=u.phase;
+ // 발 모션: 종별 8프레임 걷기 시트(assets-v2/walk)를 이동 거리에 맞춰 교체.
+ // 멈추면 idle 프레임으로 돌아간다. 아바타 스킨 이미지가 있으면 건드리지 않음
+ const fr=m>.06?Math.floor((((ph%(Math.PI*2))+Math.PI*2)%(Math.PI*2))/(Math.PI*2)*8):8;
+ if(fr!==u.frame){u.frame=fr;const im=u.face.querySelector('img');
+  if(im&&!im.getAttribute('src').includes('skins/'))im.src=`assets-v2/walk/${u.sprite}-${fr===8?'idle':fr}.png`;}
  // 이동 방향으로 몸 기울이기 (방향 전환도 서서히)
  const leanT=dist>0?clamp(dx/Math.max(dist,.001),-1,1)*3.2*m:0;
  u.lean+=(leanT-u.lean)*Math.min(1,dt*6);
@@ -1809,7 +1816,7 @@ addEventListener('pointercancel',()=>pressing=false);
 
 /* ---------- 카메라 드래그 & 터치 ---------- */
 // cam: 화면 가운데의 월드 x - 50 (배율 1일 때 왼쪽 끝), camY: 가운데 y(%), zoom: 배율
-const ZOOM_MIN=.8,ZOOM_MAX=2.5; // 확장된 마을 전체 보기용 축소
+const ZOOM_MIN=.65,ZOOM_MAX=2.5; // 넓어진 맵 전체 보기용 축소
 let cam=100,camY=50,zoom=1,camTarget=null,drag=null,pinch=null;
 const touches=new Map();
 // 배율에 맞춰 월드 밖이 보이지 않게 제한
@@ -1905,8 +1912,8 @@ box('road',42.5,14,15,69);box('road',0,27.2,100,.8);box('road',0,39.2,100,.8);bo
 box('plaza',4,52.2,92,11.3);box('road',0,52.5,4,9);box('road',96,52.5,4,9);
 // 동서남북 출입문으로 이어지는 길 (헌터 여럿이 차선 나눠 지나갈 폭)
 box('road',42.5,0,15,14);box('road',42.5,83,15,17);
-box('road',42.5,-19.5,15,19.5);box('road',42.5,100,15,17);
-box('road',-8,52.5,8,9);box('road',100,52.5,8,9);
+box('road',42.5,-23,15,23);box('road',42.5,100,15,23);
+box('road',-16,52.5,16,9);box('road',100,52.5,16,9);
 box('road',42.5,76.7,15,23.3);box('road',0,77.8,100,.8);box('plaza',4,91,92,6); // 남쪽 확장 구역 길·작은 광장
 const lotEls={},padEls=SLOTS.map(([px,py])=>{const d=box('pad',px,py,LOT.w,LOT.h);d.textContent='빈 부지';return d;});
 for(const k in FAC){
