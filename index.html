@@ -306,12 +306,14 @@ const FAC={
  hospital:{name:'병원',icon:'💊',crop:[0,160,280],base:140,desc:l=>`치료 ${facTime(l).toFixed(1)}초 · 헌터 최대 체력 +${(l-1)*4}%`},
  inn:{name:'여관',icon:'🛏',crop:[300,40,420],base:140,desc:l=>`숙박 ${facTime(l).toFixed(1)}초 · 스태미나 소모 -${Math.round((1-drainMul(l))*100)}%`},
  forge:{name:'대장간',icon:'⚒',crop:[430,305,290],base:220,desc:l=>`장비 최대 +${l*3} (강화당 공격 +6%)`},
- tavern:{name:'주점',icon:'🍺',crop:[120,45,290],base:130,desc:l=>`기분 회복 · 경험치 +${(l-1)*5}%`}};
+ tavern:{name:'주점',icon:'🍺',crop:[120,45,290],base:130,desc:l=>`기분 회복 · 경험치 +${(l-1)*5}%`},
+ weapon:{name:'무기상점',icon:'⚔️',crop:[150,650,300],base:180,desc:l=>`헌터 공격력 +${(l-1)*3}% · 장비 진열 ${l}단계`},
+ board:{name:'게시판',icon:'📋',crop:[450,80,260],base:100,desc:l=>`사냥 의뢰 보상 +${(l-1)*10}% · 의뢰 ${l}단계`}};
 const PLAZA={x:150,y:57},GUILD={x:150,y:81};
 const LOT={w:40,h:11.2};        // 부지 크기 (마을 %, 화면 %)
-// 부지 8칸 [px,py] (2열 x 4줄). 건물 6채 + 빈 부지 2칸
+// 부지 8칸 [px,py] (2열 x 4줄). 건물 8채
 const SLOTS=[16,28,40,65.5].flatMap(py=>[[4,py],[56,py]]);
-const DEFAULT_LAYOUT={hospital:0,inn:1,food:2,tavern:3,trade:6,forge:7};
+const DEFAULT_LAYOUT={hospital:0,inn:1,food:2,tavern:3,weapon:4,board:5,trade:6,forge:7};
 function fixLayout(l){
  const v=Object.keys(DEFAULT_LAYOUT).map(k=>l&&l[k]);
  const ok=v.every(i=>Number.isInteger(i)&&i>=0&&i<SLOTS.length)&&new Set(v).size===v.length;
@@ -423,13 +425,13 @@ const boss={farleft:{t:70,u:null,n:0},left:{t:50,u:null,n:0},right:{t:80,u:null,
 const namedT={farleft:rnd(25,45),left:rnd(18,35),right:rnd(25,45),farright:rnd(30,50)}; // 네임드 랜덤 등장 타이머
 
 const newState=()=>({gold:500,gems:100,kills:0,quest:{n:0,goal:10,done:0},speed:1,auto:false,
- b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,visitor:null,skins:[],items:{},t:Date.now()});
+ b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1,weapon:1,board:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,visitor:null,skins:[],items:{},t:Date.now()});
 
 /* ---------- 계산식 ---------- */
 function bagCap(l){return 7+Math.floor(l/2);}
 function facTime(l){return Math.max(.6,1.9-(l-1)*.08);}
 function drainMul(l){return Math.max(.45,1-(l-1)*.045);}
-const villageLv=()=>1+Math.floor((Object.values(S.b).reduce((a,b)=>a+b,0)-6)/3);
+const villageLv=()=>1+Math.floor((Object.values(S.b).reduce((a,b)=>a+b,0)-8)/3);
 const heroCap=()=>Math.min(20,7+villageLv());
 const totalReb=()=>S.heroes.reduce((a,h)=>a+h.reb,0);
 // 난이도: 환생 상위 5명의 평균(빈자리는 0). 한 번 오른 단계는 S.tier에 남아 방출해도 안 내려감
@@ -445,10 +447,10 @@ const feeOf=key=>Math.round(FEES[key]*(1+(S.b[key]-1)*.35)*rewardMul());
 const tradeGross=d=>Math.round(d.lootV*(1+(S.b.trade-1)*.12));
 const forgeCost=d=>Math.round(60*Math.pow(1.3,d.gear));
 // 사냥 목표 보상: 증가폭이 점점 줄고, 난이도 배율도 최대 3배 (상한 1,200)
-const questReward=()=>Math.round((100+300*(1-Math.pow(.85,S.quest.done)))*Math.min(3,rewardMul()));
+const questReward=()=>Math.round((100+300*(1-Math.pow(.85,S.quest.done)))*Math.min(3,rewardMul())*(1+(S.b.board-1)*.1));
 const upCost=k=>Math.round(FAC[k].base*Math.pow(1.65,S.b[k]-1));
 const statMul=d=>GRADES[d.grade].mult*(1+d.reb*.35);
-const atkOf=d=>15*SPECIES[d.sp].atk*statMul(d)*(1+(d.lv-1)*.13)*(1+d.gear*.06)*(.8+d.mood/400);
+const atkOf=d=>15*SPECIES[d.sp].atk*statMul(d)*(1+(d.lv-1)*.13)*(1+d.gear*.06)*(.8+d.mood/400)*(1+(S.b.weapon-1)*.03);
 const maxHpOf=d=>Math.round(140*SPECIES[d.sp].hp*statMul(d)*(1+(d.lv-1)*.11)*(1+d.gear*.03)*(1+(S.b.hospital-1)*.04));
 
 /* ---------- 게임 시간 타이머 (배속에도 정확) ---------- */
@@ -1038,6 +1040,73 @@ const TAB_BODY={
   return `<div class="skins">${items}</div><div class="btns">${action}</div>`;
  }};
 
+/* ---------- 건물별 전용 창 ---------- */
+const facNow=k=>heroes.filter(h=>h.queue&&h.queue[0]===k&&(h.state==='facility'||h.state==='return'));
+const facWait=k=>heroes.filter(h=>h.queue&&h.queue.slice(1).includes(k));
+const heroLine=(h,right)=>`<div class="row"><div class="nm" data-act="hero" data-arg="${h.uid}">${gradeChip(h.d.grade)}${h.d.name}<small>Lv.${h.d.lv} · ${SPECIES[h.d.sp].job} · ${STATE[h.state]}</small></div><div style="font-weight:900">${right}</div></div>`;
+const lowBars=(get,color,unit)=>[...heroes].sort((a,b)=>get(a)-get(b)).slice(0,8)
+ .map(h=>bar(h.d.name,get(h),color,Math.round(get(h))+unit)).join('');
+const matPrice=id=>ITEMS[id][2]==='고급 재료'?45:9;
+const sellable=()=>Object.keys(ITEMS).filter(id=>S.items[id]>0&&ITEMS[id][2].includes('재료'));
+const sellTotal=()=>Math.round(sellable().reduce((a,id)=>a+matPrice(id)*S.items[id],0)*(1+(S.b.trade-1)*.12));
+const FAC_BODY={
+ trade(l){
+  const loot=heroes.reduce((a,h)=>a+h.d.loot,0),lootV=heroes.reduce((a,h)=>a+h.d.lootV,0);
+  const mats=sellable();
+  return `<div class="money">${cell('전리품 시세','+'+(l-1)*12+'%')}${cell('수수료',TRADE_FEE*100+'%')}${cell('헌터 가방',bagCap(l)+'칸')}</div>
+  <div class="sub" style="margin-top:2cqw">헌터들이 모아온 전리품 ${loot}개 · ${fmt(lootV)} G어치 (팔면 수수료를 떼고 헌터 지갑으로, 수수료는 마을 수입)</div>
+  <div>🏠 마을 창고 재료</div>
+  <div class="items">${mats.map(id=>`<i><b>${ITEMS[id][0]}</b>${ITEMS[id][1]} ×${fmt(S.items[id])}<small>${matPrice(id)} G</small></i>`).join('')||'<i>아직 없음<small>사냥하면 드롭</small></i>'}</div>
+  <div class="sub" style="margin-top:2cqw">강화템·특수템은 팔지 않고 대장간 등에서 써요. (🔶강화석 ${S.items.stone||0} · 🛡️보호석 ${S.items.guard||0} · ✨축복의 가루 ${S.items.bless||0})</div>
+  <div class="btns">${btn(mats.length?(confirmKey==='sellMats'?`한 번 더 누르면 판매 ${fmt(sellTotal())} G`:`재료 전부 팔기 ${fmt(sellTotal())} G`):'팔 재료가 없어요','sellMats','',mats.length?'gold':'off')}</div>`;
+ },
+ food(l){
+  const menu=[['🍲 도토리 수프','포만감 가득'],['🍞 꿀빵','기분 +10'],['🍖 고기 꼬치','체력 회복'],['🍰 베리 케이크','특식 · 경험치 보너스']];
+  return `<div class="money">${cell('식사 시간',facTime(l).toFixed(1)+'초')}${cell('이용료',fmt(feeOf('food'))+' G')}${cell('포만감 소모','-'+Math.round((1-drainMul(l))*100)+'%')}</div>
+  ${menu.slice(0,Math.min(4,1+Math.ceil(l/2))).map(m=>`<div class="row"><div class="nm">${m[0]}<small>${m[1]}</small></div></div>`).join('')}
+  ${l<7?`<div class="sub">Lv.7부터 베리 케이크 특식이 나와요.</div>`:''}
+  <div style="margin-top:2cqw">🍽 배고픈 헌터 순</div>${lowBars(h=>h.d.sat,'#f2b62c','')}`;
+ },
+ hospital(l){
+  const hurt=[...heroes].filter(h=>h.hp<h.maxHp*.99).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp);
+  return `<div class="money">${cell('치료 시간',facTime(l).toFixed(1)+'초')}${cell('이용료',fmt(feeOf('hospital'))+' G')}${cell('최대 체력','+'+(l-1)*4+'%')}</div>
+  <div style="margin-top:2cqw">🩹 치료가 필요한 헌터 ${hurt.length}명</div>
+  ${hurt.length?hurt.slice(0,8).map(h=>heroLine(h,fmt(h.hp)+' / '+fmt(h.maxHp))).join(''):'<div class="sub">다들 건강해요!</div>'}`;
+ },
+ inn(l){
+  return `<div class="money">${cell('숙박 시간',facTime(l).toFixed(1)+'초')}${cell('이용료',fmt(feeOf('inn'))+' G')}${cell('스태미나 소모','-'+Math.round((1-drainMul(l))*100)+'%')}</div>
+  <div class="sub" style="margin-top:2cqw">자고 일어나면 체력도 20% 회복돼요. 헌터 정원 ${heroes.length}/${heroCap()}명 (마을 레벨이 오르면 늘어요)${visitor?`<br>🧳 지금 ${visitor.d.name} 헌터가 마을에 찾아와 있어요!`:''}</div>
+  <div>💤 졸린 헌터 순</div>${lowBars(h=>h.d.sta,'#6ec6ff','')}`;
+ },
+ tavern(l){
+  const rumors=SIDES.map(side=>{const b=boss[side],nm=enemies.find(e=>e.side===side&&e.named&&e.hp>0);
+   return `<div class="row"><div class="nm">${PLACE[side]}<small>${b.u?'👑 보스 출현 중!':'보스까지 '+Math.max(0,Math.ceil(b.t))+'초'}${nm?' · ⭐ 네임드 '+nm.name+' 출현 중!':''}</small></div></div>`;}).join('');
+  return `<div class="money">${cell('이용료',fmt(feeOf('tavern'))+' G')}${cell('경험치 보너스','+'+(l-1)*5+'%')}${cell('기분','가득 회복')}</div>
+  <div style="margin-top:2cqw">🍺 사냥터 소문</div>${rumors}
+  <div style="margin-top:2cqw">😞 기분이 처진 헌터 순</div>${lowBars(h=>h.d.mood,'#ff9ecb','')}`;
+ },
+ weapon(l){
+  const rows=Object.keys(SPECIES).map(sp=>`<div class="row"><div class="nm">${EQUIP[sp].weapon[0]} ${EQUIP[sp].weapon[1]}<small>${SPECIES[sp].animal} ${SPECIES[sp].job} 전용 · 방어구 ${EQUIP[sp].armor[0]} ${EQUIP[sp].armor[1]}</small></div></div>`).join('');
+  const avg=heroes.length?(heroes.reduce((a,h)=>a+h.d.gear,0)/heroes.length).toFixed(1):0;
+  return `<div class="money">${cell('공격력 보너스','+'+(l-1)*3+'%')}${cell('진열 단계',l+'단계')}${cell('평균 강화','+'+avg)}</div>
+  <div class="sub" style="margin-top:2cqw">장비는 헌터 등급을 따라가고, 강화는 대장간에서 해요. 상점 레벨이 오르면 마을 전체 공격력이 올라요.</div>${rows}`;
+ },
+ forge(l){
+  const max=l*3;
+  return `<div class="money">${cell('최대 강화','+'+max)}${cell('🔶 강화석',(S.items.stone||0)+'개')}${cell('🛡️ 보호석',(S.items.guard||0)+'개')}</div>
+  <div class="sub" style="margin-top:2cqw">헌터가 돈이 모이면 알아서 와서 강화해요. 강화석이 있으면 비용 절반, 강화당 공격 +6% · 체력 +3%.</div>
+  ${[...heroes].sort((a,b)=>b.d.gear-a.d.gear).slice(0,8).map(h=>heroLine(h,'+'+h.d.gear+' / +'+max)).join('')}`;
+ },
+ board(l){
+  const q=S.quest;
+  const jobs=SIDES.map(side=>{const b=boss[side],nm=enemies.find(e=>e.side===side&&e.named&&e.hp>0);
+   return `<div class="row"><div class="nm">${nm?'⭐ 네임드 토벌: '+nm.name:b.u?'👑 보스 토벌 중!':'👑 보스 출현 대기'}<small>${PLACE[side]} · ${b.u||nm?'지금 가면 만날 수 있어요':'보스까지 '+Math.max(0,Math.ceil(b.t))+'초'}</small></div></div>`;}).join('');
+  return `<div class="money">${cell('의뢰 보상 보너스','+'+(l-1)*10+'%')}${cell('완료한 의뢰',q.done+'회')}${cell('난이도',tierName())}</div>
+  <div style="margin-top:2cqw">📋 사냥 의뢰 ${q.n} / ${q.goal}마리 · 보상 ${fmt(questReward())} G</div>
+  ${bar('진행',q.n/q.goal*100,'#69d84f',Math.floor(q.n/q.goal*100)+'%')}
+  <div style="margin-top:2cqw">📌 붙어 있는 의뢰</div>${jobs}`;
+ }};
+
 const PANELS={
  hero(){
   const h=heroes.find(x=>x.uid===sheetArg);if(!h)return null;
@@ -1058,11 +1127,20 @@ const PANELS={
   [...heroes].sort((a,b)=>b.d.grade-a.d.grade||b.d.lv-a.d.lv).map(h=>
    `<div class="row"><div class="nm" data-act="hero" data-arg="${h.uid}">${gradeChip(h.d.grade)}${h.d.name}${h.d.skin?' '+SKINS[h.d.skin].icon:''}<small>Lv.${h.d.lv}${h.d.reb?' ♻'+h.d.reb:''}${h.d.lv>=REBIRTH_LV?' · 환생 가능!':''} · ${SPECIES[h.d.sp].job} · ${STATE[h.state]}</small></div>${assignBtns(h,true)}</div>`).join('')];
  },
+ facility(){
+  const k=sheetArg,f=FAC[k];if(!f)return null;
+  const l=S.b[k],c=upCost(k),now=facNow(k),wait=facWait(k);
+  return [`${f.icon} ${f.name} · Lv.${l}`,
+  `<div class="sub">${f.desc(l)}${FEES[k]?` · 이용료 ${fmt(feeOf(k))} G`:''}${l<20?`<br>다음 단계: ${f.desc(l+1)}`:''}</div>`
+  +FAC_BODY[k](l)
+  +`<div class="sub" style="margin-top:2cqw">${now.length?'지금 이용/이동 중: '+now.map(h=>h.d.name).join(', '):'지금 이용 중인 헌터가 없어요'}${wait.length?'<br>다음에 들를 예정: '+wait.map(h=>h.d.name).join(', '):''}</div>
+  <div class="btns">${l>=20?btn('MAX','none','','off'):btn(`<span class="coin"></span> ${fmt(c)} 업그레이드`,'up',k,S.gold>=c?'gold':'off')}${btn('🏗 배치 바꾸기','layout')}${btn('건물 목록','open','build')}</div>`];
+ },
  build(){
   return [`마을 건물 · Lv.${villageLv()}`,
   `<div class="btns" style="margin:0 0 2cqw">${btn('🏗 건물 배치 바꾸기','layout')}</div><div class="sub">건물 3단계를 올릴 때마다 마을 레벨 +1 (헌터 정원 +1)<br>마을 Lv.3부터 2배속 무료 개방<br>난이도 ${tierName()} (상위 5명 평균 환생 ${teamReb().toFixed(1)}회 · 내려가지 않음)<br>거래소 수수료 ${TRADE_FEE*100}%는 판매액에서 차감. 시설 이용료는 헌터 지갑에서 내며, 모자라면 있는 만큼만 받고 무료 (외상 없음)</div>`+
   Object.keys(FAC).map(k=>{const l=S.b[k],c=upCost(k);
-   return `<div class="row"><div class="nm">${FAC[k].icon} ${FAC[k].name} Lv.${l}<small>${FAC[k].desc(l)}${FEES[k]?` · 이용료 ${fmt(feeOf(k))}`:''}${l<20?`<br>다음: ${FAC[k].desc(l+1)}`:''}</small></div>`+
+   return `<div class="row"><div class="nm" data-act="facOpen" data-arg="${k}">${FAC[k].icon} ${FAC[k].name} Lv.${l} ›<small>${FAC[k].desc(l)}${FEES[k]?` · 이용료 ${fmt(feeOf(k))}`:''}${l<20?`<br>다음: ${FAC[k].desc(l+1)}`:''}</small></div>`+
    (l>=20?btn('MAX','none','','off'):btn(`<span class="coin"></span> ${fmt(c)}<br>업그레이드`,'up',k,S.gold>=c?'gold':'off'))+'</div>';}).join('')];
  },
  shop(){
@@ -1118,6 +1196,11 @@ const ACT={
  editDone:()=>endEdit(true),
  editDefault:()=>{edit.layout={...DEFAULT_LAYOUT};edit.sel=null;drawLayout(edit.layout);editMsg();},
  open:a=>sheetMode===a?closeSheet():openSheet(a),
+ facOpen:k=>openSheet('facility',k),
+ sellMats:()=>{const mats=sellable();if(!mats.length)return;
+  if(confirmKey!=='sellMats'){confirmKey='sellMats';return;}
+  const total=sellTotal();mats.forEach(id=>delete S.items[id]);S.gold+=total;confirmKey=null;
+  hud();save();toast(`재료를 팔아 ${fmt(total)} G 벌었어요!`);},
  cam:a=>goZone(+a),
  village:()=>{closeSheet();goZone(100);},
  field:()=>{closeSheet();const zs=[-100,0,200,300];goZone(zs.find(z=>z>cam+2)??zs[0]);},
@@ -1257,13 +1340,13 @@ function endDrag(e){
   drawLayout(edit.layout);editMsg();return;
  }
  if(d.moved||e.type==='pointercancel')return;
- if(d.fac){openSheet('build');return;}
+ if(d.fac){openSheet('facility',d.fac.dataset.k);return;}
  // 작은 캐릭터도 누르기 쉽게 여유 판정
  const hit=u=>{const r=u.body.getBoundingClientRect(),pad=8;
   return e.clientX>=r.left-pad&&e.clientX<=r.right+pad&&e.clientY>=r.top-pad&&e.clientY<=r.bottom+pad;};
  if(visitor&&hit(visitor))return openSheet('visitor');
  const found=heroes.filter(hit).sort((a,b)=>b.y-a.y)[0];
- if(found)openSheet('hero',found.uid);else if(d.lot)openSheet('build');else closeSheet();
+ if(found)openSheet('hero',found.uid);else if(d.lot)openSheet('facility',d.lot.dataset.k);else closeSheet();
 }
 world.addEventListener('pointerup',endDrag);world.addEventListener('pointercancel',endDrag);
 // 패널이 열린 직후 따라오는 click 이 패널 버튼에 새지 않도록 world 클릭은 무시
@@ -1287,8 +1370,8 @@ for(const k in FAC){
  el.style.backgroundImage='url(assets-v2/village-bg.webp)';
  el.style.backgroundSize=`${720/sw*100}% auto`;
  el.style.backgroundPosition=`${sx/(720-sw)*100}% ${(sy+(full-sh)/2)/(1280-sh)*100}%`;
- lotEls[k]=el;
- const d=document.createElement('div');d.className='fac';$('facs').appendChild(d);facEls[k]=d;
+ el.dataset.k=k;lotEls[k]=el;
+ const d=document.createElement('div');d.className='fac';d.dataset.k=k;$('facs').appendChild(d);facEls[k]=d;
 }
 {const s=document.createElement('div');s.className='sign mini';s.style.left='50%';s.style.top='53%';s.textContent='🏘 마을 광장';$('town').appendChild(s);}
 
