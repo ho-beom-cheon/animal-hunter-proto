@@ -235,6 +235,15 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .skins .b.sel{box-shadow:0 0 0 .7cqw #3b2a14}
 .tabbody.skintab{height:56cqw;justify-content:flex-start;overflow-y:auto;touch-action:pan-y}
 .tabbody.skintab>*{flex:none}
+.tabbody.skilltab{height:56cqw;justify-content:flex-start;overflow-y:auto;touch-action:pan-y}
+.tabbody.skilltab>*{flex:none}
+.skillrow{display:flex;gap:1.6cqw;align-items:flex-start;padding:1.4cqw 0;border-bottom:.35cqw solid #e8d9b8}
+.skillrow.locked{opacity:.5}
+.skillrow .ic{font-size:max(5cqw,18px);line-height:1.1}
+.skillrow .bd{flex:1;min-width:0}
+.skillrow .bd small{display:block;font-weight:700;opacity:.85;line-height:1.45}
+.kind{display:inline-block;padding:.2cqw 1.2cqw;border-radius:99px;color:#fff;font-size:max(2.6cqw,10px);vertical-align:middle}
+.kind.active{background:#4a9e3f}.kind.passive{background:#3f7fbf}.kind.ultimate{background:#b03a8c}.kind.base{background:#8a6d3b}
 .skintab .btns .b{flex:1}
 
 /* 헌터 배치: 실제 위치(십자)가 아니라 레벨 순서로 쌓은 가로 띠, 카드 드래그로 이동.
@@ -349,7 +358,47 @@ const SPECIES={
  hamster:{animal:'햄스터',job:'마법사',h:8.4,hp:.8,atk:1.15,cd:1.35,range:19,crit:.15,def:0,skill:'별빛 폭발',desc:'넓은 범위를 폭발시키는 마법'},
  rabbit:{animal:'토끼',job:'궁수',h:11.2,hp:.85,atk:.95,cd:1,range:22,crit:.22,def:0,skill:'다중 사격',desc:'화살 4발을 여러 적에게 발사'},
  bear:{animal:'곰',job:'버서커',h:11.6,hp:1.25,atk:1.2,cd:1.3,range:7.5,crit:.18,def:.15,skill:'대지 강타',desc:'주변을 내려침, 체력이 낮으면 광폭화'}};
-const SKILL_CD=[6.5,9.5];       // 스킬 재사용 대기(초) 범위
+const SKILL_CD=[6.5,9.5];       // 기본 스킬 재사용 대기(초) 범위
+const REBIRTH_MAX=5;            // 환생 최대 5회, 이후는 강화·템의 영역
+/* 환생 스킬: 환생할 때마다 액티브 → 패시브 → 액티브 → 패시브 → 궁극기 순으로 하나씩 습득.
+   배열 순서가 곧 습득 순서(환생 1~5회). 기본 직업 스킬은 처음부터 보유. */
+const REB_SKILL_KIND={active:'액티브',passive:'패시브',ultimate:'궁극기'};
+const REB_SKILLS={
+ cat:[
+  {kind:'active',icon:'🌙',name:'달빛 난도질',cd:11,range:11,desc:'대상에게 달빛 칼날로 4연속 베기'},
+  {kind:'passive',icon:'🐾',name:'그림자 발소리',desc:'치명타 확률 +10%p · 공격력 +8%',mods:{crit:.10,atk:.08}},
+  {kind:'active',icon:'🌀',name:'환영 분신',cd:16,range:18,desc:'분신이 주변 적 최대 5마리를 차례로 베기'},
+  {kind:'passive',icon:'💨',name:'바람 같은 몸놀림',desc:'공격 속도 +15% · 스킬 재사용 대기 -10%',mods:{atkSpd:.15,skillCd:-.10}},
+  {kind:'ultimate',icon:'🌑',name:'월식 암살',cd:42,range:20,desc:'대상에게 치명적인 일격 + 주변 적에게도 피해'}],
+ dog:[
+  {kind:'active',icon:'🛡️',name:'수호 충격파',cd:12,range:10,desc:'주변 적 피해·기절 + 자기 체력 회복'},
+  {kind:'passive',icon:'🧱',name:'단단한 결의',desc:'최대 체력 +15% · 방어 +8%p',mods:{hp:.15,def:.08}},
+  {kind:'active',icon:'✨',name:'성스러운 도약',cd:17,range:16,desc:'적에게 도약해 주변 기절 + 아군 회복'},
+  {kind:'passive',icon:'❤️',name:'불굴의 심장',desc:'전투 중 체력 서서히 회복 · 방어 +5%p',mods:{regen:.004,def:.05}},
+  {kind:'ultimate',icon:'🏰',name:'빛의 성벽',cd:45,range:16,desc:'넓은 범위 기절 + 아군 대량 회복·보호막'}],
+ hamster:[
+  {kind:'active',icon:'🌰',name:'도토리 폭탄',cd:11,range:24,desc:'도토리 폭탄을 던져 범위 폭발'},
+  {kind:'passive',icon:'🎒',name:'마력 볼주머니',desc:'공격력 +10% · 스킬 재사용 대기 -15%',mods:{atk:.10,skillCd:-.15}},
+  {kind:'active',icon:'⭐',name:'별자리 연쇄',cd:16,range:26,desc:'별빛이 적 최대 6마리에게 연쇄로 튐'},
+  {kind:'passive',icon:'🔮',name:'작은 거인',desc:'공격력 +15% · 최대 체력 +10% · 사거리 +3',mods:{atk:.15,hp:.10,range:3}},
+  {kind:'ultimate',icon:'🌌',name:'은하 대폭발',cd:44,range:28,desc:'은하를 떨어뜨려 넓은 범위 대폭발'}],
+ rabbit:[
+  {kind:'active',icon:'🏹',name:'관통 화살',cd:10,range:26,desc:'강한 화살 3발이 대상과 주변 적을 관통'},
+  {kind:'passive',icon:'👁️',name:'매의 눈',desc:'치명타 확률 +12%p · 사거리 +3',mods:{crit:.12,range:3}},
+  {kind:'active',icon:'🌧️',name:'화살비',cd:16,range:26,desc:'대상 주변에 화살비를 쏟아붓기'},
+  {kind:'passive',icon:'🍃',name:'바람 발걸음',desc:'공격 속도 +15% · 공격력 +8%',mods:{atkSpd:.15,atk:.08}},
+  {kind:'ultimate',icon:'🌕',name:'달빛 만발',cd:42,range:30,desc:'사냥터 적 최대 10마리에게 달빛 화살 일제 사격'}],
+ bear:[
+  {kind:'active',icon:'🐻',name:'앞발 내려찍기',cd:12,range:10,desc:'주변 적 피해·기절 + 자기 체력 회복'},
+  {kind:'passive',icon:'🍯',name:'두꺼운 가죽',desc:'최대 체력 +20% · 방어 +5%p',mods:{hp:.20,def:.05}},
+  {kind:'active',icon:'🌋',name:'대지 균열',cd:17,range:13,desc:'땅을 갈라 넓은 범위 피해·기절'},
+  {kind:'passive',icon:'❄️',name:'겨울잠의 힘',desc:'공격력 +12% · 전투 중 체력 서서히 회복',mods:{atk:.12,regen:.003}},
+  {kind:'ultimate',icon:'⛰️',name:'산맥 붕괴',cd:45,range:15,desc:'산맥을 무너뜨려 넓은 범위 대피해·기절 + 회복'}]};
+const unlockedRebSkills=d=>REB_SKILLS[d.sp].slice(0,Math.min(d.reb,REBIRTH_MAX));
+const nextRebSkill=d=>d.reb<REBIRTH_MAX?REB_SKILLS[d.sp][d.reb]:null;
+const passiveMods=d=>{const m={atk:0,hp:0,crit:0,def:0,atkSpd:0,skillCd:0,range:0,regen:0};
+ for(const s of unlockedRebSkills(d))if(s.kind==='passive')for(const k in s.mods)m[k]+=s.mods[k];return m;};
+const rangeOf=h=>SPECIES[h.d.sp].range+passiveMods(h.d).range;
 // 저장 데이터의 grade 는 이 배열의 번호. 예전 5단계 0~4 는 같은 번호로 이어짐
 // 등급 표시는 영어 NORMAL/RARE/UNIQUE/EPIC/LEGEND/GOD
 const GRADES=[
@@ -601,8 +650,9 @@ const forgeCost=d=>Math.round(60*Math.pow(1.3,d.gear));
 const questReward=()=>Math.round((100+300*(1-Math.pow(.85,S.quest.done)))*Math.min(3,rewardMul())*(1+bBonus('board')*.1));
 const upCost=k=>Math.round(FAC[k].base*Math.pow(1.65,S.b[k]-1));
 const statMul=d=>GRADES[d.grade].mult*(1+d.reb*.35);
-const atkOf=d=>15*SPECIES[d.sp].atk*statMul(d)*(1+(d.lv-1)*.13)*(1+d.gear*.06)*(.8+d.mood/400)*(1+bBonus('weapon')*.03);
-const maxHpOf=d=>Math.round(140*SPECIES[d.sp].hp*statMul(d)*(1+(d.lv-1)*.11)*(1+d.gear*.03)*(1+bBonus('hospital')*.04));
+const atkOf=d=>15*SPECIES[d.sp].atk*statMul(d)*(1+(d.lv-1)*.13)*(1+d.gear*.06)*(.8+d.mood/400)*(1+bBonus('weapon')*.03)*(1+passiveMods(d).atk);
+const maxHpOf=d=>Math.round(140*SPECIES[d.sp].hp*statMul(d)*(1+(d.lv-1)*.11)*(1+d.gear*.03)*(1+bBonus('hospital')*.04)*(1+passiveMods(d).hp));
+const skillCdMul=h=>(1-Math.min(.3,bBonus('training')*.02))*(1+passiveMods(h.d).skillCd); // 훈련장 + 패시브
 
 /* ---------- 게임 시간 타이머 (배속에도 정확) ---------- */
 const after=(sec,fn)=>timers.push({t:sec,fn});
@@ -837,7 +887,9 @@ function updateTag(h){
 function spawnHero(d,x,y){
  const u=makeUnit(d.sp,SPECIES[d.sp].h,'',"hero");
  u.d=d;u.uid=uidSeq++;u.lane=((u.uid*3)%7-3)*1.5; // 길목 차선 -4.5~4.5
- u.cd=rnd(.2,1);u.skillCd=u.skillMax=rnd(3,6);u.queue=[];u.wait=0;u.target=null;
+ u.cd=rnd(.2,1);u.skillCd=u.skillMax=rnd(3,6);u.queue=[];u.wait=0;u.target=null;u.guardT=0;
+ u.rebCd={};u.rebMax={}; // 환생 액티브·궁극기 쿨타임 (슬롯 0·2·4)
+ for(const i of [0,2,4])if(d.reb>i)u.rebCd[i]=u.rebMax[i]=i===4?rnd(14,20):rnd(4,8);
  if(x===undefined){
   if(d.assign==='village'){x=rnd(130,170);y=rnd(53,62);}
   else{const f=FIELD[d.assign];x=rnd(f.xmin,f.xmax);y=rnd(f.ymin+6,f.ymax-5);}
@@ -856,16 +908,19 @@ function gainXp(h,n){
  if(up){
   h.maxHp=maxHpOf(d);h.hp=h.maxHp;updateTag(h);
   fxEl('pillar',h.x,h.y,900);ring(h.x,h.y,'#fff27a',22);pop(h,'LEVEL UP!','lvup');
-  if(d.lv>=REBIRTH_LV){bubble(h,'환생할 수 있어! ♻',3);toast(`${d.name} Lv.${REBIRTH_LV} 달성! 환생 가능`);}
+  if(d.lv>=REBIRTH_LV&&d.reb<REBIRTH_MAX){const nx=nextRebSkill(d);bubble(h,'환생할 수 있어! ♻',3);toast(`${d.name} Lv.${REBIRTH_LV} 달성! 환생 가능 · ${REB_SKILL_KIND[nx.kind]} 「${nx.name}」 습득`);}
  }
 }
 function rebirth(h){
- const d=h.d;if(d.lv<REBIRTH_LV)return;
+ const d=h.d;if(d.lv<REBIRTH_LV||d.reb>=REBIRTH_MAX)return; // 최대 5회, 이후는 강화·템의 영역
  const before=tier();
  d.reb++;d.lv=1;d.xp=0;h.maxHp=maxHpOf(d);h.hp=h.maxHp;
+ const sk=REB_SKILLS[d.sp][d.reb-1]; // 액티브→패시브→액티브→패시브→궁극기
+ if(sk.kind!=='passive')h.rebCd[d.reb-1]=h.rebMax[d.reb-1]=sk.kind==='ultimate'?10:3;
  syncTier();setAssign(h,'left'); // 레벨 1에 맞는 숲으로 자동 배치
  updateTag(h);fxEl('pillar',h.x,h.y,900);ring(h.x,h.y,'#8ff0ff',36);pop(h,'환생!','lvup');addGems(30);
- toast(tier()>before?`난이도 상승: ${tierName()}! 🔱 지배자 교체: ${rulerDef().def[1]} · ${d.name}은(는) 숲에 배치`:`${d.name} 환생 ${d.reb}회! 숲에 자동 배치`,tier()>before);
+ bubble(h,`${sk.icon} ${REB_SKILL_KIND[sk.kind]} 「${sk.name}」 습득!`,3.5);
+ toast(`${d.name} 환생 ${d.reb}회! ${REB_SKILL_KIND[sk.kind]} 「${sk.name}」 습득`+(tier()>before?` · 난이도 상승: ${tierName()}! 🔱 지배자 교체: ${rulerDef().def[1]}`:' · 숲에 자동 배치'),true);
  save();
 }
 function removeHero(h){
@@ -1037,7 +1092,8 @@ function hitEnemy(h,e,dmg,crit){
  if(e.hp<=0)killEnemy(h,e);
 }
 function hurtHero(e,h,mul=1){
- const dmg=e.atk*rnd(.8,1.2)*mul*(e.buffT>0?1.25:1)*(1-SPECIES[h.d.sp].def)*(isProtected(h.d)?.5:1);
+ const def=Math.min(.75,SPECIES[h.d.sp].def+passiveMods(h.d).def);
+ const dmg=e.atk*rnd(.8,1.2)*mul*(e.buffT>0?1.25:1)*(1-def)*(isProtected(h.d)?.5:1)*(h.guardT>0?.35:1);
  h.hp-=dmg;h.d.mood=clamp(h.d.mood-.7,0,100);flash(h,e.x);pop(h,'-'+Math.max(1,Math.round(dmg)),'hurt');
  if(h.hp<=0){h.hp=1;h.d.mood=clamp(h.d.mood-10,0,100);startReturn(h,'으으… 크게 다쳤어');}
 }
@@ -1049,7 +1105,7 @@ function damageOf(h,mul=1){
  return a;
 }
 function attack(h,e){
- const sp=SPECIES[h.d.sp],crit=Math.random()<sp.crit,dmg=damageOf(h,crit?1.8:1);
+ const sp=SPECIES[h.d.sp],crit=Math.random()<sp.crit+passiveMods(h.d).crit,dmg=damageOf(h,crit?1.8:1);
  const dir=e.x<h.x?-1:1;
  h.d.sat=clamp(h.d.sat-.25,0,100);
  if(sp.range<10){
@@ -1084,6 +1140,63 @@ function useSkill(h,e){
   after(.24,()=>{ring(h.x,h.y,'#ffb05a',44);ring(h.x,h.y,'#ff6a3a',26);
    for(const t of foesNear(side,h,18))hitEnemy(h,t,damageOf(h,2.3),true);});
  }
+}
+
+/* ---------- 환생 스킬 (액티브·궁극기 발동, 패시브는 passiveMods로 상시 적용) ---------- */
+function healAllies(h,frac,guard=0){
+ for(const o of heroes){
+  const together=h.state==='raid'?o.state==='raid':(o.state==='hunt'&&o.d.assign===h.d.assign);
+  if(!together)continue;
+  o.hp=Math.min(o.maxHp,o.hp+o.maxHp*frac);if(guard)o.guardT=Math.max(o.guardT||0,guard);
+  pop(o,'회복','info');ring(o.x,o.y-3,'#8ff07a',18);
+ }
+}
+function useRebSkill(h,e,slot){
+ const sk=REB_SKILLS[h.d.sp][slot],side=e.side,sp=h.d.sp;
+ bubble(h,`${sk.icon} ${sk.name}!`,sk.kind==='ultimate'?2.2:1.5);
+ ring(h.x,h.y-3,sk.kind==='ultimate'?'#ff8ce0':'#8ff0ff',sk.kind==='ultimate'?52:30);
+ const aoe=(c,r,mul,stun=0,crit=false)=>{ring(c.x,c.y,'#ffd75e',r*2.2);
+  for(const t of foesNear(side,c,r)){if(stun){t.stun=Math.max(t.stun||0,stun);t.el.classList.add('stun');}hitEnemy(h,t,damageOf(h,mul),crit);}};
+ const selfHeal=f=>{h.hp=Math.min(h.maxHp,h.hp+h.maxHp*f);pop(h,'회복','info');};
+ if(sp==='cat'){
+  if(slot===0){for(let i=0;i<4;i++)after(i*.11,()=>{if(e.hp>0){slash(e.x,e.y);hitEnemy(h,e,damageOf(h,.85),true);}});}
+  else if(slot===2){const ts=foesNear(side,e,26).sort((a,b)=>dist(h,a)-dist(h,b)).slice(0,5);if(!ts.length)ts.push(e);
+   ts.forEach((t,i)=>after(i*.13,()=>{if(t.hp>0){slash(t.x,t.y);ring(t.x,t.y,'#9a7bff',16);hitEnemy(h,t,damageOf(h,1.15),Math.random()<.5);}}));}
+  else{slash(e.x,e.y);hitEnemy(h,e,damageOf(h,6.5),true);after(.15,()=>aoe(e,16,2,0,true));}
+ }else if(sp==='dog'){
+  if(slot===0){lunge(h,(e.x-h.x)*.5,(e.y-h.y)*.5,.3);after(.16,()=>{aoe(e,15,1.9,1.6);selfHeal(.12);});}
+  else if(slot===2){lunge(h,(e.x-h.x)*.75,(e.y-h.y)*.75,.36);after(.2,()=>{aoe(e,17,2.5,2);healAllies(h,.10);});}
+  else{aoe(h,24,4.2,3);healAllies(h,.25,5);}
+ }else if(sp==='hamster'){
+  if(slot===0){shoot(h,e,'magic',()=>aoe(e,20,2.7));}
+  else if(slot===2){const ts=foesNear(side,e,34).sort((a,b)=>dist(h,a)-dist(h,b)).slice(0,6);if(!ts.length)ts.push(e);
+   ts.forEach((t,i)=>after(i*.12,()=>{if(t.hp>0){ring(t.x,t.y,'#fff27a',20);hitEnemy(h,t,damageOf(h,1.35),false);}}));}
+  else{shoot(h,e,'magic',()=>{aoe(e,34,6.5);after(.18,()=>ring(e.x,e.y,'#d08bff',70));});}
+ }else if(sp==='rabbit'){
+  if(slot===0){for(let i=0;i<3;i++)after(i*.12,()=>{shoot(h,e,'arrow',()=>aoe(e,13,1.15));});}
+  else if(slot===2){for(let i=0;i<3;i++)after(i*.16,()=>aoe(e,24,1.25));}
+  else{const ts=enemies.filter(t=>t.side===side&&t.hp>0).sort((a,b)=>dist(h,a)-dist(h,b)).slice(0,10);
+   ts.forEach((t,i)=>after(i*.07,()=>{if(t.hp>0)shoot(h,t,'arrow',()=>hitEnemy(h,t,damageOf(h,2.3),Math.random()<.4));}));}
+ }else{ // bear
+  if(slot===0){lunge(h,0,-3.5,.2);after(.2,()=>{aoe(h,16,2.5,1.2);selfHeal(.08);});}
+  else if(slot===2){lunge(h,0,-4.5,.24);after(.24,()=>aoe(h,24,3.7,2));}
+  else{lunge(h,0,-6,.3);after(.3,()=>{aoe(h,32,7,3);selfHeal(.20);});}
+ }
+}
+/* 쿨타임 감소 + 준비된 환생 액티브·궁극기 중 하나 발동(궁극기 우선). 발동했으면 true */
+function tickRebSkills(h,e,dt){
+ let used=false;
+ for(const i of [0,2,4])if(h.d.reb>i&&h.rebCd[i]!==undefined)h.rebCd[i]-=dt;
+ if(!e||e.hp<=0)return false;
+ for(const i of [4,2,0]){
+  if(h.d.reb<=i||h.rebCd[i]>0)continue;
+  const sk=REB_SKILLS[h.d.sp][i];
+  if(dist(h,e)>sk.range+(e.boss?5:e.named?3:0))continue;
+  useRebSkill(h,e,i);
+  h.rebCd[i]=h.rebMax[i]=sk.cd*skillCdMul(h);
+  h.cd=Math.max(h.cd,.6);used=true;break;
+ }
+ return used;
 }
 
 /* ---------- 네임드 이상 적 스킬 ---------- */
@@ -1230,6 +1343,8 @@ function updateHero(h,dt){
  if(h.state==='expedition')return; // 원정 중: 마을·사냥터에 없음
  const d=h.d,walk=17;
  tickBubble(h,dt);
+ if(h.guardT>0)h.guardT-=dt;
+ if(h.state==='hunt'||h.state==='raid'){const rg=passiveMods(d).regen;if(rg)h.hp=Math.min(h.maxHp,h.hp+h.maxHp*rg*dt);}
  if(h.state==='raid'){ // 지배자 레이드: 배고픔·피곤함으로 이탈하지 않고 끝까지 싸움 (쓰러지면 병원행)
   const e=rulerUnit;
   if(!e||e.hp<=0){h.state=d.assign==='village'?'wander':'toField';h.target=null;return;}
@@ -1241,11 +1356,13 @@ function updateHero(h,dt){
   d.sat=clamp(d.sat-dt*.3,0,100);d.sta=clamp(d.sta-dt*.35,0,100);
   h.target=e;const sp=SPECIES[d.sp];
   h.cd-=dt;h.skillCd-=dt;
-  if(dist(h,e)>sp.range+5){travel(h,e.x,e.y,dt,walk*1.35);}
+  const usedReb=tickRebSkills(h,e,dt);
+  if(dist(h,e)>rangeOf(h)+5){travel(h,e.x,e.y,dt,walk*1.35);}
   else{setWalk(h,false);setFacing(h,e.x-h.x);
    if(!e.aggro)e.aggro=h;
-   if(h.skillCd<=0){useSkill(h,e);h.skillCd=h.skillMax=rnd(...SKILL_CD)*(1-Math.min(.3,bBonus('training')*.02));h.cd=Math.max(h.cd,.8);}
-   else if(h.cd<=0){attack(h,e);h.cd=sp.cd*rnd(.9,1.15);}}
+   if(usedReb){}
+   else if(h.skillCd<=0){useSkill(h,e);h.skillCd=h.skillMax=rnd(...SKILL_CD)*skillCdMul(h);h.cd=Math.max(h.cd,.8);}
+   else if(h.cd<=0){attack(h,e);h.cd=sp.cd*rnd(.9,1.15)/(1+passiveMods(d).atkSpd);}}
  }else if(h.state==='hunt'){
   if(h.poisonT>0){h.poisonT-=dt;h.poisonTick=(h.poisonTick||0)-dt;
    if(h.poisonTick<=0&&h.poisonSrc){h.poisonTick=1;hurtHero(h.poisonSrc,h,h.poisonSrc.boss?.45:.35);pop(h,'☠️ 독','hurt');}
@@ -1269,13 +1386,15 @@ function updateHero(h,dt){
   }
   const e=h.target,sp=SPECIES[d.sp];
   h.cd-=dt;h.skillCd-=dt;
+  const usedReb=tickRebSkills(h,e,dt);
   if(e){
-   if(dist(h,e)>sp.range+(e.boss?4:e.named?2.5:0)){moveToward(h,e.x,e.y,dt,walk*.85);}
+   if(dist(h,e)>rangeOf(h)+(e.boss?4:e.named?2.5:0)){moveToward(h,e.x,e.y,dt,walk*.85);}
    else{
     setWalk(h,false);setFacing(h,e.x-h.x);
     if(!e.aggro)e.aggro=h;
-    if(h.skillCd<=0){useSkill(h,e);h.skillCd=h.skillMax=rnd(...SKILL_CD)*(1-Math.min(.3,bBonus('training')*.02));h.cd=Math.max(h.cd,.8);}
-    else if(h.cd<=0){attack(h,e);h.cd=sp.cd*rnd(.9,1.15);}
+    if(usedReb){}
+    else if(h.skillCd<=0){useSkill(h,e);h.skillCd=h.skillMax=rnd(...SKILL_CD)*skillCdMul(h);h.cd=Math.max(h.cd,.8);}
+    else if(h.cd<=0){attack(h,e);h.cd=sp.cd*rnd(.9,1.15)/(1+passiveMods(d).atkSpd);}
    }
   }else if(moveToward(h,h.tx,h.ty,dt,walk*.6)){h.tx=rnd(f.xmin,f.xmax);h.ty=rnd(f.ymin+6,f.ymax);}
  }else if(h.state==='toField'){
@@ -1411,7 +1530,7 @@ function update(dt){
   tickBubble(visitor,dt);travel(visitor,visitor.tx,visitor.ty,dt,9);if(!v.paid)v.life-=dt;
   if(v.life<=0){dismissVisitor();if(sheetMode==='visitor')closeSheet();}
  }else{visitorT-=dt;if(visitorT<=0)spawnVisitor(null);}
- if(S.auto)for(const h of heroes)if(h.d.lv>=REBIRTH_LV)rebirth(h);
+ if(S.auto)for(const h of heroes)if(h.d.lv>=REBIRTH_LV&&h.d.reb<REBIRTH_MAX)rebirth(h);
 }
 function render(){
  for(const e of enemies)place(e);
@@ -1551,16 +1670,23 @@ const TAB_BODY={
   <div>장비 강화 +${d.gear} / +${max}${d.gear<max?` · 다음 ${fmt(forgeCost(d))} G`:' · 최대'}</div>`;
  },
  stat(h){
-  const d=h.d,sp=SPECIES[d.sp],max=d.lv>=REBIRTH_LV,xp=max?100:d.xp/need(d.lv)*100;
-  return `<div class="stats">${cell('체력',fmt(h.maxHp))}${cell('공격',fmt(atkOf(d)))}${cell('방어',Math.round(sp.def*100)+'%')}${cell('치명',Math.round(sp.crit*100)+'%')}${cell('공속',(1/sp.cd).toFixed(2))}</div>
+  const d=h.d,sp=SPECIES[d.sp],max=d.lv>=REBIRTH_LV,xp=max?100:d.xp/need(d.lv)*100,m=passiveMods(d);
+  return `<div class="stats">${cell('체력',fmt(h.maxHp))}${cell('공격',fmt(atkOf(d)))}${cell('방어',Math.round(Math.min(.75,sp.def+m.def)*100)+'%')}${cell('치명',Math.round((sp.crit+m.crit)*100)+'%')}${cell('공속',((1+m.atkSpd)/sp.cd).toFixed(2))}</div>
   <div>${bar('경험치',xp,'#b58bff',max?'MAX':Math.floor(xp)+'%')}${bar('체력',h.hp/h.maxHp*100,'#69d84f',fmt(h.hp))}${bar('배고픔',100-d.sat,'#f2b62c')}${bar('에너지',d.sta,'#6ec6ff')}</div>`;
  },
  skill(h){
-  const sp=SPECIES[h.d.sp],left=Math.max(0,h.skillCd),hunting=h.state==='hunt';
-  return `<div style="font-size:max(4cqw,13px)">✨ ${sp.skill}</div><div>${sp.job} 스킬 · ${sp.desc}</div>
-  <div>재사용 대기 ${SKILL_CD[0]}~${SKILL_CD[1]}초 · 자동 발동</div>
-  ${bar('충전',(1-left/h.skillMax)*100,'#b58bff',left>0?left.toFixed(1)+'초':'준비')}
-  <div>${hunting?(left>0?'충전 중…':'적이 사거리에 들어오면 발동'):'사냥 중일 때만 충전돼요'}</div>`;
+  const d=h.d,sp=SPECIES[d.sp],left=Math.max(0,h.skillCd);
+  const cdBar=(cd,max)=>bar('충전',max?(1-Math.max(0,cd)/max)*100:100,'#b58bff',cd>0?cd.toFixed(1)+'초':'준비');
+  const base=`<div class="skillrow"><div class="ic">✨</div><div class="bd"><span class="kind base">기본</span> ${sp.skill}
+   <small>${sp.job} 스킬 · ${sp.desc} · 재사용 대기 ${SKILL_CD[0]}~${SKILL_CD[1]}초 · 자동 발동</small>${cdBar(left,h.skillMax)}</div></div>`;
+  const rows=REB_SKILLS[d.sp].map((s,i)=>{
+   const own=d.reb>i;
+   const cd=s.kind==='passive'?null:(h.rebCd[i]??0),max=s.kind==='passive'?0:(h.rebMax[i]||s.cd);
+   return `<div class="skillrow${own?'':' locked'}"><div class="ic">${own?s.icon:'🔒'}</div><div class="bd">
+    <span class="kind ${s.kind}">${REB_SKILL_KIND[s.kind]}</span> ${s.name} <small style="display:inline">환생 ${i+1}회${own?' · 습득':''}</small>
+    <small>${s.desc}${s.cd?` · 재사용 대기 ${s.cd}초 · 자동 발동`:''}</small>
+    ${own&&cd!==null?cdBar(cd,max):''}</div></div>`;}).join('');
+  return `<div>♻ 환생할 때마다 <b>액티브 → 패시브 → 액티브 → 패시브 → 궁극기</b> 순으로 습득 (환생 ${Math.min(d.reb,REBIRTH_MAX)}/${REBIRTH_MAX}회)</div>${base}${rows}`;
  },
  skin(h){
   const d=h.d,worn=d.skin||'',sel=previewSkin??worn;
@@ -1633,15 +1759,15 @@ const FAC_BODY={
 const PANELS={
  hero(){
   const h=heroes.find(x=>x.uid===sheetArg);if(!h)return null;
-  const d=h.d,sp=SPECIES[d.sp],g=GRADES[d.grade],max=d.lv>=REBIRTH_LV;
+  const d=h.d,sp=SPECIES[d.sp],g=GRADES[d.grade],max=d.lv>=REBIRTH_LV,nx=nextRebSkill(d);
   return [`${d.name} 정보`,
   `<div class="slots">${slot(d,'weapon')}${slot(d,'armor')}${accSlot()}</div>
   <div class="portrait${gradeCls(d.grade)}" style="border-color:${g.color}">${dressHTML(d.sp,heroTab==='skin'?previewSkin??d.skin:d.skin)}${heroTab==='skin'&&previewSkin!==null&&previewSkin!==(d.skin||'')?'<span class="pvtag">미리보기</span>':''}</div>
   <div class="who"><span class="big">${d.name}</span>${gradeChip(d.grade)}Lv.${d.lv} · 환생 ${d.reb}회<br>${sp.animal} · ${sp.job} · ${STATE[h.state]}${isProtected(d)?' · 🔰보호':''}${d.job?`<br>📋 ${jobText(d.job)}`:''}</div>
   <div class="tabs">${Object.entries(HERO_TABS).map(([k,v])=>btn(v,'tab',k,heroTab===k?'on':'')).join('')}</div>
-  <div class="tabbody${heroTab==='skin'?' skintab':''}">${TAB_BODY[heroTab](h)}</div>
+  <div class="tabbody${heroTab==='skin'?' skintab':heroTab==='skill'?' skilltab':''}">${TAB_BODY[heroTab](h)}</div>
   <div class="btns assignrow">${assignBtns(h,true)}</div>
-  <div class="btns">${btn(max?'♻ 환생 (+35%)':`♻ Lv.${REBIRTH_LV} 환생`,'rebirth',h.uid,max?'gold':'off')}${btn('따라가기','find',h.uid)}${btn(confirmKey==='fire'+h.uid?'정말 작별?':'작별하기','fire',h.uid)}</div>`];
+  <div class="btns">${btn(!nx?'♻ 환생 완료 (5/5)':max?`♻ 환생 · ${REB_SKILL_KIND[nx.kind]} 습득`:`♻ Lv.${REBIRTH_LV} 환생 · ${REB_SKILL_KIND[nx.kind]}`,'rebirth',h.uid,max&&nx?'gold':'off')}${btn('따라가기','find',h.uid)}${btn(confirmKey==='fire'+h.uid?'정말 작별?':'작별하기','fire',h.uid)}</div>`];
  },
  list(){
   // 실제 위치가 아니라 권장 레벨 순서로 쌓음 (마을은 맨 아래 대기)
@@ -1805,6 +1931,7 @@ const ACT={
  all:a=>{heroes.forEach(h=>setAssign(h,a));toast(`모두 · ${PLACE[a]}`);save();},
  rulerGo:()=>{closeSheet();startRulerRaid();},
  rebirth:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;
+  if(h.d.reb>=REBIRTH_MAX)return toast('환생 5회 완료! 이제 강화와 템의 영역이에요');
   if(h.d.lv<REBIRTH_LV)return toast(`Lv.${REBIRTH_LV}부터 환생할 수 있어요`);rebirth(h);},
  find:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;closeSheet();goCam(h.x-50,h.y-5);ring(h.x,h.y,'#fff27a',26);},
  fire:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;
