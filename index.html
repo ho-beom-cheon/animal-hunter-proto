@@ -894,7 +894,7 @@ function spawnNamed(side){
  setupEnemy(e,e.def,false,pick(NAMED[e.def[0]]||['이름 없는 강적']));e.spawnT=0;
  e.aggro=null;e.stun=0;e.el.classList.remove('stun');
  ring(e.x,e.y-3,'#ffd75e',46);bubble(e,`⭐ ${e.skill.icon} ${e.skill.name}!`,2.5);
- toast(`⭐ 네임드 ${e.name} 출현! (${PLACE[side]}) 스킬 ${e.skill.icon}${e.skill.name} · 보상 4~6`);
+ toast(`⭐ 네임드 ${e.name} 출현! (${PLACE[side]})`);
  return true;
 }
 function makeEnemy(side,def,isBoss){
@@ -927,7 +927,7 @@ function startRulerRaid(){
  bubble(e,`🔱 ${r.title}`,3);
  heroes.forEach(h=>{if(h.state!=='expedition'){h.state='raid';h.target=e;h.queue=[];bubble(h,'지배자다! 전원 집합!',2.4);}});
  goCam(e.x-50,e.y);
- toast(`🔱 지배자 ${e.name} 강림! (${tierName()} 난이도) 스킬 ${e.skill.icon}${e.skill.name}`,true);
+ toast(`🔱 지배자 ${e.name} 강림! (${tierName()} 난이도)`,true);
  save();
 }
 function rulerTimeout(){
@@ -968,7 +968,7 @@ function killEnemy(h,e){
   const raid=raidQualifiers(e);
   for(const o of raid)gainXp(o,xp*10);
   shake(e.x,3,e.y);ring(e.x,e.y-4,'#c05aff',70);
-  toast(`🔱 지배자 ${e.name} 토벌! 레이드 인정 ${raid.length}명`,true);
+  toast(`🔱 지배자 ${e.name} 토벌!`,true);
   S.rulerKills=(S.rulerKills||0)+1;S.rulerCd=Date.now()+RULER_CD_KILL*1000;
   rulerUnit=null;endRaidHeroes('지배자를 잡았다! 🎉');
   after(.5,()=>{e.el.remove();enemies.splice(enemies.indexOf(e),1);});
@@ -976,13 +976,13 @@ function killEnemy(h,e){
  }else if(e.boss){
   const raid=raidQualifiers(e);
   for(const o of raid)gainXp(o,xp*6);
-  shake(e.x,2.5,e.y);toast(`👑 ${e.name} 토벌! 레이드 인정 ${raid.length}명`,true);
+  shake(e.x,2.5,e.y);toast(`👑 ${e.name} 토벌!`,true);
   boss[e.side].u=null;boss[e.side].t=90;boss[e.side].n++;
   after(.5,()=>{e.el.remove();enemies.splice(enemies.indexOf(e),1);});
  }else if(e.named){
   const raid=raidQualifiers(e);
   for(const o of raid)gainXp(o,o===h?xp*5:xp*3);
-  shake(e.x,1.2,e.y);toast(`⭐ 네임드 ${e.name} 토벌! 레이드 인정 ${raid.length}명`,true);
+  shake(e.x,1.2,e.y);toast(`⭐ 네임드 ${e.name} 토벌!`,true);
   namedT[e.side]=rnd(45,90);
   e.respawn=rnd(2,4.5);
  }else{
@@ -1370,7 +1370,7 @@ function update(dt){
   const b=boss[side];
   if(!b.u){b.t-=dt;
    if(b.t<=0){b.u=makeEnemy(side,BOSSES[side][b.n%2],true);bubble(b.u,`👑 ${b.u.skill.icon} ${b.u.skill.name} 조심!`,2.5);
-    toast(`👑 ${b.u.name} 출현! (${PLACE[side]}) 스킬 ${b.u.skill.icon}${b.u.skill.name}`);}}
+    toast(`👑 ${b.u.name} 출현! (${PLACE[side]})`);}}
  }
  if(rulerUnit&&rulerUnit.hp>0){rulerT-=dt;if(rulerT<=0)rulerTimeout();}
  else{bPatchT+=dt; // 레이드가 없을 때 주민이 파괴된 건물을 25%까지 임시 복구
