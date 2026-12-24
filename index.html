@@ -103,32 +103,30 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 @keyframes bshake{25%{transform:translateX(-.8cqw)}55%{transform:translateX(.8cqw)}80%{transform:translateX(-.4cqw)}}
 #sun{position:absolute;inset:0;z-index:40;pointer-events:none;background:linear-gradient(rgba(24,36,64,.22),transparent 34%),radial-gradient(120% 70% at 50% 0%,rgba(255,214,120,.16),transparent 55%),linear-gradient(rgba(60,40,0,0) 78%,rgba(40,26,0,.24))}
 /* 상단 재화 */
-.top{position:absolute;top:0;left:0;right:0;padding:calc(2cqw + var(--sat)) 2cqw 2cqw;display:flex;gap:1.6cqw;align-items:center;z-index:50}
-.lv{background:linear-gradient(#7a4a21,#54300f);border:.6cqw solid #e8b95c;border-radius:3cqw;color:#fff;font-weight:900;padding:.8cqw 1.6cqw;text-align:center;font-size:3.4cqw;line-height:1.2;min-width:21cqw;box-shadow:0 3px 8px #0008;white-space:nowrap}
-.lv small{display:block;font-size:max(2.8cqw,11px);color:#ffe49a}
-.pill{flex:1;display:flex;align-items:center;gap:1.4cqw;background:rgba(43,28,10,.88);border:.5cqw solid #e8b95c;border-radius:99px;color:#fff;font-weight:900;height:9cqw;padding:0 2.4cqw;font-size:3.6cqw;box-shadow:0 3px 8px #0008;white-space:nowrap}
+.top{position:absolute;top:0;left:0;right:0;padding:calc(1.6cqw + var(--sat)) 2cqw 0;display:flex;gap:1.4cqw;align-items:stretch;z-index:50}
+.lv{background:linear-gradient(#7a4a21,#54300f);border:.55cqw solid #e8b95c;border-radius:2.6cqw;color:#fff;font-weight:900;padding:.7cqw 1.8cqw;text-align:left;font-size:3.3cqw;line-height:1.2;flex:1.35;min-width:0;overflow:hidden;box-shadow:0 3px 8px #0008;white-space:nowrap}
+.lv small{display:inline;font-size:max(2.7cqw,10px);color:#ffe49a;margin-left:1cqw}
+.pill{flex:1;display:flex;align-items:center;gap:1.2cqw;background:rgba(43,28,10,.88);border:.5cqw solid #e8b95c;border-radius:99px;color:#fff;font-weight:900;min-height:9cqw;padding:0 2.2cqw;font-size:3.5cqw;box-shadow:0 3px 8px #0008;white-space:nowrap}
 .pill.gems{flex:.7}
 .coin{display:inline-block;width:4cqw;height:4cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe98a,#f2b62c 60%,#c9851a);border:.45cqw solid #8a5a10;flex:none;vertical-align:-.6cqw}
 .gem{display:inline-block;width:3.6cqw;height:3.6cqw;flex:none;background:linear-gradient(135deg,#bdf3ff,#35b6e8 55%,#1668a8);clip-path:polygon(50% 0,100% 35%,50% 100%,0 35%);vertical-align:-.4cqw}
-.iconbtn{width:11.5cqw;height:11.5cqw;flex:none;border-radius:50%;border:.6cqw solid #e8b95c;background:rgba(43,28,10,.9);color:#ffe9b0;font-size:4.2cqw;font-weight:900;box-shadow:0 3px 8px #0008;cursor:pointer;font-family:inherit;padding:0}
-/* 좌측 제일 상단 난이도 버튼: 현재 난이도를 보여주고 누르면 선택 창 */
-#diffBtn{position:absolute;left:2cqw;top:calc(15cqw + var(--sat));z-index:50;height:11.5cqw;min-width:27cqw;padding:0 2.6cqw;border-radius:99px;border:.6cqw solid #ffd75e;background:linear-gradient(#7a3a10,#4a2008);color:#ffe9b0;font-family:inherit;font-weight:900;font-size:3.6cqw;line-height:1.15;box-shadow:0 3px 8px #0008;cursor:pointer;white-space:nowrap;text-align:left}
-#diffBtn small{display:block;font-size:max(2.7cqw,10px);color:#ffd0a8}
-.quest{position:absolute;top:calc(28cqw + var(--sat));left:2cqw;z-index:50;background:rgba(255,243,214,.94);border:.5cqw solid #9a6a33;border-radius:2.6cqw;padding:1.2cqw 2.4cqw;font-weight:800;font-size:max(3cqw,11px);box-shadow:0 3px 8px #0006;pointer-events:none}
-.quest .bar{height:1.4cqw;background:#d8c49a;border-radius:99px;margin-top:.8cqw;overflow:hidden}
-.quest .bar i{display:block;height:100%;width:0;background:#6fbf4a;transition:width .3s}
-#speedBtn{position:absolute;right:2cqw;top:calc(15cqw + var(--sat));z-index:50;font-size:3.6cqw}
-/* 좌측 상단 마을 주민 원정 버튼 (퀘스트 아래) */
-#expBtn{position:absolute;left:2cqw;top:calc(37.5cqw + var(--sat));z-index:50;height:11.5cqw;min-width:27cqw;padding:0 2.6cqw;border-radius:99px;border:.6cqw solid #b8e986;background:linear-gradient(#2e6b34,#17401d);color:#eaffd0;font-family:inherit;font-weight:900;font-size:3.6cqw;line-height:1.15;box-shadow:0 3px 8px #0008;cursor:pointer;white-space:nowrap;text-align:left}
-#expBtn small{display:block;font-size:max(2.7cqw,10px);color:#c8f0a8}
+.iconbtn{width:10cqw;min-height:10cqw;flex:none;border-radius:50%;border:.6cqw solid #e8b95c;background:rgba(43,28,10,.9);color:#ffe9b0;font-size:4.2cqw;font-weight:900;box-shadow:0 3px 8px #0008;cursor:pointer;font-family:inherit;padding:0}
+/* 상시 HUD는 2줄 이내: 1줄 재화·장소·목표, 2줄 난이도·원정·레이드·배속 */
+.hud2{position:absolute;left:2cqw;right:2cqw;top:calc(13.5cqw + var(--sat));z-index:50;display:flex;gap:1.4cqw}
+.hud2 button{flex:1;min-width:0;height:10.5cqw;padding:.4cqw .6cqw;border-radius:2.6cqw;border:.55cqw solid #ffd75e;font-family:inherit;font-weight:900;font-size:3.4cqw;line-height:1.15;box-shadow:0 3px 8px #0008;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffe9b0}
+.hud2 button small{display:block;font-size:max(2.6cqw,10px);font-weight:800;overflow:hidden;text-overflow:ellipsis}
+#diffBtn{background:linear-gradient(#7a3a10,#4a2008)}#diffBtn small{color:#ffd0a8}
+#expBtn{background:linear-gradient(#2e6b34,#17401d);border-color:#b8e986;color:#eaffd0}#expBtn small{color:#c8f0a8}
 #expBtn.live{animation:expPulse 1s ease-in-out infinite alternate}
 @keyframes expPulse{from{box-shadow:0 0 0 0 rgba(140,230,90,0),0 3px 8px #0008}to{box-shadow:0 0 0 1.6cqw rgba(140,230,90,.45),0 3px 8px #0008}}
-#stage.editing #expBtn{display:none}
-/* 우측 상단 지배자 레이드 버튼 (배속 버튼 아래). 필드 보스와 별개 */
-#raidBtn{position:absolute;right:2cqw;top:calc(28.5cqw + var(--sat));z-index:50;height:11.5cqw;min-width:27cqw;padding:0 2.6cqw;border-radius:99px;border:.6cqw solid #ffd75e;background:linear-gradient(#8a2a1a,#5c1708);color:#ffe9b0;font-family:inherit;font-weight:900;font-size:3.6cqw;line-height:1.15;box-shadow:0 3px 8px #0008;cursor:pointer;white-space:nowrap}
-#raidBtn small{display:block;font-size:max(2.7cqw,10px);color:#ffd0c8}
+#raidBtn{background:linear-gradient(#8a2a1a,#5c1708)}#raidBtn small{color:#ffd0c8}
 #raidBtn.live{animation:raidPulse 1s ease-in-out infinite alternate}
 @keyframes raidPulse{from{box-shadow:0 0 0 0 rgba(255,90,60,.0),0 3px 8px #0008}to{box-shadow:0 0 0 1.6cqw rgba(255,90,60,.45),0 3px 8px #0008}}
+#speedBtn{flex:0 0 16cqw;background:rgba(43,28,10,.9);font-size:3.3cqw}
+.quest span{display:block;overflow:hidden;text-overflow:ellipsis}
+.quest{margin-top:.5cqw;font-weight:800;font-size:max(2.6cqw,10px);color:#ffe49a;pointer-events:none}
+.quest .bar{height:1.1cqw;background:rgba(0,0,0,.45);border-radius:99px;margin-top:.4cqw;overflow:hidden}
+.quest .bar i{display:block;height:100%;width:0;background:#6fbf4a;transition:width .3s}
 /* 카메라 확대/축소: 핀치·스크롤로만 (버튼 없음) */
 /* 유닛 */
 .unit{position:absolute;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;will-change:left,top;pointer-events:none}
@@ -209,7 +207,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .badge{position:absolute;right:-.6cqw;top:-.8cqw;width:3.4cqw;height:3.4cqw;border-radius:50%;background:#ff4b3a;border:.4cqw solid #fff;display:none}
 .badge.show{display:block}
 /* 습득·안내 알림: 좌측 상단(퀘스트 아래)에 쌓여서 표시 */
-#toast{position:absolute;left:2cqw;top:calc(50.5cqw + var(--sat));z-index:200;display:flex;flex-direction:column;align-items:flex-start;gap:1.4cqw;pointer-events:none;max-width:72%}
+#toast{position:absolute;left:2cqw;top:calc(26cqw + var(--sat));z-index:200;display:flex;flex-direction:column;align-items:flex-start;gap:1.4cqw;pointer-events:none;max-width:72%}
 #toast .note{background:#fff8e6;border:.6cqw solid #9a6a33;border-radius:3cqw;padding:1.8cqw 3cqw;font-weight:900;box-shadow:0 8px 24px #0007;text-align:left;font-size:max(3.1cqw,12px);line-height:1.35;opacity:0;transform:translateX(-3cqw);transition:opacity .25s,transform .25s}
 #toast .note.show{opacity:1;transform:none}
 /* 패널 */
@@ -218,6 +216,9 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 /* 스크롤할 내용이 더 있으면 아래쪽에 힌트 표시 (끝까지 내리면 사라짐) */
 #sheet.scrollable::after{content:'⌄ 아래로 스크롤';position:absolute;left:50%;bottom:1.6cqw;transform:translateX(-50%);z-index:5;background:rgba(59,42,20,.88);color:#ffe9b0;border:.4cqw solid #e8b95c;border-radius:99px;padding:.6cqw 2.6cqw;font-size:max(2.8cqw,11px);font-weight:900;pointer-events:none;white-space:nowrap}
 #sheet.scrollable.at-bottom::after{display:none}
+#sheet.hint-off::after{display:none} /* 스크롤을 시작하면 힌트 사라짐 */
+#sheet.scrollable #sbody{padding-bottom:9.5cqw} /* 힌트가 마지막 행·버튼을 가리지 않게 영역 예약 */
+#sheet.full.scrollable::after{display:none}
 .shead{display:flex;align-items:center;justify-content:space-between;padding:2.4cqw 3cqw 1cqw;font-size:4.2cqw;font-weight:900}
 #sbody{min-height:0;overflow-y:auto;padding:0 3cqw 3cqw;touch-action:pan-y;overscroll-behavior:contain}
 .close{width:11.5cqw;height:11.5cqw;flex:none;border-radius:50%;border:.5cqw solid #9a6a33;background:#fff;font-size:4cqw;font-weight:900;color:#5b3a17;cursor:pointer;font-family:inherit;padding:0}
@@ -251,7 +252,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 #stage.editing .lot.drag{z-index:335;opacity:.85}
 #stage.editing .fac.drag{z-index:340}
 #stage.editing #units,#stage.editing #fx{opacity:.2}
-#stage.editing .top,#stage.editing .quest,#stage.editing #diffBtn,#stage.editing #speedBtn,#stage.editing #raidBtn,#stage.editing .bottom{display:none}
+#stage.editing .top,#stage.editing .hud2,#stage.editing .bottom{display:none}
 #editBar{position:absolute;left:2.4cqw;right:2.4cqw;bottom:calc(2cqw + var(--sab));z-index:70;display:none;background:rgba(255,248,230,.98);border:.6cqw solid #9a6a33;border-radius:4cqw;padding:2cqw 3cqw;text-align:center;box-shadow:0 10px 30px #000a}
 #editBar .sub{margin:0}
 #stage.editing #editBar{display:block}
@@ -288,7 +289,10 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .money{display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw;text-align:center}
 .bag{display:grid;grid-template-columns:repeat(10,1fr);gap:.7cqw}
 .bag i{font-style:normal;height:6.4cqw;display:flex;align-items:center;justify-content:center;border-radius:1cqw;border:.3cqw solid #c9ac74;background:#f1e1bb;font-size:3.6cqw}
-.bag i.full{background:#fff3d6;border-color:#9a6a33}
+.bag i.full{background:#fff3d6;border-color:#9a6a33;position:relative}
+.bag i .cnt{position:absolute;right:-.4cqw;top:-1cqw;background:#c0392b;color:#fff;border:.3cqw solid #fff;border-radius:99px;padding:0 1cqw;font-size:max(2.4cqw,9px);font-weight:900;line-height:1.35}
+.bagsum{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:max(2.8cqw,10.5px)}
+.tabbody.invtab{gap:.8cqw;height:45cqw;padding:1.2cqw 1.6cqw}.tabbody.invtab .bag i{height:4.7cqw;font-size:3.1cqw}.tabbody.invtab .bag{gap:.5cqw;margin-top:.8cqw}.tabbody.invtab .money div{padding:.4cqw}.tabbody.invtab .money b{font-size:max(3.1cqw,11px)}
 /* 스킨: 원본 위에 덧씌우는 장식. 크기는 스프라이트 높이(cqh) 기준 */
 .dress{position:relative;container-type:size}
 .unit .dress img,.portrait .dress img{position:static;display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
@@ -322,6 +326,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .tabbody.skilltab>*{flex:none}
 .arenalog{background:#fff8e6;border:.35cqw solid #e8d9b8;border-radius:2cqw;padding:1.6cqw 2cqw;font-size:max(3cqw,11px);font-weight:700;line-height:1.55;max-height:44cqw;overflow-y:auto}
 .arenateam{display:flex;gap:1cqw;align-items:flex-end}.arenateam img{height:9cqw;object-fit:contain}
+.ateam{font-size:max(3cqw,11px);letter-spacing:.2cqw}.row .nm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .skillrow{display:flex;gap:1.6cqw;align-items:flex-start;padding:1.4cqw 0;border-bottom:.35cqw solid #e8d9b8}
 .skillrow.locked{opacity:.5}
 .skillrow .ic{font-size:max(5cqw,18px);line-height:1.1}
@@ -332,17 +337,17 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .skintab .btns .b{flex:1}
 /* 스테이터스 창: 이블헌터 구조 — 이름/잠금, 환생 별·골드, 장비 슬롯이 캐릭터를 둘러쌈, 경험치 바, 탭 */
 .ehmeta{flex:none;display:flex;align-items:center;justify-content:space-between;gap:2cqw;min-width:0}
-.ehstars{color:#f2a83b;font-size:5.4cqw;letter-spacing:1.2cqw;line-height:1;text-shadow:0 .4cqw 0 #c47a1e;white-space:nowrap;min-width:0}
+.ehstars{color:#f2a83b;font-size:4.6cqw;letter-spacing:.7cqw;line-height:1.15;text-shadow:0 .4cqw 0 #c47a1e;white-space:nowrap;min-width:0;overflow:hidden}
 .ehstars .off{color:#d8c49a;text-shadow:none}
-.ehstars small{display:block;color:#7a9a4a;font-size:max(2.3cqw,9px);font-weight:900;letter-spacing:0;margin-top:.6cqw;white-space:nowrap}
+.ehstars small{display:block;color:#7a9a4a;font-size:max(2.6cqw,10px);font-weight:900;letter-spacing:0;margin-top:.4cqw;white-space:nowrap}
 .ehgold{flex:none;white-space:nowrap;background:#fffdf4;border:.5cqw solid #e0c184;border-radius:99px;padding:1.2cqw 3cqw;font-size:max(3.6cqw,13px);font-weight:900;color:#6b4a26}
 .ehgrid{flex:1;min-height:0;display:grid;grid-template-columns:16.5cqw minmax(0,1fr) 16.5cqw;gap:1.6cqw}
 .ehcol{display:flex;flex-direction:column;gap:1.4cqw;min-height:0}
-.ehslot{flex:1;min-height:0;min-width:0;overflow:hidden;position:relative;border:.55cqw solid;border-radius:2.4cqw;background:#fffdf4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:max(2.6cqw,10px);font-weight:800;line-height:1.25;color:#7a5c33;padding:.6cqw .2cqw;text-align:center;cursor:pointer;font-family:inherit;white-space:nowrap;word-break:keep-all}
-.ehslot i{font-style:normal;font-size:5.4cqw;line-height:1.25;margin-bottom:.2cqw}
-.ehslot em{position:absolute;left:.7cqw;top:.7cqw;z-index:1;font-style:normal;font-weight:900;color:#6b4a26;font-size:max(2.5cqw,10px);line-height:1.2;background:#fff3d6;border:.35cqw solid #e0c184;border-radius:99px;padding:.1cqw 1cqw}
-.ehslot .gs{color:#f2a83b;font-size:max(2.1cqw,8px);letter-spacing:.15cqw;line-height:1.2;white-space:nowrap}
-.ehslot>span{white-space:nowrap}
+.ehslot{flex:1;min-height:0;min-width:0;overflow:hidden;position:relative;border:.55cqw solid;border-radius:2.4cqw;background:#fffdf4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:max(2.5cqw,9.5px);font-weight:800;line-height:1.25;color:#7a5c33;padding:.6cqw .3cqw;text-align:center;cursor:pointer;font-family:inherit;white-space:normal;word-break:keep-all}
+.ehslot i{font-style:normal;font-size:4.8cqw;line-height:1.15;margin-bottom:.2cqw}
+.ehslot em{position:absolute;right:.7cqw;top:.7cqw;z-index:1;font-style:normal;font-weight:900;color:#6b4a26;font-size:max(2.5cqw,10px);line-height:1.2;background:#fff3d6;border:.35cqw solid #e0c184;border-radius:99px;padding:.1cqw 1cqw}
+.ehslot .gs{color:#f2a83b;font-size:max(2.3cqw,9px);letter-spacing:0;line-height:1.25;white-space:normal;word-break:keep-all}
+.ehslot>span{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;max-width:100%}
 .ehslot.cos{border-color:#b79ad6;background:#f6efff}
 .ehslot.empty{border-style:dashed;border-color:#c9ac74;background:#fdf6e0;cursor:default}
 .ehslot.empty i{opacity:.4}
@@ -409,7 +414,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .ccard .ready{display:inline-block;margin-top:.6cqw;padding:.2cqw 1.8cqw;border-radius:99px;background:linear-gradient(#ffe27a,#f2b62c);border:.4cqw solid #a8740f;font-size:max(2.8cqw,10px);font-weight:900}
 #dragGhost{position:absolute;z-index:300;pointer-events:none;transform:translate(-50%,-60%) rotate(-3deg) scale(1.06);box-shadow:0 10px 24px #0008}
 /* 저장 실패 경고 */
-#saveWarn{position:absolute;left:2cqw;top:calc(50.5cqw + var(--sat));z-index:55;display:none;min-height:11cqw;border:.5cqw solid #fff;border-radius:2.6cqw;background:#c0392b;color:#fff;font-family:inherit;font-weight:900;font-size:max(3cqw,12px);padding:1cqw 2.6cqw;cursor:pointer}
+#saveWarn{position:absolute;left:2cqw;top:calc(26cqw + var(--sat));z-index:55;display:none;min-height:11cqw;border:.5cqw solid #fff;border-radius:2.6cqw;background:#c0392b;color:#fff;font-family:inherit;font-weight:900;font-size:max(3cqw,12px);padding:1cqw 2.6cqw;cursor:pointer}
 #saveWarn.show{display:block}
 /* 가로 모드(터치 기기) 회전 안내 */
 #rotate{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;text-align:center;background:#14220f;color:#ffe9b0;font-size:20px;font-weight:900;line-height:1.7;padding:24px}
@@ -439,16 +444,17 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 </div></div>
 <div id="sun"></div>
 <div class="top">
- <div class="lv"><span id="placeName">마을</span><small id="placeLv">마을 Lv.1</small></div>
+ <div class="lv"><span id="placeName">마을</span><small id="placeLv">마을 Lv.1</small><div class="quest"><span id="questText"></span><div class="bar"><i id="questBar"></i></div></div></div>
  <div class="pill"><span class="coin"></span><span id="gold">0</span></div>
  <div class="pill gems"><span class="gem"></span><span id="gems">0</span></div>
  <button class="iconbtn" data-act="open" data-arg="settings" aria-label="설정">⚙</button>
 </div>
-<button id="diffBtn" data-act="open" data-arg="difficulty" aria-label="난이도 선택">⚔️ 난이도<small id="diffCur">쉬움 1 · 눌러서 선택</small></button>
-<div class="quest"><span id="questText"></span><div class="bar"><i id="questBar"></i></div></div>
-<button id="expBtn" data-act="open" data-arg="expedition" aria-label="마을 주민 원정">🧭 주민 원정<small id="expSub">원정 보내기</small></button>
-<button class="iconbtn" id="speedBtn" data-act="speed">1×</button>
-<button id="raidBtn" data-act="open" data-arg="raid" aria-label="지배자 레이드">🔱 지배자 레이드<small id="raidSub">도전 가능!</small></button>
+<div class="hud2">
+ <button id="diffBtn" data-act="open" data-arg="difficulty" aria-label="난이도 선택">⚔️ 난이도<small id="diffCur">쉬움 1</small></button>
+ <button id="expBtn" data-act="open" data-arg="expedition" aria-label="마을 주민 원정">🧭 원정<small id="expSub">보내기</small></button>
+ <button id="raidBtn" data-act="open" data-arg="raid" aria-label="지배자 레이드">🔱 레이드<small id="raidSub">도전 가능!</small></button>
+ <button id="speedBtn" data-act="speed" aria-label="배속">2× 🔒</button>
+</div>
 <div id="sheet"></div>
 <div id="editBar"><div class="sub" id="editMsg"></div><div class="btns"><button class="b" data-act="editCancel">취소</button><button class="b" data-act="editDefault">기본 배치</button><button class="b gold" data-act="editDone">완료</button></div></div>
 <div id="toast"></div>
@@ -483,7 +489,7 @@ const fmt=n=>{n=Number.isFinite(n)?Math.floor(n):0;return n>=1e8?(n/1e8).toFixed
 
 /* ---------- 상수 ---------- */
 const SAVE_KEY='animalHunterVillage_v1';
-const REBIRTH_LV=30;            // 환생 레벨 (테스트 가능하게 30)
+const REBIRTH_LV=100;           // 헌터 레벨 상한 100 · Lv.100 달성 시 환생 가능 (최대 5회)
 const OFFLINE_CAP=8*3600;       // 오프라인 보상 상한(초)
 const BAK_KEY=SAVE_KEY+'_backup',CORRUPT_KEY=SAVE_KEY+'_corrupt';
 const TRADE_FEE=.35;            // 거래소 수수료: 판매액에서 차감
@@ -579,7 +585,7 @@ const FAC={
  weapon:{name:'무기상점',icon:'⚔️',crop:[150,650,300],base:180,desc:l=>bBonus('weapon')>0?`헌터 공격력 +${Math.round(bBonus('weapon')*3)}%`:'헌터 기본 공격력'},
  board:{name:'게시판',icon:'📋',crop:[450,80,260],base:100,desc:l=>`${bBonus('board')>0?`사냥 의뢰 보상 +${Math.round(bBonus('board')*10)}%`:'사냥 의뢰 기본 보상'} · 의뢰 ${l}단계`},
  training:{name:'훈련장',icon:'🏋️',crop:[0,900,320],base:200,desc:l=>bBonus('training')>0?`헌터 스킬 재사용 대기 -${Math.min(30,Math.round(bBonus('training')*2))}%`:'헌터 스킬 기본 재사용 대기'},
- arena:{name:'아레나',icon:'🏟️',crop:[380,900,320],base:260,desc:l=>`🤖 봇 연습 대전${bBonus('arena')>0?` · 보상 +${Math.round(bBonus('arena')*10)}%`:''}`}};
+ arena:{name:'아레나',icon:'🏟️',crop:[380,900,320],base:260,desc:l=>`대전권 5장 · 30분마다 1장 회복${bBonus('arena')>0?` · 보상 +${Math.round(bBonus('arena')*10)}%`:''}`}};
 const PLAZA={x:180,y:57},GUILD={x:180,y:81};
 const SPRING={x:218,y:60},REVIVE_SEC=4; // 부활의 샘(마을 광장 동쪽). 죽은 헌터는 유령이 되어 여기로 와서 부활
 const LOT={w:40,h:10.8};        // 부지 기본 크기 (마을 %, 화면 %)
@@ -1039,9 +1045,10 @@ function travel(u,tx,ty,dt,spd){
  const [wx,wy]=waypoint(u,tx,ty),arrived=moveToward(u,wx,wy,dt,spd);
  return arrived&&wx===tx&&wy===ty;
 }
-const activeBubbles=[]; // 말풍선은 화면에 최대 2개까지만 (오래된 것부터 숨김)
+const activeBubbles=[]; // 말풍선은 화면에 최대 2개까지만 (오래된 것부터 숨김). 방문 헌터는 제한 제외(우선순위)
 function bubble(u,text,sec=2){
  u.bubbleEl.textContent=text;u.bubbleEl.classList.add('show');u.bubbleT=sec;
+ if(u.el.classList.contains('visitor'))return; // 영입 안내가 밀려 영구 소실되지 않게
  const i=activeBubbles.indexOf(u);if(i>=0)activeBubbles.splice(i,1);
  activeBubbles.push(u);
  while(activeBubbles.length>2){const old=activeBubbles.shift();old.bubbleT=0;old.bubbleEl.classList.remove('show');}
@@ -1828,6 +1835,35 @@ function update(dt){
   if(v.life<=0){dismissVisitor();if(sheetMode==='visitor')closeSheet();}
  }else{visitorT-=dt;if(visitorT<=0)spawnVisitor(null);}
 }
+let tagDeclutterT=0;
+// 이름표 겹침 관리: 건물 라벨·HUD를 가리거나 서로 겹치면 낮은 우선순위(일반 몬스터부터) 이름표를 숨김.
+// 우선순위 방문 헌터 > 보스/지배자 > 네임드 > 헌터 > 일반 몬스터. 이름 자체는 유지(겹침이 풀리면 다시 표시).
+function declutterTags(){
+ const sr=stage.getBoundingClientRect();
+ const overlap=(a,b)=>{const w=Math.min(a.right,b.right)-Math.max(a.left,b.left),
+  h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);return w>2&&h>2?w*h:0;};
+ // 보호 영역: 상단 HUD 2줄 + 건물 라벨 (마을 첫 화면에서 건물 이름이 읽히게)
+ const prot=[...document.querySelectorAll('.top,.hud2,.bottom')].map(el=>el.getBoundingClientRect());
+ for(const k in facEls){const r=facEls[k].getBoundingClientRect();
+  if(r.right>sr.left&&r.left<sr.right&&r.bottom>sr.top&&r.top<sr.bottom)prot.push(r);}
+ const prio=u=>u===visitor?100:(u.boss||u.ruler)?90:u.named?80:u.d?70:10;
+ const all=[...heroes,...enemies,...(visitor?[visitor]:[])]
+  .filter(u=>u.el.style.display!=='none'&&!u.el.classList.contains('dead'))
+  .sort((a,b)=>prio(b)-prio(a)||b.y-a.y);
+ const kept=[];
+ for(const u of all){
+  const r=u.tagEl.getBoundingClientRect();
+  const onScreen=r.right>sr.left&&r.left<sr.right&&r.bottom>sr.top&&r.top<sr.bottom&&r.width>0;
+  let hide=false;
+  if(onScreen){
+   const area=Math.max(1,r.width*r.height);
+   if(prot.some(pr=>overlap(r,pr)>area*.18))hide=true; // HUD·건물 라벨 침범 금지
+   else if(kept.some(kr=>overlap(r,kr)>area*.28))hide=true; // 낮은 우선순위가 먼저 숨음
+  }
+  u.tagEl.style.visibility=hide?'hidden':'';
+  if(onScreen&&!hide)kept.push(r);
+ }
+}
 function render(){
  // 이름표 겹침 방지: 가까이 붙은 유닛은 이름표를 번갈아 한 단씩 올림
  const units=[...heroes,...enemies].filter(u=>u.hp>0||u.d).sort((a,b)=>a.x-b.x);
@@ -1839,6 +1875,8 @@ function render(){
  for(const e of enemies)place(e);
  for(const h of heroes)place(h);
  if(visitor)place(visitor);
+ const now=performance.now();
+ if(now-tagDeclutterT>140){tagDeclutterT=now;declutterTags();}
 }
 
 /* ---------- 마을 주민 원정 (좌측 상단) ----------
@@ -1905,26 +1943,26 @@ function finishExpedition(){
 /* ---------- HUD ---------- */
 function hud(){
  $('gold').textContent=fmt(S.gold);$('gems').textContent=fmt(S.gems);
- const q=S.quest;$('questText').textContent=`사냥 목표 ${q.n} / ${q.goal} · ${fmt(questReward())}G`;$('questBar').style.width=Math.min(100,q.n/q.goal*100)+'%';
+ const q=S.quest;$('questText').textContent=`목표 ${q.n}/${q.goal} · ${fmt(questReward())}G`;$('questBar').style.width=Math.min(100,q.n/q.goal*100)+'%';
 }
 function slowHud(){
  updateStatues();
  if(S.expedition&&expLeft()<=0)finishExpedition();
  const expBtn=$('expBtn');
  if(expBtn){expBtn.classList.toggle('live',!!S.expedition);
-  $('expSub').textContent=S.expedition?`${EXPEDITIONS[S.expedition.dest].icon} 귀환까지 ${fmtTime(expLeft())}`:'원정 보내기';}
+  $('expSub').textContent=S.expedition?`귀환 ${fmtTime(expLeft())}`:'보내기';}
  const centers=[[121,-50],[60,50],[180,50],[300,50],[180,150],[300,-50]];
  let idx=0,best=1e9;
  centers.forEach(([cx,cy],i)=>{const d=Math.hypot(cam+50-cx,camY-cy);if(d<best){best=d;idx=i;}});
  $('placeName').textContent=['설원 사냥터','숲 사냥터','동물 마을','깊은 숲','용암 사냥터','🔱 지배자 사냥터'][idx];
  $('placeLv').textContent=`마을 Lv.${villageLv()}`;
- const dc=$('diffCur');if(dc)dc.textContent=`${diffName()} · 눌러서 선택`;
+ const dc=$('diffCur');if(dc)dc.textContent=diffName();
  [0,1,2,3,4,5].forEach(i=>$('z'+i).classList.toggle('on',i===idx));
  $('charBadge').classList.toggle('show',S.heroes.some(d=>(d.lv>=REBIRTH_LV&&d.reb<REBIRTH_MAX)||canAdvance(d)));
  const rcd=rulerCdLeft();
  $('raidBtn').classList.toggle('live',!!(rulerUnit&&rulerUnit.hp>0));
- $('raidSub').textContent=rulerUnit&&rulerUnit.hp>0?`🔱 전용 사냥터 출현 중! 체력 ${Math.max(0,Math.ceil(rulerUnit.hp/rulerUnit.maxHp*100))}% · ${Math.ceil(rulerT)}초`
-  :rcd>0?`재도전까지 ${fmtTime(rcd)}`:`${tierName()} · ${rulerDef().def[1]}`;
+ $('raidSub').textContent=rulerUnit&&rulerUnit.hp>0?`출현 중 ${Math.max(0,Math.ceil(rulerUnit.hp/rulerUnit.maxHp*100))}%·${Math.ceil(rulerT)}초`
+  :rcd>0?`재도전 ${fmtTime(rcd)}`:'도전 가능!';
  for(const k in FAC){
   const el=facEls[k],r=bhpRatio(k),pct=Math.ceil(r*100);
   const txt=`${FAC[k].icon} ${FAC[k].name} ${S.b[k]}`+(S.b[k]<20&&S.gold>=upCost(k)?'▲':'')
@@ -1941,7 +1979,7 @@ function toggleSpeed(){
  if(!canDouble())return toast('🔒 2배속 팩 구매 시 이용 가능 (상점)');
  S.speed=S.speed===2?1:2;speedLabel();save();toast(S.speed===2?'2배속!':'1배속');
 }
-function speedLabel(){$('speedBtn').textContent=canDouble()?S.speed+'×':'🔒';}
+function speedLabel(){$('speedBtn').textContent=canDouble()?S.speed+'×':'2× 🔒';}
 
 /* ---------- 임시 결제: 실제 결제 연동 전까지 사용자가 직접 눌러 구매할 수 있는 임시 결제창.
    실제 돈은 나가지 않고, 구매 즉시 지급·저장된다. 나중에 실제 결제(PG/스토어)로 교체할 자리 ---------- */
@@ -1988,7 +2026,7 @@ const EQUIP={
 function slot(d,kind){
  const g=GRADES[d.grade],[icon,name]=EQUIP[d.sp][kind],w=kind==='weapon';
  const eff=d.gear*(w?6:3);
- return `<button class="ehslot${gradeCls(d.grade)}" style="border-color:${g.color}" data-act="tab" data-arg="enhance" title="${name} +${d.gear} · ${w?'공격력':'최대 체력'}${eff?` +${eff}%`:' 보너스 없음'}"><em>+${d.gear}</em><i>${icon}</i>${w?'무기':'방어구'}<span>${name}</span><span class="gs">${eff?`${w?'공격':'체력'} +${eff}%`:'강화 보너스 없음'}</span></button>`;
+ return `<button class="ehslot${gradeCls(d.grade)}" style="border-color:${g.color}" data-act="tab" data-arg="enhance" title="${name} +${d.gear} · ${w?'공격력':'최대 체력'}${eff?` +${eff}%`:' 보너스 없음'}">${d.gear?`<em>+${d.gear}</em>`:''}<i>${icon}</i><span>${name}</span><span class="gs">${eff?`${w?'공격':'체력'} +${eff}%`:'보너스 없음'}</span></button>`;
 }
 // 장신구·투구·신발은 아직 게임에 없어서 추후 확장 칸으로 표시
 const accSlot=(icon,label)=>`<div class="ehslot empty" title="아직 없는 장비 칸이에요"><i>${icon}</i>${label}<span>추후 확장</span></div>`;
@@ -1998,11 +2036,13 @@ const TAB_BODY={
  inv(h){
   const d=h.d,cap=bagCap(S.b.trade),gross=tradeGross(d),bag=Array.isArray(d.bag)?d.bag:[];
   const counts={};for(const id of bag)counts[id]=(counts[id]||0)+1;
-  const summary=Object.entries(counts).map(([id,c])=>`${ITEMS[id][0]} ${ITEMS[id][1]} ×${c}`).join(' · ');
+  const stacks=Object.entries(counts); // 같은 아이템은 한 셀에 개수 배지로
+  const summary=stacks.map(([id,c])=>`${ITEMS[id][0]} ${ITEMS[id][1]} ×${c}`).join(' · ');
+  const cells=stacks.map(([id,c])=>`<i class="full" title="${ITEMS[id][1]} ×${c}">${ITEMS[id][0]}${c>1?`<b class="cnt">${c}</b>`:''}</i>`).join('')
+   +'<i></i>'.repeat(Math.max(0,cap-stacks.length)); // 빈 칸까지 합쳐 50칸 유지
   return `<div class="money two">${cell('지갑',fmt(d.purse)+' G')}${cell(`전리품 ${bag.length}/${cap}`,bag.length?'팔면 '+fmt(gross-Math.floor(gross*TRADE_FEE))+' G':'없음')}</div>
-  <div class="bag">${Array.from({length:cap},(_,i)=>bag[i]?`<i class="full" title="${ITEMS[bag[i]][1]}">${ITEMS[bag[i]][0]}</i>`:'<i></i>').join('')}</div>
-  <div>${summary||'가방이 비어 있어요. 사냥하면 실제 아이템이 여기에 쌓여요.'}</div>
-  <div class="sub" style="margin:0">거래소에 들르면 전리품을 팔고 아이템은 마을 창고로 옮겨져요.</div>`;
+  <div class="bag">${cells}</div>
+  <div class="bagsum" title="${summary}">${summary||'가방이 비어 있어요. 사냥하면 아이템이 쌓여요.'}</div>`;
  },
  stat(h){
   const d=h.d,sp=SPECIES[d.sp],g=GRADES[d.grade],m=passiveMods(d);
@@ -2091,7 +2131,7 @@ function arenaState(){
 }
 const arenaRank=r=>r>=2200?'👑 마스터':r>=1800?'💎 다이아':r>=1500?'🏆 플래티넘':r>=1250?'🥇 골드':r>=1050?'🥈 실버':'🥉 브론즈';
 const heroPower=d=>Math.round(atkOf(d)*(1+passiveMods(d).atkSpd)/SPECIES[d.sp].cd*6+maxHpOf(d)*.55);
-const myArenaTeam=()=>[...heroes].filter(h=>!h.d.ghost&&h.state!=='expedition')
+const myArenaTeam=()=>[...heroes].filter(h=>!h.d.ghost&&h.state!=='expedition'&&h.state!=='raid'&&h.state!=='ghost'&&h.state!=='revive') // 레이드·원정·유령 중은 아레나 팀에서 제외
  .sort((a,b)=>heroPower(b.d)-heroPower(a.d)).slice(0,5);
 const teamPower=team=>team.reduce((a,d)=>a+heroPower(d),0);
 const ARENA_PLAYERS=[['밤톨촌장','도토리 마을'],['숲속대장','이끼 마을'],['당근기사','클로버 마을'],['꿀단지','벌꿀 마을'],
@@ -2169,7 +2209,7 @@ function startArenaBattle(opp){
  const a=arenaState();
  if(arenaBattle&&!arenaBattle.done)return toast('⚔️ 대전이 진행 중이에요');
  if(a.tickets<1)return toast(`🎫 대전권이 없어요. ${fmtTime(Math.ceil((a.ticketT+ARENA_TICKET_MS-Date.now())/1000))} 뒤에 1장 회복돼요`);
- if(!myArenaTeam().length)return toast('대전에 나갈 헌터가 없어요 (유령·원정 중 제외)');
+ if(!myArenaTeam().length)return toast('대전에 나갈 헌터가 없어요 (유령·원정·레이드 중 제외)');
  a.tickets--;if(a.tickets===ARENA_TICKET_MAX-1)a.ticketT=Date.now();
  arenaBattle=simArenaBattle(opp);
  // 새로고침해도 대전권·보상이 사라지지 않게 결과를 먼저 저장해 둠
@@ -2278,14 +2318,13 @@ const FAC_BODY={
   }
   const opps=ensureArenaOpponents();
   const teamImgs=team=>`<div class="arenateam">${team.map(d=>`<img src="assets-v2/${d.sp}.png" alt="${SPECIES[d.sp].animal}">`).join('')}</div>`;
-  const oppRow=(o,i)=>`<div class="row"><div class="nm">🤖 ${esc(o.name)} <small>봇 연습 상대 · ${esc(o.village)} · 레이팅 ${o.rating} · 전투력 ${fmt(o.power)}</small>
-   <small>${o.team.map(d=>SP_ICON[d.sp]+' Lv.'+d.lv+(d.reb?' ♻'+d.reb:'')).join(' ')}</small></div>
+  const oppRow=(o,i)=>`<div class="row"><div class="nm">🤖 ${esc(o.name)} <span class="ateam">${o.team.map(d=>SP_ICON[d.sp]).join('')}</span><small>${esc(o.village)} · 레이팅 ${o.rating} · 전투력 ${fmt(o.power)} · Lv.${Math.min(...o.team.map(d=>d.lv))}~${Math.max(...o.team.map(d=>d.lv))}</small></div>
    ${btn(a.tickets>0?`⚔️ 대전<br><small>승리 시 +${arenaDelta(o,true)}</small>`:'🎫 대전권 없음','arenaFight',i,a.tickets>0?'gold':'off')}</div>`;
   return `<div class="money">${cell('레이팅',a.rating+' · '+arenaRank(a.rating))}${cell('🎫 대전권',a.tickets+'/'+ARENA_TICKET_MAX)}${cell('전적',a.wins+'승 '+a.losses+'패'+(a.streak>1?' · '+a.streak+'연승':''))}</div>
-  <div class="sub" style="margin-top:2cqw">아래 상대 목록은 실제 플레이어가 아닌 🤖 봇 연습 상대예요. 친구의 실제 팀과는 팀 코드로만 대전해요.</div>
+  <div class="sub" style="margin-top:2cqw">🤖 봇 연습 대전 · 친구의 실제 팀과는 팀 코드로만 대전해요.</div>
   <div class="sub" style="margin-top:2cqw">🔵 내 팀 (전투력 ${fmt(myPower)})${bBonus('arena')>0?` · 보상 +${Math.round(bBonus('arena')*10)}%`:''}</div>
   ${teamImgs(mine.map(h=>h.d))}
-  <div class="sub" style="margin-top:2cqw">🔴 봇 연습 상대</div>
+  <div class="sub" style="margin-top:2cqw">🔴 상대</div>
   ${opps.map(oppRow).join('')}
   <div class="btns">${btn('🔄 상대 새로고침','arenaRefresh')}${btn('📋 내 팀 코드 복사','arenaCode')}${btn('🤝 친구 코드로 대전','arenaImport')}</div>`;
  }};
@@ -2297,7 +2336,7 @@ const PANELS={
   const stars=Array.from({length:REBIRTH_MAX},(_,i)=>`<span${i<d.reb?'':' class="off"'}>✦</span>`).join('');
   const xpPct=max?100:clamp(d.xp/need(d.lv)*100,0,100);
   const skinIcon=d.skin&&SKINS[d.skin]?SKINS[d.skin].icon:'🐾';
-  return [`${d.name} ${btn(d.locked?'🔒 잠금 중':'🔓 잠금설정','lock',h.uid,d.locked?'on':'')}`,
+  return [`<span class="${d.grade===5?'g5t':''}" style="color:${g.color}">Lv.${d.lv} ${d.name}</span> · ${jobNameOf(d)} ${btn(d.locked?'🔒 잠금 중':'🔓 잠금설정','lock',h.uid,d.locked?'on':'')}`,
   `<div class="ehmeta"><div class="ehstars">${stars}<small>환생 ${Math.min(d.reb,REBIRTH_MAX)}/${REBIRTH_MAX}</small></div>
    <div class="ehgold">🪙 ${fmt(d.purse)}</div></div>
   <div class="ehgrid">
@@ -2313,10 +2352,10 @@ const PANELS={
   </div>
   <div class="ehexp"><i style="width:${xpPct}%"></i><span>경험치 ${max?'MAX':fmt(d.xp)+' / '+fmt(need(d.lv))}</span></div>
   <div class="tabs">${Object.entries(HERO_TABS).map(([k,v])=>btn(v,'tab',k,heroTab===k?'on':'')).join('')}</div>
-  <div class="tabbody${heroTab==='skin'?' skintab':heroTab==='skill'?' skilltab':''}">${TAB_BODY[heroTab](h)}</div>
+  <div class="tabbody${heroTab==='skin'?' skintab':heroTab==='skill'?' skilltab':heroTab==='inv'?' invtab':''}">${TAB_BODY[heroTab](h)}</div>
   ${canAdvance(d)?`<div style="margin-top:2cqw">⚔️ 1차 전직 가능! 갈래를 골라주세요</div><div class="btns">${ADV_JOBS[d.sp].map((j,i)=>btn(`${j.icon} ${j.name}<small>${j.desc}</small>`,'advance',h.uid+':'+i,'gold')).join('')}</div>`:advJobOf(d)?`<div style="margin-top:2cqw">${advJobOf(d).icon} 1차 전직 · ${advJobOf(d).name} <small>${advJobOf(d).desc}</small></div>`:''}
   <div class="btns assignrow">${assignBtns(h,true)}</div>
-  <div class="btns">${btn(!nx?'♻ 환생 완료 (5/5)':max?`♻ 환생 · ${REB_SKILL_KIND[nx.kind]} 습득`:`♻ Lv.${REBIRTH_LV} 환생 · ${REB_SKILL_KIND[nx.kind]}`,'rebirth',h.uid,max&&nx?'gold':'off')}${btn('목록','open','characters')}${btn('따라가기','find',h.uid)}${btn(confirmKey==='fire'+h.uid?'정말 작별? 한 번 더':'작별하기','fire',h.uid,confirmKey==='fire'+h.uid?'danger':'')}</div>`];
+  <div class="btns">${btn(!nx?'♻ 환생 완료 (5/5)':max?`♻ 환생 · ${REB_SKILL_KIND[nx.kind]} 습득`:`♻ Lv.${d.lv}/${REBIRTH_LV} 환생 · ${REB_SKILL_KIND[nx.kind]}`,'rebirth',h.uid,max&&nx?'gold':'off')}${btn('목록','open','characters')}${btn('따라가기','find',h.uid)}${btn(confirmKey==='fire'+h.uid?'정말 작별? 한 번 더':'작별하기','fire',h.uid,'danger')}</div>`];
  },
  characters(){
   // 전원을 카드로: 환생 가능한 주민을 맨 앞에, 그다음 등급·레벨 순. 누르면 스테이터스 창
@@ -2395,7 +2434,7 @@ const PANELS={
   const d=visitor.d,sp=SPECIES[d.sp],c=recruitCost(d.grade);
   return ['새 헌터가 찾아왔어요',
   `<div class="sub">${gradeChip(d.grade)}<b>${d.name}</b> · ${sp.animal} ${sp.job}<br>공격력 ${fmt(atkOf(d))} · 체력 ${fmt(maxHpOf(d))} · 등급 보정 ×${GRADES[d.grade].mult}<br>스킬 <b>${sp.skill}</b><br>정원 ${heroes.length}/${heroCap()} · ${S.visitor.paid?'':Math.ceil(S.visitor.life)+'초 뒤 떠남'}</div>
-  <div class="btns">${btn(`영입 <span class="coin"></span> ${fmt(c)}`,'recruit','',S.gold>=c?'gold':'off')}${btn(confirmKey==='dismiss'?'정말 돌려보낼까요?':'돌려보내기','dismiss')}</div>`];
+  <div class="btns">${btn(`영입 <span class="coin"></span> ${fmt(c)}`,'recruit','',S.gold>=c?'gold':'off')}${btn(confirmKey==='dismiss'?'정말 돌려보낼까요?':'돌려보내기','dismiss','','danger')}</div>`];
  },
  raid(){
   const r=rulerDef(),idx=rulerIndex(),cd=rulerCdLeft(),live=rulerUnit&&rulerUnit.hp>0;
@@ -2439,9 +2478,8 @@ const PANELS={
    const lv=t*DIFF_SUB+i+1,locked=lv>unlocked;
    return `<button data-act="diff" data-arg="${lv}" class="${lv===cur?'on':locked?'lock':''}" aria-label="난이도 ${name} ${i+1}${locked?' 잠김':''}">${locked?'🔒':i+1}</button>`;}).join('')}</div></div>`).join('');
   return ['⚔️ 난이도 선택',
-  `<div class="sub">지금 난이도 <b>${diffName()}</b> · 적 체력 ×${diffHpMul().toFixed(2)} · 공격 ×${diffAtkMul().toFixed(2)} · 보상 ×${rewardMul().toFixed(2)}<br>
-  해금은 헌터 중 최대 환생 횟수 기준이에요. 지금 최대 환생 ${mr}회라 <b>${diffName(unlocked)}</b>까지 열려 있어요${mr<REBIRTH_MAX?` (환생 ${mr+1}회 헌터가 생기면 ${DIFF[mr+1]} 등급 해금)`:''}.<br>
-  환생해도 지금 난이도는 자동으로 오르지 않아요. 새로 나오는 적과 지배자 등급에 적용돼요.</div>
+  `<div class="sub">지금 <b>${diffName()}</b> · 적 체력 ×${diffHpMul().toFixed(2)} · 공격 ×${diffAtkMul().toFixed(2)} · 보상 ×${rewardMul().toFixed(2)}<br>
+  최대 환생 ${mr}회 기준 <b>${diffName(unlocked)}</b>까지 해금${mr<REBIRTH_MAX?` · 환생 ${mr+1}회 헌터가 생기면 ${DIFF[mr+1]} 해금`:''} (자동으로 오르지 않음)</div>
   <div class="btns">${btn('－ 한 단계 쉽게','diff',cur-1,cur<=1?'off':'')}${btn('＋ 한 단계 어렵게','diff',cur+1,cur>=unlocked?'off':'')}</div>
   ${rows}`];
  },
@@ -2452,7 +2490,7 @@ const PANELS={
   <div class="sub" style="margin-top:2cqw">🗿 사냥터 몬스터 수는 각 사냥터의 작은 동상을 눌러 바꿔요 (쉬움 5 · 보통 9 · 어려움 14마리).</div>
   <div class="sub" style="margin-top:2cqw">💾 ${lastSavedAt?`마지막 저장 ${new Date(lastSavedAt).toLocaleTimeString('ko-KR')}`:'아직 저장 기록이 없어요'} · 자동 저장은 5초마다 돼요.</div>
   <div class="btns">${btn('지금 저장','save')}</div>
-  <div class="btns">${btn(confirmKey==='reset'?'정말 처음부터? 다시 누르면 삭제':'게임 초기화','reset')}</div>`];
+  <div class="btns">${btn(confirmKey==='reset'?'정말 처음부터? 다시 누르면 삭제':'게임 초기화','reset','','danger')}</div>`];
  },
  help(){
   const img=(src,label)=>`<figure><img src="assets-v2/${src}.png" alt="${label}"><figcaption>${label}</figcaption></figure>`;
@@ -2477,7 +2515,7 @@ const PANELS={
   +sec('📋 게시판 의뢰',`<p>헌터가 마을에 돌아오면 게시판에 들러 의뢰를 알아서 가져가요. 게시판 레벨이 오르면 네임드·보스 토벌 의뢰도 섞여 나오고 보상도 늘어요. 완료하면 보상 골드는 헌터 지갑에, 보석은 마을에 지급돼요. 다른 사냥터로 재배치하면 기존 의뢰는 반납해요.</p>`)
   +sec('🏘️ 건물',`<p>건물을 누르면 그 건물 전용 창이 열리고, 판매·이용 정보와 업그레이드만 보여요. 거래소(전리품 시세·재료 판매), 식당(배고픔 회복), 병원(치료), 여관(에너지 회복), 주점(기분·경험치), 무기상점(공격력), 대장간(장비 강화), 게시판(의뢰), 훈련장(스킬 쿨타임), 아레나(봇 연습 대전)가 있어요. 헌터 정원은 마을 레벨이 오르면 늘어나요.</p>
    <p>건물 배치는 직접 바꿀 수 있어요. 건물 내구도는 지배자 레이드에서 지배자가 스킬을 쓸 때 조금씩 깎여요. 내구도 80% 초과는 정상(효율 100%), 50% 초과~80%는 손상(효율 75%), 20% 초과~50%는 심각하게 손상(효율 50%)이라 건물 보너스가 그만큼 줄고, 20% 이하는 파괴되어 이용할 수 없어요. 파괴된 건물은 레이드가 없을 때 주민이 25%까지 천천히 임시 복구해요. 수리는 목재를 먼저 쓰고(목재 1개 = 내구도 10% 복구) 나머지를 골드로 내며, 업그레이드하면 내구도가 20%포인트 복구돼요.</p>`)
-  +sec('♻ 환생과 전직',`<p>헌터는 최대 5회까지 환생할 수 있어요. 환생할 때마다 액티브 → 패시브 → 액티브 → 패시브 → 궁극기 순으로 스킬이 하나씩 생겨요. 기본 착장도 함께 업그레이드돼요: 1회 청동 착장(망토·견갑), 2회 은빛 착장, 3회 황금 착장(보석·서클릿), 4회 왕실 착장(날개), 5회 전설 착장(왕관·후광·빛나는 오라) 순으로 더 있어 보이고 강해 보여요. 스킨을 입어도 환생 착장은 그대로 보여요. 환생 5회를 끝내면 스테이터스 창에서 1차 전직(종마다 2갈래 중 선택)이 가능해지고, 그 뒤는 강화와 아이템의 영역이에요. 환생과 전직은 주민 목록에서 헌터를 눌러 스테이터스 창에서 직접 해요. 자동 환생은 없어요.</p>`)
+  +sec('♻ 환생과 전직',`<p>헌터 레벨 상한은 Lv.100이에요. Lv.100을 달성하면 환생할 수 있고, 환생하면 레벨 1부터 다시 시작해요. 최대 5회까지 환생할 수 있어요. 환생할 때마다 액티브 → 패시브 → 액티브 → 패시브 → 궁극기 순으로 스킬이 하나씩 생겨요. 기본 착장도 함께 업그레이드돼요: 1회 청동 착장(망토·견갑), 2회 은빛 착장, 3회 황금 착장(보석·서클릿), 4회 왕실 착장(날개), 5회 전설 착장(왕관·후광·빛나는 오라) 순으로 더 있어 보이고 강해 보여요. 스킨을 입어도 환생 착장은 그대로 보여요. 환생 5회를 끝내면 스테이터스 창에서 1차 전직(종마다 2갈래 중 선택)이 가능해지고, 그 뒤는 강화와 아이템의 영역이에요. 환생과 전직은 주민 목록에서 헌터를 눌러 스테이터스 창에서 직접 해요. 자동 환생은 없어요.</p>`)
   +sec('🏟️ 아레나 대전',`<p>아레나 상대 목록은 실제 플레이어가 아니라 🤖 봇 연습 상대예요. 내 헌터 중 전투력이 높은 5명이 자동으로 팀을 이뤄 봇 팀과 싸우고, 이기면 레이팅과 골드·보석을 받아요. 지면 레이팅이 떨어져요. 대전권은 5장까지 있고 30분마다 1장씩 회복돼요. 아레나 레벨이 오르면 대전 보상과 아레나 안에서의 공격력이 올라요. 대전 중에 새로고침해도 대전권과 보상은 사라지지 않아요.</p><p>친구의 실제 팀과는 팀 코드로만 대전해요. 내 팀 코드를 복사해 친구에게 보내면 친구가 그 코드로 내 팀과 대전할 수 있고, 반대로 친구의 팀 코드를 입력하면 친구의 실제 팀과 대전해요.</p>`)
   +sec('💰 상점과 속도',`<p>상점에서는 방문 헌터 초대, 특별 초대장, 스킨을 살 수 있어요. 2배속은 유료 팩으로 영구 이용하고, 3배속은 없어요. 지금은 임시 결제라 상점에서 팩을 누르고 임시로 결제하기를 누르면 실제 돈 없이 바로 지급돼요. 자리를 비우면 최대 8시간까지 오프라인 보상이 쌓이고, 자동 저장은 5초마다 돼요.</p>`)
   +`<div class="btns">${btn('설정으로 돌아가기','open','settings')}</div>`];
@@ -2485,15 +2523,15 @@ const PANELS={
  corrupt(){
   return ['저장 데이터가 손상됐어요',
   `<div class="sub">원본을 지키기 위해 <b>저장을 멈췄어요</b>. 지금 플레이는 저장되지 않아요.<br>원본을 복사해 두거나, 원본을 따로 보관한 뒤 새로 시작할 수 있어요.</div>
-  <div class="btns">${btn('원본 복사','copyRaw')}${btn(confirmKey==='fresh'?'정말 새로 시작? 다시 누르기':'보관 후 새로 시작','fresh')}</div>`];
+  <div class="btns">${btn('원본 복사','copyRaw')}${btn(confirmKey==='fresh'?'정말 새로 시작? 다시 누르기':'보관 후 새로 시작','fresh','','danger')}</div>`];
  },
  offline(){
   const o=offlineInfo;if(!o)return null;
   return ['다녀오셨어요!',`<div class="sub">${o.time} 동안 헌터들이 벌어왔어요${o.capped?' (최대 8시간)':''}.</div><div class="btns">${btn(`<span class="coin"></span> ${fmt(o.gold)} 확인`,'close','','gold')}</div>`];
  }};
 
-function openSheet(mode,arg){sheetMode=mode;sheetArg=arg;sheetHtml='';setConfirm(null);previewSkin=null;sheet.classList.add('show');sheet.classList.toggle('full',mode==='hero'||mode==='list'||mode==='characters');sheet.classList.toggle('assignsheet',mode==='list');renderSheet(true);}
-function closeSheet(){sheetMode=null;setConfirm(null);sheet.classList.remove('show','scrollable','at-bottom');}
+function openSheet(mode,arg){sheetMode=mode;sheetArg=arg;sheetHtml='';sheet.classList.remove('hint-off');setConfirm(null);previewSkin=null;sheet.classList.add('show');sheet.classList.toggle('full',mode==='hero'||mode==='list'||mode==='characters');sheet.classList.toggle('assignsheet',mode==='list');renderSheet(true);}
+function closeSheet(){sheetMode=null;setConfirm(null);sheet.classList.remove('show','scrollable','at-bottom','hint-off');}
 function renderSheet(reset){
  if(!sheetMode||(pressing&&!reset))return; // 누르는 중에는 다시 그리지 않음
  const r=PANELS[sheetMode]();if(!r)return closeSheet();
@@ -2510,6 +2548,7 @@ function renderSheet(reset){
 function updateScrollHint(){
  const els=[...sheet.querySelectorAll('#sbody,.tabbody,.chargrid,.acards')];
  const sc=els.find(el=>el.scrollHeight>el.clientHeight+8);
+ if(sc&&sc.scrollTop>4)sheet.classList.add('hint-off');
  sheet.classList.toggle('scrollable',!!sc);
  sheet.classList.toggle('at-bottom',!sc||sc.scrollTop+sc.clientHeight>=sc.scrollHeight-8);
 }
@@ -2563,7 +2602,7 @@ const ACT={
  rebirth:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;
   const busy=busyReason(h);if(busy)return toast(busy);
   if(h.d.reb>=REBIRTH_MAX)return toast(canAdvance(h.d)?'환생 5회 완료! 아래에서 1차 전직을 골라주세요':'환생 5회 완료! 이제 강화와 템의 영역이에요');
-  if(h.d.lv<REBIRTH_LV)return toast(`Lv.${REBIRTH_LV}부터 환생할 수 있어요`);rebirth(h);},
+  if(h.d.lv<REBIRTH_LV)return toast(`Lv.${REBIRTH_LV} 달성 시 환생할 수 있어요 (지금 Lv.${h.d.lv})`);rebirth(h);},
  find:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;
   if(h.state==='expedition')return toast(`${h.d.name}은(는) 원정 중이라 따라갈 수 없어요`);
   closeSheet();goCam(h.x-50,h.y-5);ring(h.x,h.y,'#fff27a',26);},
@@ -2941,10 +2980,12 @@ function parseSave(text){
   {const q=(raw.quest&&typeof raw.quest==='object')?raw.quest:{};
    s.quest={n:int(q.n,0,1e6,0),goal:int(q.goal,1,50,10),done:int(q.done,0,1e6,0)};}
   s.b={};for(const k in FAC)s.b[k]=int(raw.b&&raw.b[k],1,20,1);
-  s.skins=Array.isArray(raw.skins)?[...new Set(raw.skins.filter(id=>Object.hasOwn(SKINS,id)))]:[];
+  s.skinPack=raw.skinPack===true;
+ s.skins=Array.isArray(raw.skins)?[...new Set(raw.skins.filter(id=>Object.hasOwn(SKINS,id)))]:[];
+ if(s.skinPack)s.skins=Object.keys(SKINS); // 스킨 팩 보유면 전체 스킨 보유로 복구
   s.items=(raw.items&&typeof raw.items==='object'&&!Array.isArray(raw.items))
    ?Object.fromEntries(Object.entries(raw.items).filter(([k,v])=>Object.hasOwn(ITEMS,k)&&num(v)&&v>0).map(([k,v])=>[k,Math.min(99999,Math.floor(v))])):{};
-  const normHero=h=>{
+  const normHero=(h,grantSkin)=>{
    const d={...h};
    d.sp=h.sp;d.name=(typeof h.name==='string'&&h.name.trim())?h.name.slice(0,16):SPECIES[h.sp].animal;
    d.grade=int(h.grade,0,GRADES.length-1,0);
@@ -2956,6 +2997,8 @@ function parseSave(text){
    d.ghost=h.ghost===true;d.locked=h.locked===true;
    d.hp=d.ghost?0:(num(h.hp)&&h.hp>0?h.hp:1);
    d.purse=int(h.purse,0,1e12,0);
+   // 착용 중인 유효 스킨이 보유 목록에 없으면 보유로 복구(주민만, 방문 헌터는 제외)
+   if(grantSkin&&skinFits(h.skin,h.sp)&&!s.skins.includes(h.skin))s.skins.push(h.skin);
    d.skin=(s.skins.includes(h.skin)&&skinFits(h.skin,h.sp))?h.skin:'';
    // 잘못된 전직 ID·환생 부족 상태의 전직은 복구(해제)
    d.adv=(d.reb>=REBIRTH_MAX&&ADV_JOBS[h.sp].some(j=>j.id===h.adv))?h.adv:'';
@@ -2972,7 +3015,11 @@ function parseSave(text){
    }else d.job=null;
    return d;
   };
-  s.heroes=raw.heroes.slice(0,40).map(normHero);
+  s.heroes=raw.heroes.slice(0,22).map(h=>normHero(h,true)); // 정원 최대 22명으로 클램프
+  {const used=new Set();for(const d of s.heroes){ // 이름 중복이면 원정 동시선택이 되므로 뒤쪽에 번호를 붙여 분리
+    if(used.has(d.name)){let i=2,n;do{n=d.name.slice(0,14)+i++;}while(used.has(n));d.name=n;}
+    used.add(d.name);}}
+  if(Object.keys(SKINS).every(id=>s.skins.includes(id)))s.skinPack=true; // 전부 보유면 팩 보유로 정합
   if(raw.visitor&&typeof raw.visitor==='object'&&okHero(raw.visitor.d)&&num(raw.visitor.life))
    s.visitor={d:normHero(raw.visitor.d),paid:['gem','gold'].includes(raw.visitor.paid)?raw.visitor.paid:null,
     life:clamp(raw.visitor.life,1,1e9)};
@@ -3014,7 +3061,7 @@ function parseSave(text){
      delta:int(pnd.delta,-100,100,0),
      teamNames:Array.isArray(pnd.teamNames)?pnd.teamNames.filter(n=>typeof n==='string').slice(0,5):[]};
    }else s.arenaPending=null;}
-  s.speed2=raw.speed2===true;s.noAds=raw.noAds===true;s.skinPack=raw.skinPack===true;
+  s.speed2=raw.speed2===true;s.noAds=raw.noAds===true; // skinPack은 위에서 skins와 함께 정합 복구
   s.speed=s.speed2&&raw.speed===2?2:1; // 2배속은 유료 팩 보유 시에만
   s.bhp={};for(const k in FAC){const v=raw.bhp&&raw.bhp[k];
    s.bhp[k]=num(v)?clamp(v,0,maxBhp(k,s.b[k])):maxBhp(k,s.b[k]);}
@@ -3046,10 +3093,16 @@ function save(){
   setSaveError('');return true;
  }catch(e){setSaveError('저장 실패! 저장 공간이나 비공개 모드를 확인하세요');return false;}
 }
-// 다른 탭이 저장하면 이 탭은 오래된 탭으로 표시해 덮어쓰기를 막음
+// 다른 탭이 더 새로운(rev가 큰) 저장을 했을 때만 이 탭을 오래된 탭으로 표시해 덮어쓰기를 막음.
+// 새로고침 교대 때 옛 페이지의 저장 이벤트가 새 페이지에 늦게 도착해도(같거나 오래된 rev)
+// stale로 오판해 저장이 멈추지 않게 무시한다. 초기화(null)는 stale 유지.
 addEventListener('storage',e=>{
  if(e.key!==SAVE_KEY||noSave)return;
  if(e.newValue&&e.newValue===lastWrittenRaw)return;
+ if(e.newValue!=null){
+  const p=parseSave(e.newValue);
+  if(!p||(p.rev||0)<=(S.rev||0))return; // 오래된/같은 rev·손상본은 무시
+ }
  staleTab=true;
  setSaveError('다른 탭에서 게임이 저장됐어요. 이 탭의 저장은 멈췄으니 새로고침해 주세요');
 });
