@@ -143,6 +143,13 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .hp i{display:block;height:100%;width:100%;background:#69d84f}
 .enemy .hp i{background:#e84c3d}
 .enemy .tag{background:rgba(90,15,10,.72);font-size:max(2.3cqw,9px)}
+/* 몬스터는 이름이 위, 체력바는 이름 밑(머리 바로 위) — 체력바가 이름을 가리지 않게 */
+.enemy .tag{top:-2.5cqw}
+.enemy .hp{top:-2.1cqw}
+.enemy.named .tag{top:-2.8cqw}
+.enemy.named .hp{top:-2.4cqw}
+.enemy.boss .tag{top:-3cqw}
+.enemy.boss .hp{top:-2.6cqw}
 .boss .hp{width:20cqw;height:2cqw}
 .boss .tag{font-size:2.8cqw;color:#ffd0c8;border:.3cqw solid #ff6a55}
 .named .hp{width:15cqw;height:1.8cqw}
