@@ -245,6 +245,43 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .kind{display:inline-block;padding:.2cqw 1.2cqw;border-radius:99px;color:#fff;font-size:max(2.6cqw,10px);vertical-align:middle}
 .kind.active{background:#4a9e3f}.kind.passive{background:#3f7fbf}.kind.ultimate{background:#b03a8c}.kind.base{background:#8a6d3b}
 .skintab .btns .b{flex:1}
+/* 스테이터스 창: 이블헌터 구조 — 이름/잠금, 환생 별·골드, 장비 슬롯이 캐릭터를 둘러쌈, 경험치 바, 탭 */
+.ehmeta{flex:none;display:flex;align-items:center;justify-content:space-between;gap:2cqw}
+.ehstars{color:#f2a83b;font-size:5.4cqw;letter-spacing:1.2cqw;line-height:1;text-shadow:0 .4cqw 0 #c47a1e}
+.ehstars .off{color:#d8c49a;text-shadow:none}
+.ehstars small{display:block;color:#7a9a4a;font-size:max(2.6cqw,10px);font-weight:900;letter-spacing:.04em;margin-top:.6cqw}
+.ehgold{background:#fffdf4;border:.5cqw solid #e0c184;border-radius:99px;padding:1.2cqw 3cqw;font-size:max(3.6cqw,13px);font-weight:900;color:#6b4a26}
+.ehgrid{flex:1;min-height:40cqw;display:grid;grid-template-columns:17cqw 1fr 17cqw;gap:1.6cqw}
+.ehcol{display:flex;flex-direction:column;gap:1.4cqw;min-height:0}
+.ehslot{flex:1;min-height:0;position:relative;border:.55cqw solid;border-radius:2.4cqw;background:#fffdf4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2cqw;font-size:max(2.6cqw,10px);font-weight:800;color:#7a5c33;padding:.6cqw .2cqw;text-align:center;cursor:pointer;font-family:inherit}
+.ehslot i{font-style:normal;font-size:6.4cqw;line-height:1.1}
+.ehslot em{position:absolute;left:1cqw;top:.6cqw;font-style:normal;font-weight:900;color:#6b4a26}
+.ehslot .gs{color:#f2a83b;font-size:max(2.4cqw,9px);letter-spacing:.4cqw;line-height:1}
+.ehslot.cos{border-color:#b79ad6;background:#f6efff}
+.ehslot.empty{border-style:dashed;border-color:#c9ac74;background:#fdf6e0;cursor:default}
+.ehslot.empty i{opacity:.4}
+.ehhide{flex:none;border:.45cqw solid #a9c47e;background:#eef6df;color:#55702f;border-radius:99px;padding:.8cqw 0;font-family:inherit;font-weight:900;font-size:max(2.8cqw,11px);cursor:pointer}
+.ehexp{flex:none;height:6.4cqw;background:#e9d9b4;border:.5cqw solid #d9bc86;border-radius:99px;position:relative;overflow:hidden}
+.ehexp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7cb35a,#a5cf72);border-radius:99px}
+.ehexp span{position:absolute;inset:0;display:grid;place-items:center;font-size:max(3cqw,11px);font-weight:900;color:#4a5c26}
+.tabs{grid-template-columns:repeat(5,1fr)}
+.tabs .b{padding:1cqw .2cqw;font-size:max(3cqw,11px);white-space:nowrap}
+.tabbody{height:47cqw;justify-content:flex-start;overflow-y:auto;touch-action:pan-y}
+.tabbody>*{flex:none}
+.ehinfo-head{display:flex;justify-content:space-between;align-items:flex-start}
+.ehgrade{font-size:6.8cqw;font-style:italic;font-weight:900;line-height:1}
+.ehlv{font-size:max(3.4cqw,12px);font-weight:800;color:#6b4a26;margin-top:.8cqw}
+.ehdps{text-align:right;font-size:max(3cqw,11px);font-weight:800;color:#8a6a44;line-height:1.3}
+.ehdps b{display:block;font-size:6.4cqw;color:#4a3421}
+.ehladder{display:flex;gap:1cqw}
+.ehladder span{flex:1;text-align:center;font-size:max(2.4cqw,9px);font-weight:900;padding:.9cqw 0;border-radius:99px;background:#f3ead2;color:#b3a284;border:.35cqw solid #e6d6ae}
+.ehladder span.on{color:#fff}
+.ehgrid2{display:grid;grid-template-columns:1.08fr .92fr;gap:4cqw}
+.ehcond{display:grid;gap:2.4cqw;align-content:center}
+.ehcond .stat span{width:auto}
+.ehstats{display:grid;gap:1.7cqw;align-content:center}
+.ehstat{display:grid;grid-template-columns:1fr auto;gap:1cqw;font-size:max(3.2cqw,12px);font-weight:800;color:#6b4a26;white-space:nowrap}
+.ehstat b{color:#4a3421}
 
 /* 헌터 배치: 실제 위치(십자)가 아니라 레벨 순서로 쌓은 가로 띠, 카드 드래그로 이동.
    빈 모서리 없이 화면을 다 쓰고, 인원이 많은 구역이 더 넓어져 전부 보이게 한다 */
@@ -1650,7 +1687,7 @@ function toggleSpeed(){
 function speedLabel(){$('speedBtn').textContent=canDouble()?S.speed+'×':'🔒';}
 
 /* ---------- 패널 ---------- */
-let heroTab='inv',previewSkin=null,sheetMode=null,sheetArg=null,sheetHtml='',confirmKey=null,pressing=false,offlineInfo=null;
+let heroTab='stat',previewSkin=null,hideSkin=false,sheetMode=null,sheetArg=null,sheetHtml='',confirmKey=null,pressing=false,offlineInfo=null;
 const btn=(label,act,arg='',cls='')=>`<button class="b ${cls}" data-act="${act}" data-arg="${arg}">${label}</button>`;
 const bar=(label,v,color,text)=>`<div class="stat"><span>${label}</span><div class="bar"><i style="width:${clamp(v,0,100)}%;background:${color}"></i></div><em>${text??Math.round(v)}</em></div>`;
 const gradeChip=g=>`<span class="grade${gradeCls(g)}" style="color:${GRADES[g].color}">${GRADES[g].name}</span>`;
@@ -1667,23 +1704,43 @@ const EQUIP={
  bear:{weapon:['🪓','통나무 도끼'],armor:['🧥','이끼 모피갑옷']}};
 function slot(d,kind){
  const g=GRADES[d.grade],[icon,name]=EQUIP[d.sp][kind],w=kind==='weapon';
- return `<div class="slot${gradeCls(d.grade)}" style="border-color:${g.color}"><i>${icon}</i><span style="color:${g.color}">${w?'무기':'방어구'} · ${g.name}</span><b>${name}</b>+${d.gear} · ${w?'공격 +'+d.gear*6:'체력 +'+d.gear*3}%</div>`;
+ return `<button class="ehslot${gradeCls(d.grade)}" style="border-color:${g.color}" data-act="tab" data-arg="enhance" title="${name} · ${w?'공격':'체력'} +${d.gear*(w?6:3)}%"><em>+${d.gear}</em><i>${icon}</i>${w?'무기':'방어구'}<span class="gs">★★★★★</span></button>`;
 }
-// 장신구는 아직 게임에 없어서 빈 칸으로 표시
-const accSlot=()=>`<div class="slot empty" style="border-color:#c9ac74"><i>💍</i><span>장신구</span><b>비어 있음</b>준비 중</div>`;
+// 장신구·투구·신발은 아직 게임에 없어서 빈 칸으로 표시
+const accSlot=(icon,label)=>`<div class="ehslot empty"><i>${icon}</i>${label}<span>비어 있음</span></div>`;
 const cell=(k,v)=>`<div>${k}<b>${v}</b></div>`;
-const HERO_TABS={inv:'인벤토리',stat:'스테이터스',skill:'스킬',skin:'스킨'};
+const HERO_TABS={stat:'정보',skill:'스킬&특성',enhance:'강화',inv:'인벤토리',skin:'스킨'};
 const TAB_BODY={
  inv(h){
-  const d=h.d,cap=bagCap(S.b.trade),gross=tradeGross(d),max=S.b.forge*3;
+  const d=h.d,cap=bagCap(S.b.trade),gross=tradeGross(d);
   return `<div class="money two">${cell('지갑',fmt(d.purse)+' G')}${cell(`전리품 ${d.loot}/${cap}`,d.loot?'팔면 '+fmt(gross-Math.floor(gross*TRADE_FEE))+' G':'없음')}</div>
-  <div class="bag">${Array.from({length:cap},(_,i)=>`<i>${i<d.loot?'🦴':''}</i>`).join('')}</div>
-  <div>장비 강화 +${d.gear} / +${max}${d.gear<max?` · 다음 ${fmt(forgeCost(d))} G`:' · 최대'}</div>`;
+  <div class="bag">${Array.from({length:cap},(_,i)=>`<i>${i<d.loot?'🦴':''}</i>`).join('')}</div>`;
  },
  stat(h){
-  const d=h.d,sp=SPECIES[d.sp],max=d.lv>=REBIRTH_LV,xp=max?100:d.xp/need(d.lv)*100,m=passiveMods(d);
-  return `<div class="stats">${cell('체력',fmt(h.maxHp))}${cell('공격',fmt(atkOf(d)))}${cell('방어',Math.round(Math.min(.75,sp.def+m.def)*100)+'%')}${cell('치명',Math.round((sp.crit+m.crit)*100)+'%')}${cell('공속',((1+m.atkSpd)/sp.cd).toFixed(2))}</div>
-  <div>${bar('경험치',xp,'#b58bff',max?'MAX':Math.floor(xp)+'%')}${bar('체력',h.hp/h.maxHp*100,'#69d84f',fmt(h.hp))}${bar('배고픔',100-d.sat,'#f2b62c')}${bar('에너지',d.sta,'#6ec6ff')}</div>`;
+  const d=h.d,sp=SPECIES[d.sp],g=GRADES[d.grade],m=passiveMods(d);
+  const dps=atkOf(d)*(1+m.atkSpd)/sp.cd;
+  const ladder=GRADES.map((x,i)=>`<span${i===d.grade?` class="on" style="background:${x.color};border-color:${x.color}"`:''}>${x.name}</span>`).join('');
+  const st=(k,v)=>`<div class="ehstat"><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="ehinfo-head"><div><div class="ehgrade" style="color:${g.color}">${g.name}</div>
+   <div class="ehlv">Lv.${d.lv} ${sp.animal} ${sp.job} · ${STATE[h.state]}${isProtected(d)?' · 🔰보호':''}</div></div>
+   <div class="ehdps">초당 공격력<b>${fmt(dps)}</b></div></div>
+  <div class="ehladder">${ladder}</div>
+  <div class="ehgrid2"><div class="ehcond">
+   ${bar('♥ 체력',h.hp/h.maxHp*100,'#e85d4a',fmt(h.hp)+'/'+fmt(h.maxHp))}
+   ${bar('🍴 배고픔',100-d.sat,'#f2a83b',Math.round(100-d.sat)+'%')}
+   ${bar('⚡ 에너지',d.sta,'#5aa7d6',Math.round(d.sta)+'%')}</div>
+  <div class="ehstats">
+   ${st('⚔ 공격력',fmt(atkOf(d)))}${st('⛨ 방어력',Math.round(Math.min(.75,sp.def+m.def)*100)+'%')}
+   ${st('✦ 치명타',Math.round((sp.crit+m.crit)*100)+'%')}${st('🐾 공격속도',((1+m.atkSpd)/sp.cd).toFixed(2))}</div></div>
+  ${d.job?`<div>📋 ${jobText(d.job)}</div>`:''}`;
+ },
+ enhance(h){
+  const d=h.d,max=S.b.forge*3,stones=S.items.stone||0;
+  const row=(ic,t,sub,r)=>`<div class="skillrow"><div class="ic">${ic}</div><div class="bd">${t}<small>${sub}</small></div><b>${r}</b></div>`;
+  return row('⚒️','장비 강화',`무기·방어구 +${d.gear} / +${max} · 대장간에서 헌터가 알아서 강화해요${d.gear<max?` · 다음 ${fmt(forgeCost(d))} G`:''}`,`+${d.gear}`)
+   +row('🔶','강화석',`보유 ${stones}개 · 강화할 때 1개 쓰면 비용 절반`,`${stones}개`)
+   +row('✨','능력 강화',`환생 ${Math.min(d.reb,REBIRTH_MAX)}/${REBIRTH_MAX}회 · 능력치 +${d.reb*35}%`,`♻${d.reb}`)
+   +row('🌿','스킬 강화',`환생할 때마다 액티브→패시브→액티브→패시브→궁극기 습득`,`${Math.min(d.reb,REBIRTH_MAX)}/5`);
  },
  skill(h){
   const d=h.d,sp=SPECIES[d.sp],left=Math.max(0,h.skillCd);
@@ -1771,10 +1828,24 @@ const PANELS={
  hero(){
   const h=heroes.find(x=>x.uid===sheetArg);if(!h)return null;
   const d=h.d,sp=SPECIES[d.sp],g=GRADES[d.grade],max=d.lv>=REBIRTH_LV,nx=nextRebSkill(d);
-  return [`${d.name} 정보`,
-  `<div class="slots">${slot(d,'weapon')}${slot(d,'armor')}${accSlot()}</div>
-  <div class="portrait${gradeCls(d.grade)}" style="border-color:${g.color}">${dressHTML(d.sp,heroTab==='skin'?previewSkin??d.skin:d.skin)}${heroTab==='skin'&&previewSkin!==null&&previewSkin!==(d.skin||'')?'<span class="pvtag">미리보기</span>':''}</div>
-  <div class="who"><span class="big">${d.name}</span>${gradeChip(d.grade)}Lv.${d.lv} · 환생 ${d.reb}회<br>${sp.animal} · ${sp.job} · ${STATE[h.state]}${isProtected(d)?' · 🔰보호':''}${d.job?`<br>📋 ${jobText(d.job)}`:''}</div>
+  const stars=Array.from({length:REBIRTH_MAX},(_,i)=>`<span${i<d.reb?'':' class="off"'}>✦</span>`).join('');
+  const xpPct=max?100:clamp(d.xp/need(d.lv)*100,0,100);
+  const skinIcon=d.skin&&SKINS[d.skin]?SKINS[d.skin].icon:'🐾';
+  return [`${d.name} ${btn(d.locked?'🔒 잠금 중':'🔓 잠금설정','lock',h.uid,d.locked?'on':'')}`,
+  `<div class="ehmeta"><div class="ehstars">${stars}<small>환생 ${Math.min(d.reb,REBIRTH_MAX)}/${REBIRTH_MAX} · REINCARNATION</small></div>
+   <div class="ehgold">🪙 ${fmt(d.purse)}</div></div>
+  <div class="ehgrid">
+   <div class="ehcol">
+    <button class="ehslot cos" data-act="tab" data-arg="skin" title="스킨"><i>${skinIcon}</i>스킨</button>
+    <button class="ehhide" data-act="hideSkin">${hideSkin?'보이기':'감추기'}</button>
+    ${slot(d,'weapon')}${accSlot('💍','반지')}
+   </div>
+   <div class="portrait${gradeCls(d.grade)}" style="border-color:${g.color}">${dressHTML(d.sp,hideSkin?'':heroTab==='skin'?previewSkin??d.skin:d.skin)}${heroTab==='skin'&&previewSkin!==null&&previewSkin!==(d.skin||'')?'<span class="pvtag">미리보기</span>':''}</div>
+   <div class="ehcol">
+    ${accSlot('🎩','투구')}${slot(d,'armor')}${accSlot('🥾','신발')}
+   </div>
+  </div>
+  <div class="ehexp"><i style="width:${xpPct}%"></i><span>경험치 ${max?'MAX':fmt(d.xp)+' / '+fmt(need(d.lv))}</span></div>
   <div class="tabs">${Object.entries(HERO_TABS).map(([k,v])=>btn(v,'tab',k,heroTab===k?'on':'')).join('')}</div>
   <div class="tabbody${heroTab==='skin'?' skintab':heroTab==='skill'?' skilltab':''}">${TAB_BODY[heroTab](h)}</div>
   <div class="btns assignrow">${assignBtns(h,true)}</div>
@@ -1934,6 +2005,9 @@ const ACT={
   let i=0,best=1e9;zs.forEach(([x,y],j)=>{const d=Math.hypot(cam+50-x,camY-y);if(d<best){best=d;i=j;}});
   const [x,y]=zs[(i+1)%zs.length];goZone(x,y);},
  tab:a=>{heroTab=a;previewSkin=null;confirmKey=null;},
+ lock:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;h.d.locked=!h.d.locked;save();
+  toast(h.d.locked?`🔒 ${h.d.name} 잠금 — 작별할 수 없어요`:`🔓 ${h.d.name} 잠금 해제`);},
+ hideSkin:()=>{hideSkin=!hideSkin;},
  skinPick:id=>{previewSkin=id;confirmKey=null;},
  skinBuy:id=>{const k=SKINS[id];if(!k||S.skins.includes(id))return;
   if(k.gems?S.gems<k.gems:S.gold<k.gold)return toast(k.gems?'보석이 부족해요 (보스·사냥 목표로 획득)':`골드가 부족해요 (${fmt(k.gold)} 필요)`);
@@ -1956,6 +2030,7 @@ const ACT={
   if(h.d.lv<REBIRTH_LV)return toast(`Lv.${REBIRTH_LV}부터 환생할 수 있어요`);rebirth(h);},
  find:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;closeSheet();goCam(h.x-50,h.y-5);ring(h.x,h.y,'#fff27a',26);},
  fire:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;
+  if(h.d.locked)return toast(`🔒 ${h.d.name}은(는) 잠금 중이에요`);
   if(h.state==='expedition')return toast(`${h.d.name}은(는) 원정 중이에요`);
   if(heroes.length<=1)return toast('마지막 헌터는 보낼 수 없어요');
   if(confirmKey!=='fire'+a){confirmKey='fire'+a;return;}
