@@ -198,7 +198,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .slots{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:1.4cqw;text-align:center}
 .slot{min-width:0;border:.5cqw solid;border-radius:2cqw;background:#3b2a14;color:#ffe9b0;padding:1cqw .6cqw;font-size:max(2.7cqw,10px);font-weight:700;line-height:1.3}
 .slot i{font-style:normal;display:flex;margin:0 auto .6cqw;width:9cqw;height:9cqw;align-items:center;justify-content:center;background:#fff3d6;border-radius:1.4cqw;font-size:5.4cqw}
-.slot b{display:block;font-size:max(3cqw,11px);color:#fff;white-space:nowrap}
+.slot b{display:block;font-size:max(3cqw,11px);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot.empty{border-style:dashed}
 .slot.empty i{opacity:.45}
 /* 가운데: 캐릭터 (남는 높이를 모두 사용) */
@@ -208,13 +208,15 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .who .big{font-size:4.4cqw;font-weight:900;margin-right:1.4cqw}
 /* 아래: 탭 */
 .tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:1cqw}
-.tabbody{flex:none;height:44cqw;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:1cqw;background:#fff8e6;border:.4cqw solid #d8c49a;border-radius:2cqw;padding:1.4cqw 1.8cqw;font-size:max(3cqw,11px);font-weight:800;line-height:1.4}
+.tabbody{flex:none;min-height:36cqw;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:1.8cqw;background:#fff8e6;border:.4cqw solid #d8c49a;border-radius:2cqw;padding:1.6cqw 1.8cqw;font-size:max(3cqw,11px);font-weight:800;line-height:1.4}
+.money.two{grid-template-columns:repeat(2,1fr)}
+.assignrow .b{padding:1cqw .2cqw;font-size:max(3cqw,11px);white-space:nowrap;word-break:keep-all}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1cqw;text-align:center}
 .stats div,.money div{background:#f1e1bb;border-radius:1.6cqw;padding:.6cqw .4cqw;font-size:max(2.8cqw,10px);font-weight:700}
 .money b,.stats b{display:block;font-size:max(3.4cqw,12px)}
 .money{display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw;text-align:center}
-.bag{display:grid;grid-template-columns:repeat(9,1fr);gap:.8cqw}
-.bag i{font-style:normal;height:7.4cqw;display:flex;align-items:center;justify-content:center;border-radius:1.2cqw;border:.35cqw solid #c9ac74;background:#f1e1bb;font-size:4cqw}
+.bag{display:grid;grid-template-columns:repeat(10,1fr);gap:.7cqw}
+.bag i{font-style:normal;height:6.4cqw;display:flex;align-items:center;justify-content:center;border-radius:1cqw;border:.3cqw solid #c9ac74;background:#f1e1bb;font-size:3.6cqw}
 /* 스킨: 원본 위에 덧씌우는 장식. 크기는 스프라이트 높이(cqh) 기준 */
 .dress{position:relative;container-type:size}
 .unit .dress img,.portrait .dress img{position:static;display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
@@ -231,7 +233,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .skins .b small{display:block;font-size:max(2.6cqw,10px);opacity:.75;white-space:nowrap}
 .skins .b.on small{opacity:1}
 .skins .b.sel{box-shadow:0 0 0 .7cqw #3b2a14}
-.tabbody.skintab{justify-content:flex-start;overflow-y:auto;touch-action:pan-y}
+.tabbody.skintab{height:56cqw;justify-content:flex-start;overflow-y:auto;touch-action:pan-y}
 .tabbody.skintab>*{flex:none}
 .skintab .btns .b{flex:1}
 
@@ -533,7 +535,7 @@ const newState=()=>({gold:500,gems:100,kills:0,quest:{n:0,goal:10,done:0},speed:
  b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1,weapon:1,board:1,training:1,arena:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,mob:1,visitor:null,skins:[],items:{},jobsDone:0,expedition:null,expDone:0,expLast:'',rulerCd:0,rulerKills:0,bhp:{},t:Date.now()});
 
 /* ---------- 계산식 ---------- */
-function bagCap(l){return 7+Math.floor(l/2);}
+function bagCap(l){return 50;}
 function facTime(l,k){return Math.max(.6,1.9-(l-1)*.08)/(k?Math.max(.35,bEff(k)):1);}
 function drainMul(l){return Math.max(.45,1-(l-1)*.045);}
 /* 건물 내구도: 지배자 레이드에서 건물도 맞는다. 80% 초과 정상, 50~80% 손상(효율 75%),
@@ -1544,16 +1546,14 @@ const HERO_TABS={inv:'인벤토리',stat:'스테이터스',skill:'스킬',skin:'
 const TAB_BODY={
  inv(h){
   const d=h.d,cap=bagCap(S.b.trade),gross=tradeGross(d),max=S.b.forge*3;
-  return `<div class="money">${cell('지갑',fmt(d.purse)+' G')}${cell(`전리품 ${d.loot}/${cap}`,fmt(d.lootV)+' G')}${cell('팔면 받는 돈',fmt(gross-Math.floor(gross*TRADE_FEE))+' G')}</div>
+  return `<div class="money two">${cell('지갑',fmt(d.purse)+' G')}${cell(`전리품 ${d.loot}/${cap}`,d.loot?'팔면 '+fmt(gross-Math.floor(gross*TRADE_FEE))+' G':'없음')}</div>
   <div class="bag">${Array.from({length:cap},(_,i)=>`<i>${i<d.loot?'🦴':''}</i>`).join('')}</div>
-  <div>🏠 마을 창고 (재료·강화템)</div>
-  <div class="items">${Object.keys(ITEMS).filter(id=>S.items[id]>0).map(id=>`<i><b>${ITEMS[id][0]}</b>${ITEMS[id][1]} ×${fmt(S.items[id])}<small>${ITEMS[id][2]}</small></i>`).join('')||'<i>아직 없음<small>사냥하면 드롭</small></i>'}</div>
-  <div>장비 강화 +${d.gear} / +${max}${d.gear<max?` · 다음 ${fmt(forgeCost(d))} G (🔶강화석 있으면 절반)`:' · 최대'}</div>`;
+  <div>장비 강화 +${d.gear} / +${max}${d.gear<max?` · 다음 ${fmt(forgeCost(d))} G`:' · 최대'}</div>`;
  },
  stat(h){
   const d=h.d,sp=SPECIES[d.sp],max=d.lv>=REBIRTH_LV,xp=max?100:d.xp/need(d.lv)*100;
   return `<div class="stats">${cell('체력',fmt(h.maxHp))}${cell('공격',fmt(atkOf(d)))}${cell('방어',Math.round(sp.def*100)+'%')}${cell('치명',Math.round(sp.crit*100)+'%')}${cell('공속',(1/sp.cd).toFixed(2))}</div>
-  <div>${bar('경험치',xp,'#b58bff',max?'MAX':Math.floor(xp)+'%')}${bar('체력',h.hp/h.maxHp*100,'#69d84f',fmt(h.hp))}${bar('포만감',d.sat,'#f2b62c')}${bar('스태미나',d.sta,'#6ec6ff')}${bar('기분',d.mood,'#ff9ecb')}</div>`;
+  <div>${bar('경험치',xp,'#b58bff',max?'MAX':Math.floor(xp)+'%')}${bar('체력',h.hp/h.maxHp*100,'#69d84f',fmt(h.hp))}${bar('배고픔',100-d.sat,'#f2b62c')}${bar('에너지',d.sta,'#6ec6ff')}</div>`;
  },
  skill(h){
   const sp=SPECIES[h.d.sp],left=Math.max(0,h.skillCd),hunting=h.state==='hunt';
@@ -1640,7 +1640,7 @@ const PANELS={
   <div class="who"><span class="big">${d.name}</span>${gradeChip(d.grade)}Lv.${d.lv} · 환생 ${d.reb}회<br>${sp.animal} · ${sp.job} · ${STATE[h.state]}${isProtected(d)?' · 🔰보호':''}${d.job?`<br>📋 ${jobText(d.job)}`:''}</div>
   <div class="tabs">${Object.entries(HERO_TABS).map(([k,v])=>btn(v,'tab',k,heroTab===k?'on':'')).join('')}</div>
   <div class="tabbody${heroTab==='skin'?' skintab':''}">${TAB_BODY[heroTab](h)}</div>
-  <div class="btns">${assignBtns(h)}</div>
+  <div class="btns assignrow">${assignBtns(h,true)}</div>
   <div class="btns">${btn(max?'♻ 환생 (+35%)':`♻ Lv.${REBIRTH_LV} 환생`,'rebirth',h.uid,max?'gold':'off')}${btn('따라가기','find',h.uid)}${btn(confirmKey==='fire'+h.uid?'정말 작별?':'작별하기','fire',h.uid)}</div>`];
  },
  list(){
