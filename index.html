@@ -947,14 +947,14 @@ function freshName(sp){
  if(free.length)return pick(free);
  let i=2,n;do{n=NAMES[sp][0]+i++;}while(used.has(n));return n;
 }
-const HERO_DEFAULTS={xp:0,gear:0,assign:'left',sat:100,sta:100,mood:90,hp:1,loot:0,lootV:0,purse:0,skin:''};
+const HERO_DEFAULTS={xp:0,gear:0,assign:'left',sat:100,sta:100,mood:90,hp:1,loot:0,lootV:0,purse:0,skin:'',ghost:false};
 function newHeroData(sp,grade,lv=1){
- const d={sp,name:freshName(sp),grade,lv,xp:0,reb:0,gear:0,assign:'left',sat:100,sta:100,mood:90,hp:0,loot:0,lootV:0,purse:0,skin:''};
+ const d={sp,name:freshName(sp),grade,lv,xp:0,reb:0,gear:0,assign:'left',sat:100,sta:100,mood:90,hp:0,loot:0,lootV:0,purse:0,skin:'',ghost:false};
  d.hp=maxHpOf(d);return d;
 }
 function updateTag(h){
  const d=h.d,g=GRADES[d.grade];
- h.tagEl.innerHTML=`<span class="${d.grade===5?'g5t':''}" style="color:${g.color}">${d.name}</span>`; // 머리 위엔 이름만, Lv·등급·환생은 목록·스테이터스 창에서
+ h.tagEl.innerHTML=`${d.ghost?'👻 ':''}<span class="${d.grade===5?'g5t':''}" style="color:${g.color}">${d.name}</span>`; // 머리 위엔 이름만, Lv·등급·환생은 목록·스테이터스 창에서
 }
 function spawnHero(d,x,y){
  const u=makeUnit(d.sp,SPECIES[d.sp].h,'',"hero");
@@ -967,12 +967,13 @@ function spawnHero(d,x,y){
   else{const f=FIELD[d.assign];x=rnd(f.xmin,f.xmax);y=rnd(f.ymin+6,f.ymax-5);}
  }
  u.x=u.tx=x;u.y=u.ty=y;
- u.state=d.assign==='village'?'wander':(inVillage(x,y)?'toField':'hunt');
- u.maxHp=maxHpOf(d);d.hp=clamp(d.hp,1,u.maxHp);u.hp=d.hp;
+ u.maxHp=maxHpOf(d);
+ if(d.ghost){u.state='ghost';d.hp=0;u.hp=0;u.el.classList.add('ghost');} // 죽은 채 저장됐으면 유령으로 이어서 부활의 샘으로
+ else{u.state=d.assign==='village'?'wander':(inVillage(x,y)?'toField':'hunt');d.hp=clamp(d.hp,1,u.maxHp);u.hp=d.hp;}
  updateTag(u);dressUnit(u);place(u);heroes.push(u);return u;
 }
 function gainXp(h,n){
- const d=h.d;if(d.lv>=REBIRTH_LV)return;
+ const d=h.d;if(d.ghost||d.lv>=REBIRTH_LV)return; // 유령은 경험치를 받지 않음 (레벨업 회복으로 되살아나지 않게)
  d.xp+=Math.round(n*(1+(S.b.tavern-1)*.05));
  let up=false;
  while(d.lv<REBIRTH_LV&&d.xp>=need(d.lv)){d.xp-=need(d.lv);d.lv++;up=true;}
@@ -984,7 +985,7 @@ function gainXp(h,n){
  }
 }
 function rebirth(h){
- const d=h.d;if(d.lv<REBIRTH_LV||d.reb>=REBIRTH_MAX)return; // 최대 5회, 이후는 강화·템의 영역
+ const d=h.d;if(d.ghost||d.lv<REBIRTH_LV||d.reb>=REBIRTH_MAX)return; // 최대 5회, 이후는 강화·템의 영역. 유령은 부활 먼저
  const before=tier();
  d.reb++;d.lv=1;d.xp=0;h.maxHp=maxHpOf(d);h.hp=h.maxHp;
  const sk=REB_SKILLS[d.sp][d.reb-1]; // 액티브→패시브→액티브→패시브→궁극기
@@ -1004,6 +1005,7 @@ function setAssign(h,a){
  if(h.state==='expedition')return; // 원정 중에는 배치 변경 불가
  h.d.assign=a;h.target=null;
  if(a!=='village'&&h.d.job&&h.d.job.side!==a)h.d.job=null; // 다른 사냥터 의뢰는 반납하고 다음 귀환 때 새로 수령
+ if(h.state==='ghost'||h.state==='revive'){bubble(h,'부활하면 거기로 갈게 👻');return;} // 유령은 부활의 샘행이 먼저, 배치는 부활 뒤 적용
  if(h.state!=='return'&&h.state!=='facility'){
   if(a==='village'){h.state='wander';h.wait=0;h.tx=rnd(135,165);h.ty=rnd(53,62);bubble(h,'마을에서 쉴게!');}
   else{h.state='toField';bubble(h,PLACE[a]+'으로 출발!');}
@@ -1061,13 +1063,15 @@ function endRaidHeroes(msg){
  for(const h of heroes)if(h.state==='raid'){h.state=h.d.assign==='village'?'wander':'toField';h.target=null;if(msg)bubble(h,msg,2.6);}
 }
 function startRulerRaid(){
+ const canRaid=h=>h.state!=='expedition'&&h.state!=='ghost'&&h.state!=='revive'; // 유령은 부활의 샘행이 먼저
  if(rulerUnit&&rulerUnit.hp>0){ // 이미 전용 사냥터에 있으면 전원 재집합
-  heroes.forEach(h=>{if(h.state!=='expedition'){h.state='raid';h.target=rulerUnit;h.queue=[];}});
+  heroes.forEach(h=>{if(canRaid(h)){h.state='raid';h.target=rulerUnit;h.queue=[];}});
   goCam(rulerUnit.x-50,rulerUnit.y);ring(rulerUnit.x,rulerUnit.y,'#ff5a4a',44);
   toast(`🔱 ${rulerUnit.name} 레이드 전원 집합!`,true);return;
  }
  const cd=rulerCdLeft();
  if(cd>0)return toast(`🔱 지배자 재도전까지 ${Math.ceil(cd)}초`);
+ if(!heroes.some(canRaid))return toast('👻 싸울 수 있는 헌터가 없어요. 부활을 기다려주세요',true);
  const r=rulerDef(),e=makeUnit(r.def[0],r.def[3],r.def[4],'enemy boss');
  e.side='ruler';e.x=e.tx=(RULER_FIELD.xmin+RULER_FIELD.xmax)/2;e.y=e.ty=(RULER_FIELD.ymin+RULER_FIELD.ymax)/2;e.px=e.x;e.py=e.y;
  e.cd=rnd(1,2);e.stun=0;e.aggro=null;e.respawn=0;e.speed=3.2;
@@ -1075,7 +1079,7 @@ function startRulerRaid(){
  rulerUnit=e;rulerT=RULER_TIME;
  ring(e.x,e.y-4,'#c05aff',64);ring(e.x,e.y-4,'#ffd75e',44);
  bubble(e,`🔱 ${r.title}`,3);
- heroes.forEach(h=>{if(h.state!=='expedition'){h.state='raid';h.target=e;h.queue=[];bubble(h,'지배자 사냥터로 출발!',2.4);}});
+ heroes.forEach(h=>{if(canRaid(h)){h.state='raid';h.target=e;h.queue=[];bubble(h,'지배자 사냥터로 출발!',2.4);}});
  goCam(e.x-50,e.y);
  toast(`🔱 지배자 ${e.name} 출현! (보스 전용 사냥터 · ${tierName()} 난이도)`,true);
  save();
@@ -1156,7 +1160,7 @@ function killEnemy(h,e){
 const raidQualified=(h,e)=>(e.dmgBy.get(h)||0)>=e.maxHp*RAID_MIN_RATE;
 const raidQualifiers=e=>heroes.filter(h=>raidQualified(h,e));
 function hitEnemy(h,e,dmg,crit){
- if(e.hp<=0||!heroes.includes(h))return;
+ if(e.hp<=0||!heroes.includes(h)||h.d.ghost)return; // 유령은 공격하지 않음 (죽기 직전 날아간 공격도 무효)
  if(e.evadeT>0&&Math.random()<.4){pop(e,'회피','info');return;} // 여우 그림자 분신 중
  e.dmgBy.set(h,(e.dmgBy.get(h)||0)+Math.min(dmg,Math.max(e.hp,0))); // 막타 초과분은 인정 데미지에서 제외
  e.hp-=dmg;e.hitters.add(h);flash(e,h.x);e.aggro=e.aggro||h;
@@ -1164,10 +1168,32 @@ function hitEnemy(h,e,dmg,crit){
  if(e.hp<=0)killEnemy(h,e);
 }
 function hurtHero(e,h,mul=1){
+ if(h.d.ghost||h.state==='expedition')return; // 유령은 더 맞지 않음
  const def=Math.min(.75,SPECIES[h.d.sp].def+passiveMods(h.d).def);
  const dmg=e.atk*rnd(.8,1.2)*mul*(e.buffT>0?1.25:1)*(1-def)*(isProtected(h.d)?.5:1)*(h.guardT>0?.35:1);
  h.hp-=dmg;h.d.mood=clamp(h.d.mood-.7,0,100);flash(h,e.x);pop(h,'-'+Math.max(1,Math.round(dmg)),'hurt');
- if(h.hp<=0){h.hp=1;h.d.mood=clamp(h.d.mood-10,0,100);startReturn(h,'으으… 크게 다쳤어');}
+ if(h.hp<=0)becomeGhost(h); // 죽으면 유령이 되어 부활의 샘으로 가야 함
+}
+/* 사망 → 유령 → 마을 광장 부활의 샘 → 부활. 다쳐서 병원 가는 것(returnReason)과는 별개 */
+function becomeGhost(h){
+ const d=h.d;
+ h.hp=0;d.hp=0;d.ghost=true;d.mood=clamp(d.mood-10,0,100);
+ h.state='ghost';h.target=null;h.queue=[];h.poisonT=0;h.poisonSrc=null;h.stunT=0;h.guardT=0;
+ h.el.classList.add('ghost');h.el.classList.remove('hit');setWalk(h,false);
+ for(const e of enemies)if(e.aggro===h)e.aggro=null;
+ updateTag(h);ring(h.x,h.y-3,'#8fd8ff',30);pop(h,'👻 사망','info');
+ bubble(h,'👻 유령이 됐어… 부활의 샘으로 갈게',3.4);
+ toast(`👻 ${d.name} 사망! 유령이 되어 부활의 샘으로 가요`,true);
+ save();
+}
+function reviveHero(h){
+ const d=h.d;
+ d.ghost=false;h.el.classList.remove('ghost');
+ h.maxHp=maxHpOf(d);h.hp=h.maxHp;d.hp=h.hp;
+ d.sat=Math.max(d.sat,55);d.sta=Math.max(d.sta,55);d.mood=Math.max(d.mood,50);
+ updateTag(h);fxEl('pillar',h.x,h.y,900);ring(h.x,h.y-3,'#8fd8ff',36);pop(h,'💧 부활!','lvup');
+ startReturn(h,'💧 부활했다!'); // 전리품 판매·식사·의뢰 등 마을 순환부터 다시
+ save();
 }
 
 /* ---------- 공격 & 스킬 ---------- */
@@ -1417,7 +1443,19 @@ function updateHero(h,dt){
  tickBubble(h,dt);
  if(h.guardT>0)h.guardT-=dt;
  if(h.state==='hunt'||h.state==='raid'){const rg=passiveMods(d).regen;if(rg)h.hp=Math.min(h.maxHp,h.hp+h.maxHp*rg*dt);}
- if(h.state==='raid'){ // 지배자 레이드: 배고픔·피곤함으로 이탈하지 않고 끝까지 싸움 (쓰러지면 병원행)
+ if(h.state==='ghost'){ // 유령: 배고픔·피곤함 없이 부활의 샘으로 둥실 떠감 (출입문·길 동선은 travel이 처리)
+  const tx=SPRING.x+h.lane*.8,ty=SPRING.y+(h.uid%3-1)*1.3; // 여럿이 겹치지 않게 샘 둘레로
+  if(travel(h,tx,ty,dt,walk*1.55)){h.state='revive';h.wait=REVIVE_SEC;h.fxT=0;setWalk(h,false);
+   bubble(h,'💧 부활의 샘…',REVIVE_SEC);ring(h.x,h.y-3,'#8fd8ff',30);}
+  return;
+ }
+ if(h.state==='revive'){ // 샘에 머무는 동안 물빛이 차오르고, 시간이 지나면 부활
+  h.wait-=dt;h.fxT=(h.fxT||0)-dt;setWalk(h,false);
+  if(h.fxT<=0){h.fxT=.8;ring(h.x,h.y-3,'#8fd8ff',24);}
+  if(h.wait<=0)reviveHero(h);
+  return;
+ }
+ if(h.state==='raid'){ // 지배자 레이드: 배고픔·피곤함으로 이탈하지 않고 끝까지 싸움 (죽으면 유령이 되어 부활의 샘행)
   const e=rulerUnit;
   if(!e||e.hp<=0){h.state=d.assign==='village'?'wander':'toField';h.target=null;return;}
   if(h.poisonT>0){h.poisonT-=dt;h.poisonTick=(h.poisonTick||0)-dt;
@@ -1630,8 +1668,8 @@ function expReward(destKey,list){
   chance:Math.round(clamp(70+(avg-d.rec)*4,45,97))};
 }
 function ensureExpSel(){
- for(const name of[...expSel])if(!heroes.some(h=>h.d.name===name))expSel.delete(name);
- if(!expSel.size)[...heroes].sort((a,b)=>powerLv(b.d)+b.d.grade*2-powerLv(a.d)-a.d.grade*2)
+ for(const name of[...expSel])if(!heroes.some(h=>h.d.name===name&&!h.d.ghost))expSel.delete(name); // 유령은 원정 불가
+ if(!expSel.size)heroes.filter(h=>!h.d.ghost).sort((a,b)=>powerLv(b.d)+b.d.grade*2-powerLv(a.d)-a.d.grade*2)
   .slice(0,3).forEach(h=>expSel.add(h.d.name));
 }
 function applyExpeditionAway(){
@@ -1641,7 +1679,7 @@ function applyExpeditionAway(){
 function startExpedition(){
  if(S.expedition)return;
  ensureExpSel();
- const list=heroes.filter(h=>expSel.has(h.d.name)).slice(0,3);
+ const list=heroes.filter(h=>expSel.has(h.d.name)&&!h.d.ghost).slice(0,3);
  if(!list.length)return toast('원정 보낼 주민을 골라주세요');
  if(list.length>=heroes.length)return toast('마을을 지킬 주민이 최소 1명은 남아야 해요');
  const d=EXPEDITIONS[expDest];
@@ -1739,7 +1777,7 @@ const btn=(label,act,arg='',cls='')=>`<button class="b ${cls}" data-act="${act}"
 const bar=(label,v,color,text)=>`<div class="stat"><span>${label}</span><div class="bar"><i style="width:${clamp(v,0,100)}%;background:${color}"></i></div><em>${text??Math.round(v)}</em></div>`;
 const gradeChip=g=>`<span class="grade${gradeCls(g)}" style="color:${GRADES[g].color}">${GRADES[g].name}</span>`;
 const PLACE={farleft:'설원 사냥터',left:'숲 사냥터',village:'마을 대기',right:'깊은 숲',farright:'용암 사냥터',ruler:'🔱 지배자 사냥터'};
-const STATE={hunt:'사냥 중',raid:'🔱 지배자 레이드 중',toField:'사냥터로 이동',return:'마을 복귀 중',facility:'시설 이용 중',wander:'마을 산책',expedition:'🧭 원정 중'};
+const STATE={hunt:'사냥 중',raid:'🔱 지배자 레이드 중',toField:'사냥터로 이동',return:'마을 복귀 중',facility:'시설 이용 중',wander:'마을 산책',expedition:'🧭 원정 중',ghost:'👻 유령 · 부활의 샘으로 이동',revive:'💧 부활 중'};
 const assignBtns=(h,short)=>['farleft','left','village','right','farright'].map(a=>btn(short?{farleft:'설원',left:'숲',village:'마을',right:'깊은 숲',farright:'용암'}[a]:PLACE[a],'assign',h.uid+':'+a,h.d.assign===a?'on':'')).join('');
 
 // 직업별 장비 [아이콘, 이름]. 장비 등급은 헌터 등급, 강화는 대장간 수치
@@ -1904,7 +1942,7 @@ const PANELS={
   const team=[...heroes].sort((a,b)=>ready(b.d)-ready(a.d)||b.d.grade-a.d.grade||b.d.lv-a.d.lv||b.d.reb-a.d.reb);
   const nReady=team.filter(h=>ready(h.d)).length;
   const card=h=>{const d=h.d,g=GRADES[d.grade],sp=SPECIES[d.sp];
-   return `<button class="ccard ${d.sp}${gradeCls(d.grade)}" data-act="hero" data-arg="${h.uid}" style="border-color:${g.color}" aria-label="${d.name} 스테이터스 열기"><img src="assets-v2/${d.sp}.png" alt="${sp.animal}" draggable="false"><b>${d.name}${d.skin?' '+SKINS[d.skin].icon:''}</b><small>Lv.${d.lv}${d.reb?' · 환생 '+d.reb+'회':''}</small><small>${gradeChip(d.grade)}</small><small>${sp.animal} · ${sp.job}</small><small class="where">${h.state==='expedition'||h.state==='raid'?STATE[h.state]:PLACE[d.assign]}</small>${ready(d)?'<span class="ready">♻ 환생 가능</span>':''}</button>`;};
+   return `<button class="ccard ${d.sp}${gradeCls(d.grade)}" data-act="hero" data-arg="${h.uid}" style="border-color:${g.color}" aria-label="${d.name} 스테이터스 열기"><img src="assets-v2/${d.sp}.png" alt="${sp.animal}" draggable="false"><b>${d.ghost?'👻 ':''}${d.name}${d.skin?' '+SKINS[d.skin].icon:''}</b><small>Lv.${d.lv}${d.reb?' · 환생 '+d.reb+'회':''}</small><small>${gradeChip(d.grade)}</small><small>${sp.animal} · ${sp.job}</small><small class="where">${['expedition','raid','ghost','revive'].includes(h.state)?STATE[h.state]:PLACE[d.assign]}</small>${ready(d)?'<span class="ready">♻ 환생 가능</span>':''}</button>`;};
   return [`주민 목록 (${heroes.length}/${heroCap()})`,
   `${nReady?`<div class="sub" style="margin:0">♻ 환생 가능 ${nReady}명</div>`:''}<div class="chargrid">${team.map(card).join('')}</div>`];
  },
@@ -1916,7 +1954,7 @@ const PANELS={
    ['farright','south','🌋 용암','Lv.30~40'],
    ['village','town','🏡 마을','대기·휴식']];
   const card=h=>{const d=h.d,g=GRADES[d.grade];
-   return `<div class="hcard ${d.sp}${gradeCls(d.grade)}" data-uid="${h.uid}" style="border-color:${g.color}" title="끌어서 이동 · 누르면 상세 정보"><img src="assets-v2/${d.sp}.png" alt="${SPECIES[d.sp].animal}" draggable="false"><b>${d.name}${d.skin?' '+SKINS[d.skin].icon:''}${d.lv>=REBIRTH_LV?' ♻':''}</b><small>Lv.${d.lv}${d.reb?' ♻'+d.reb:''} <span style="color:${d.grade===5?'#c0392b':'inherit'}">${g.name}</span></small></div>`;};
+   return `<div class="hcard ${d.sp}${gradeCls(d.grade)}" data-uid="${h.uid}" style="border-color:${g.color}" title="끌어서 이동 · 누르면 상세 정보"><img src="assets-v2/${d.sp}.png" alt="${SPECIES[d.sp].animal}" draggable="false"><b>${d.ghost?'👻 ':''}${d.name}${d.skin?' '+SKINS[d.skin].icon:''}${d.lv>=REBIRTH_LV?' ♻':''}</b><small>Lv.${d.lv}${d.reb?' ♻'+d.reb:''} <span style="color:${d.grade===5?'#c0392b':'inherit'}">${g.name}</span></small></div>`;};
   const zone=([key,cls,title,sub])=>{const team=heroes.filter(h=>h.d.assign===key)
     .sort((a,b)=>b.d.grade-a.d.grade||b.d.lv-a.d.lv);
    // 카드 6열 기준 줄 수만큼 띠를 넓혀 전원이 스크롤 없이 보이게 (빈 구역은 좁게)
@@ -2026,6 +2064,7 @@ const PANELS={
   return ['📖 도움말',
   sec('🏡 마을과 헌터',`<div class="helpimgs"><figure style="flex:1"><img class="bgimg" src="assets-v2/village-bg.webp" alt="마을"></figure></div>
    <p>헌터들은 스스로 사냥터에 나가 몬스터를 잡고, 배고프거나 지치거나 다치면 마을로 돌아와 식당·여관·병원·주점을 이용해요. 전리품은 거래소에 팔고, 대장간에서 장비를 강화한 뒤 다시 나가요. 촌장은 건물 업그레이드와 배치만 정하면 돼요.</p>
+   <p>체력이 다 떨어져 죽으면 헌터는 👻 유령이 돼요. 유령은 공격도, 공격받지도 않고 마을 광장의 💧 부활의 샘으로 둥실 떠가서, 샘에 잠시 머문 뒤 체력을 회복하고 부활해요. 유령인 동안에는 원정·지배자 레이드·환생을 할 수 없고, 배치 변경은 부활한 뒤에 적용돼요.</p>
    <p>화면은 끌어서 이동하고, 손가락 두 개나 스크롤로 확대·축소해요. 하단 버튼으로 마을과 사냥터를 오갈 수 있어요.</p>`)
   +sec('🐾 헌터 5종',`<div class="helpimgs">${img('cat','고양이 도적')}${img('dog','강아지 기사')}${img('hamster','햄스터 마법사')}${img('rabbit','토끼 궁수')}${img('bear','곰 버서커')}</div>
    <p>고양이 도적은 그림자 베기로 적 뒤로 순간이동해 3연속 베고, 강아지 기사는 방패 돌진으로 주변 적을 기절시키며 회복해요. 햄스터 마법사는 별빛 폭발로 넓은 범위를, 토끼 궁수는 다중 사격으로 화살 4발을 여러 적에게 쏘고, 곰 버서커는 대지 강타로 주변을 내려치며 체력이 낮으면 광폭화해요. 햄스터는 다른 헌터보다 작아요.</p>
@@ -2110,11 +2149,13 @@ const ACT={
  all:a=>{heroes.forEach(h=>setAssign(h,a));toast(`모두 · ${PLACE[a]}`);save();},
  rulerGo:()=>{closeSheet();startRulerRaid();},
  rebirth:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;
+  if(h.d.ghost)return toast(`👻 ${h.d.name}은(는) 유령이에요. 부활의 샘에서 부활한 뒤에 환생할 수 있어요`);
   if(h.d.reb>=REBIRTH_MAX)return toast('환생 5회 완료! 이제 강화와 템의 영역이에요');
   if(h.d.lv<REBIRTH_LV)return toast(`Lv.${REBIRTH_LV}부터 환생할 수 있어요`);rebirth(h);},
  find:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;closeSheet();goCam(h.x-50,h.y-5);ring(h.x,h.y,'#fff27a',26);},
  fire:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;
   if(h.d.locked)return toast(`🔒 ${h.d.name}은(는) 잠금 중이에요`);
+  if(h.d.ghost)return toast(`👻 ${h.d.name}은(는) 유령이에요. 부활한 뒤에 작별할 수 있어요`);
   if(h.state==='expedition')return toast(`${h.d.name}은(는) 원정 중이에요`);
   if(heroes.length<=1)return toast('마지막 헌터는 보낼 수 없어요');
   if(confirmKey!=='fire'+a){confirmKey='fire'+a;return;}
@@ -2145,6 +2186,7 @@ const ACT={
   dismissVisitor();closeSheet();save();},
  expDest:k=>{if(EXPEDITIONS[k])expDest=k;},
  expPick:name=>{if(expSel.has(name))expSel.delete(name);
+  else if(heroes.some(h=>h.d.name===name&&h.d.ghost))toast('👻 유령은 원정에 갈 수 없어요');
   else if(expSel.size>=3)toast('원정대는 최대 3명까지예요');
   else expSel.add(name);},
  expStart:()=>{startExpedition();},
@@ -2356,6 +2398,7 @@ for(const k in FAC){
  const d=document.createElement('div');d.className='fac';d.dataset.k=k;$('facs').appendChild(d);facEls[k]=d;
 }
 {const s=document.createElement('div');s.className='sign mini';s.style.left='50%';s.style.top='51%';s.textContent='🏘 마을 광장';$('town').appendChild(s);}
+{const s=box('spring',SPRING.x-108,SPRING.y-5.5,16,9);s.innerHTML='<div class="water"></div><div class="label">💧 부활의 샘</div>';} // box는 마을 기준 %라 x에서 100을 뺌
 
 /* ---------- 건물 배치 ---------- */
 let edit=null; // 배치 모드 중의 임시 배치 {layout,sel}. 완료해야 S에 반영
@@ -2441,7 +2484,7 @@ function parseSave(text){
   // 모르는 스킨·안 산 스킨은 정리
   s.skins=Array.isArray(s.skins)?[...new Set(s.skins.filter(id=>Object.hasOwn(SKINS,id)))]:[];
  s.items=(s.items&&typeof s.items==='object'&&!Array.isArray(s.items))?Object.fromEntries(Object.entries(s.items).filter(([k,v])=>Object.hasOwn(ITEMS,k)&&num(v)&&v>0).map(([k,v])=>[k,Math.floor(v)])):{};
-  for(const h of s.heroes){if(!(s.skins.includes(h.skin)&&skinFits(h.skin,h.sp)))h.skin='';if(!['farleft','left','village','right','farright'].includes(h.assign))h.assign='left';const j=h.job;if(!(j&&['hunt','named','boss'].includes(j.kind)&&SIDES.includes(j.side)&&num(j.need)&&num(j.prog)&&num(j.reward)))h.job=null;}
+  for(const h of s.heroes){if(!(s.skins.includes(h.skin)&&skinFits(h.skin,h.sp)))h.skin='';if(!['farleft','left','village','right','farright'].includes(h.assign))h.assign='left';h.ghost=h.ghost===true;if(h.ghost)h.hp=0;const j=h.job;if(!(j&&['hunt','named','boss'].includes(j.kind)&&SIDES.includes(j.side)&&num(j.need)&&num(j.prog)&&num(j.reward)))h.job=null;}
   return s;
  }catch(e){return null;}
 }
@@ -2475,7 +2518,7 @@ function offlineReward(){
  const away=(Date.now()-S.t)/1000;
  if(!(away>60))return;
  const sec=Math.min(away,OFFLINE_CAP);
- const rate=S.heroes.filter(d=>d.assign!=='village')
+ const rate=S.heroes.filter(d=>d.assign!=='village'&&!d.ghost) // 유령은 오프라인 보상에서 제외
   .reduce((a,d)=>a+(.5+d.lv*.12)*(1+d.reb*.35)*GRADES[d.grade].mult,0)*(1+bBonus('trade')*.12)*rewardMul();
  const gold=Math.round(rate*sec);
  if(gold<=0)return;
