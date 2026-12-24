@@ -388,6 +388,8 @@ function dropItems(e,n){
  return Object.entries(got).map(([id,c])=>`${ITEMS[id][0]}${ITEMS[id][1]}×${c}`).join(' ');
 }
 const DIFF=['쉬움','보통','어려움','매우 어려움','지옥','악몽'];
+// 사냥터 몬스터 수 3단계 (사냥터 1곳당 일반 몬스터 수, 보스·네임드는 별도)
+const MOB_LEVELS=[{name:'쉬움',n:5},{name:'보통',n:9},{name:'어려움',n:14}];
 const LEFT_FACING={wolf:1,fox:1,boar:1,snake:1}; // 원본이 왼쪽을 보는 스프라이트
 
 /* ---------- 스킨 ----------
@@ -438,7 +440,7 @@ const boss={farleft:{t:70,u:null,n:0},left:{t:50,u:null,n:0},right:{t:80,u:null,
 const namedT={farleft:rnd(25,45),left:rnd(18,35),right:rnd(25,45),farright:rnd(30,50)}; // 네임드 랜덤 등장 타이머
 
 const newState=()=>({gold:500,gems:100,kills:0,quest:{n:0,goal:10,done:0},speed:1,auto:false,
- b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1,weapon:1,board:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,visitor:null,skins:[],items:{},t:Date.now()});
+ b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1,weapon:1,board:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,mob:1,visitor:null,skins:[],items:{},t:Date.now()});
 
 /* ---------- 계산식 ---------- */
 function bagCap(l){return 7+Math.floor(l/2);}
@@ -668,6 +670,21 @@ function makeEnemy(side,def,isBoss){
  e.side=side;e.x=e.tx=rnd(f.xmin,f.xmax);e.y=e.ty=rnd(f.ymin,f.ymax);
  e.cd=rnd(1,2);e.stun=0;e.aggro=null;e.respawn=0;e.speed=rnd(3,5);
  setupEnemy(e,def,isBoss);place(e);enemies.push(e);return e;
+}
+// 몬스터 수 단계 적용: 사냥터마다 목표 수에 맞춰 일반 몬스터를 늘리거나 줄임 (보스·네임드는 유지)
+function applyMobLevel(){
+ const target=MOB_LEVELS[S.mob].n;
+ for(const side of SIDES){
+  let cur=enemies.filter(e=>e.side===side&&!e.boss);
+  while(cur.length<target){cur.push(makeEnemy(side,rollFoe(side),false));}
+  while(cur.length>target){
+   // 죽어 리스폰 대기 중인 것부터, 네임드는 마지막에 제거
+   const victim=[...cur].sort((a,b)=>(a.hp>0)-(b.hp>0)||a.named-b.named)[0];
+   victim.el.remove();enemies.splice(enemies.indexOf(victim),1);
+   for(const h of heroes)if(h.target===victim)h.target=null;
+   cur=cur.filter(e=>e!==victim);
+  }
+ }
 }
 function killEnemy(h,e){
  e.el.classList.add('dead');e.aggro=null;
@@ -1192,6 +1209,8 @@ const PANELS={
  settings(){
   return ['설정',
   `<div class="sub">${saveError?`<b style="color:#c0392b">⚠ ${saveError}</b><br>`:'자동 저장 중 (5초마다, 직전 백업 보관)<br>'}처치 ${fmt(S.kills)}마리<br>자리를 비우면 최대 8시간까지 오프라인 보상이 쌓여요.</div>
+  <div class="sub" style="margin-top:2cqw">⚔️ 사냥터 몬스터 수 (사냥터 1곳당)</div>
+  <div class="btns">${MOB_LEVELS.map((m,i)=>btn(`${m.name}<br>${m.n}마리`,'mob',i,S.mob===i?'on':'')).join('')}</div>
   <div class="btns">${btn('자동 환생: '+(S.auto?'켜짐':'꺼짐'),'auto','',S.auto?'on':'')}${btn('지금 저장','save')}</div>
   <div class="btns">${btn(confirmKey==='reset'?'정말 처음부터? 다시 누르면 삭제':'게임 초기화','reset')}</div>`];
  },
@@ -1278,6 +1297,7 @@ const ACT={
   dismissVisitor();closeSheet();save();},
  soon:()=>toast('결제 기능은 준비 중이에요'),
  auto:()=>{S.auto=!S.auto;save();},
+ mob:a=>{S.mob=+a;applyMobLevel();save();},
  save:()=>{toast(save()?'저장했어요':'⚠ 저장에 실패했어요');},
  reset:()=>{if(confirmKey!=='reset'){confirmKey='reset';return;}
   noSave=true;try{[SAVE_KEY,BAK_KEY,CORRUPT_KEY].forEach(k=>localStorage.removeItem(k));}catch(e){}location.reload();},
@@ -1482,6 +1502,7 @@ function parseSave(text){
   const base=newState(),s={...base,...raw,b:{...base.b,...raw.b},quest:{...base.quest,...raw.quest}};
   if(s.visitor&&!(okHero(s.visitor.d)&&num(s.visitor.life)))s.visitor=null;
   if(!num(s.tier))s.tier=0;
+  if(![0,1,2].includes(s.mob))s.mob=1;
   s.layout=fixLayout(s.layout);
   // 모르는 스킨·안 산 스킨은 정리
   s.skins=Array.isArray(s.skins)?[...new Set(s.skins.filter(id=>Object.hasOwn(SKINS,id)))]:[];
@@ -1541,7 +1562,7 @@ function init(){
  S.heroes.forEach(d=>spawnHero(Object.assign(d,{...HERO_DEFAULTS,...d})));
  syncTier();
  if(S.visitor)spawnVisitor(S.visitor.paid,S.visitor);
- for(const side of SIDES)for(let i=0;i<9;i++)makeEnemy(side,side==='left'?rollFoe(side):FOES[side][i%FOES[side].length],false);
+ for(const side of SIDES)for(let i=0;i<MOB_LEVELS[S.mob].n;i++)makeEnemy(side,side==='left'?rollFoe(side):FOES[side][i%FOES[side].length],false);
  // 첫 화면: 일부는 광장에서 출발해 순환이 바로 보이게
  if(!saved)heroes.forEach((h,i)=>{if(i<3){h.x=138+i*12;h.y=GATE_Y;h.state='toField';h.tx=h.x;bubble(h,['사냥 가자!','출발~','오늘도 화이팅!'][i],3);}
   else{h.x=30+(i-3)*35;h.y=55;h.state='hunt';}});
