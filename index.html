@@ -398,6 +398,12 @@ const NAMED={
  fox:['붉은 꼬리 루루','도둑 여우 미로','황금 꼬리 세라'],
  snake:['독니 아샤','늪의 여왕 네라','검은 비늘 코바'],
  boar:['돌진왕 두로','철갑 멧돼지 고른','숲의 망치 바토']};
+/* 네임드 이상 적 스킬 (종별): 일반 적은 스킬 없음. 보스는 쿨타임 짧고 범위·피해 큼 + 체력 30% 이하 광폭화 */
+const FOE_SKILLS={
+ wolf:{name:'달빛 울부짖음',icon:'🌕',color:'#ffd75e',cd:[9,13],range:26,radius:24,mul:1.25,desc:'주변 피해 + 공격력 강화'},
+ fox:{name:'그림자 분신',icon:'🦊',color:'#ff9d5c',cd:[8,12],range:24,radius:18,mul:1.35,desc:'순간이동 베기 + 잠시 회피'},
+ snake:{name:'독니 분사',icon:'☠️',color:'#8dff6a',cd:[8,12],range:34,radius:16,mul:.8,desc:'독 지속 피해'},
+ boar:{name:'대지 돌진',icon:'💥',color:'#ff7a4a',cd:[10,14],range:30,radius:20,mul:1.55,desc:'돌진 범위 피해 + 기절'}};
 /* 보상 아이템: 재료(종별) + 강화템 + 특수템. 골드·보석과 함께 드롭 */
 const ITEMS={
  hide:['🟫','가죽','재료'],tail:['🦊','꼬리털','재료'],fang:['🦷','송곳니','재료'],bone:['🦴','뼈','재료'],
@@ -772,8 +778,10 @@ function setupEnemy(e,def,isBoss,namedName){
  e.lv=lv+t*2+(e.named?2:0);e.baseLv=lv+(e.named?2:0);
  e.maxHp=e.hp=Math.round(45*(1+(lv-1)*.42)*hm*(1+t*.7)*(isBoss?14:e.named?7:1));
  e.atk=3.6*(1+(lv-1)*.22)*am*(1+t*.45)*(isBoss?1.5:e.named?1.45:1);
+ e.skill=(isBoss||e.named)?FOE_SKILLS[sprite]:null;
+ e.skillCd=e.skill?rnd(4.5,7.5)*(isBoss?.8:1):0;e.casting=0;e.buffT=0;e.evadeT=0;e.enraged=false;
  e.el.classList.toggle('named',e.named);
- e.tagEl.textContent=`${isBoss?'👑 ':e.named?'⭐ ':''}Lv.${e.lv} ${e.name}`;
+ e.tagEl.textContent=`${isBoss?'👑 ':e.named?'⭐ ':''}Lv.${e.lv} ${e.name}${e.skill?' '+e.skill.icon:''}`;
  applyEnemyLook(e,def);
 }
 function applyEnemyLook(e,def){
@@ -790,8 +798,8 @@ function spawnNamed(side){
  const e=pick(cands);
  setupEnemy(e,e.def,false,pick(NAMED[e.def[0]]||['이름 없는 강적']));e.spawnT=0;
  e.aggro=null;e.stun=0;e.el.classList.remove('stun');
- ring(e.x,e.y-3,'#ffd75e',46);bubble(e,'⭐ 내가 이 숲의 주인이다!',2.5);
- toast(`⭐ 네임드 ${e.name} 출현! (${PLACE[side]}) 보상 4~6`);
+ ring(e.x,e.y-3,'#ffd75e',46);bubble(e,`⭐ ${e.skill.icon} ${e.skill.name}!`,2.5);
+ toast(`⭐ 네임드 ${e.name} 출현! (${PLACE[side]}) 스킬 ${e.skill.icon}${e.skill.name} · 보상 4~6`);
  return true;
 }
 function makeEnemy(side,def,isBoss){
@@ -862,13 +870,14 @@ const raidQualified=(h,e)=>(e.dmgBy.get(h)||0)>=e.maxHp*RAID_MIN_RATE;
 const raidQualifiers=e=>heroes.filter(h=>raidQualified(h,e));
 function hitEnemy(h,e,dmg,crit){
  if(e.hp<=0||!heroes.includes(h))return;
+ if(e.evadeT>0&&Math.random()<.4){pop(e,'회피','info');return;} // 여우 그림자 분신 중
  e.dmgBy.set(h,(e.dmgBy.get(h)||0)+Math.min(dmg,Math.max(e.hp,0))); // 막타 초과분은 인정 데미지에서 제외
  e.hp-=dmg;e.hitters.add(h);flash(e,h.x);e.aggro=e.aggro||h;
  pop(e,(crit?'치명타 ':'')+fmt(dmg),crit?'crit':'dmg');
  if(e.hp<=0)killEnemy(h,e);
 }
 function hurtHero(e,h,mul=1){
- const dmg=e.atk*rnd(.8,1.2)*mul*(1-SPECIES[h.d.sp].def)*(isProtected(h.d)?.5:1);
+ const dmg=e.atk*rnd(.8,1.2)*mul*(e.buffT>0?1.25:1)*(1-SPECIES[h.d.sp].def)*(isProtected(h.d)?.5:1);
  h.hp-=dmg;h.d.mood=clamp(h.d.mood-.7,0,100);flash(h,e.x);pop(h,'-'+Math.max(1,Math.round(dmg)),'hurt');
  if(h.hp<=0){h.hp=1;h.d.mood=clamp(h.d.mood-10,0,100);startReturn(h,'으으… 크게 다쳤어');}
 }
@@ -917,6 +926,50 @@ function useSkill(h,e){
  }
 }
 
+/* ---------- 네임드 이상 적 스킬 ---------- */
+const heroesNear=(e,r)=>heroes.filter(h=>h.state==='hunt'&&h.d.assign===e.side&&dist(e,h)<r);
+function useEnemySkill(e,h){
+ const sk=e.skill;if(!sk||e.hp<=0)return;
+ const bossMul=e.boss?1.25:1,radius=sk.radius*(e.boss?1.35:1),mul=sk.mul*bossMul;
+ e.casting=.65;e.cd=Math.max(e.cd,1.2);
+ e.skillCd=rnd(...sk.cd)*(e.boss?.75:1)*(e.enraged?.7:1);
+ setWalk(e,false);setFacing(e,h.x-e.x);
+ bubble(e,`${e.boss?'👑':'⭐'} ${sk.icon} ${sk.name}!`,1.6);
+ ring(e.x,e.y,sk.color,Math.round(radius*1.7)); // 시전 예고 링 (기절시키면 중단)
+ after(.65,()=>{
+  if(e.hp<=0)return;
+  if(e.stun>0){pop(e,'스킬 중단!','info');return;}
+  const target=(h.state==='hunt'&&h.d.assign===e.side)?h:heroesNear(e,sk.range*1.4)[0];
+  if(!target)return;
+  const sp=e.def[0];
+  if(sp==='wolf'){
+   ring(e.x,e.y,sk.color,52);shake(e.x,1.4,e.y);lunge(e,0,-3,.25);
+   for(const o of heroesNear(e,radius))hurtHero(e,o,mul);
+   e.buffT=6;pop(e,'공격 강화!','info');
+  }else if(sp==='fox'){
+   const f=FIELD[e.side],ox=e.x,oy=e.y;
+   ring(ox,oy,sk.color,26);
+   e.x=clamp(target.x+(target.x<ox?6:-6),f.xmin,f.xmax);e.y=clamp(target.y,f.ymin,f.ymax);
+   setFacing(e,target.x-e.x);ring(e.x,e.y,sk.color,34);slash(target.x,target.y);
+   for(const o of heroesNear(e,radius))hurtHero(e,o,mul);
+   e.evadeT=2.5;pop(e,'분신 회피!','info');
+  }else if(sp==='snake'){
+   shoot(e,target,'magic',()=>{
+    if(e.hp<=0)return;
+    ring(target.x,target.y,sk.color,30);
+    for(const o of heroes.filter(x=>x.state==='hunt'&&x.d.assign===e.side&&dist(target,x)<radius)){
+     hurtHero(e,o,mul);o.poisonT=e.boss?6:4;o.poisonTick=1;o.poisonSrc=e;pop(o,'☠️ 독!','hurt');
+    }
+   });
+  }else{ // boar
+   const f=FIELD[e.side];
+   e.x=clamp(e.x+(target.x-e.x)*.65,f.xmin,f.xmax);e.y=clamp(e.y+(target.y-e.y)*.65,f.ymin,f.ymax);
+   setFacing(e,target.x-e.x);ring(e.x,e.y,sk.color,46);shake(e.x,1.8,e.y);lunge(e,(target.x<e.x?-1:1)*3,0,.25);
+   for(const o of heroesNear(e,radius)){hurtHero(e,o,mul);if(o.state==='hunt'){o.stunT=e.boss?1.1:.8;pop(o,'기절!','hurt');}}
+  }
+ });
+}
+
 /* ---------- 게시판 의뢰 (헌터가 알아서 수령) ---------- */
 const JOB_BASE={left:60,right:140,farleft:260,farright:420};
 const jobText=j=>`${PLACE[j.side]} ${j.kind==='boss'?'👑 보스 토벌':j.kind==='named'?'⭐ 네임드 토벌':'몬스터 사냥'} ${j.prog}/${j.need}`;
@@ -961,7 +1014,7 @@ function returnReason(h){
 function canForge(d,incoming=0){return d.gear<S.b.forge*3&&d.purse+incoming>=forgeCost(d)+feeOf('food');}
 function startReturn(h,msg){
  const d=h.d,q=[];
- h.state='return';h.target=null;bubble(h,msg,2.6);
+ h.state='return';h.target=null;h.poisonT=0;h.poisonSrc=null;h.stunT=0;bubble(h,msg,2.6);
  if(d.loot>0)q.push('trade');
  if(d.sat<70)q.push('food');
  if(h.hp<h.maxHp*.8)q.push('hospital');
@@ -1015,6 +1068,11 @@ function updateHero(h,dt){
  const d=h.d,walk=17;
  tickBubble(h,dt);
  if(h.state==='hunt'){
+  if(h.poisonT>0){h.poisonT-=dt;h.poisonTick=(h.poisonTick||0)-dt;
+   if(h.poisonTick<=0&&h.poisonSrc){h.poisonTick=1;hurtHero(h.poisonSrc,h,h.poisonSrc.boss?.45:.35);pop(h,'☠️ 독','hurt');}
+   if(h.poisonT<=0)h.poisonSrc=null;
+   if(h.state!=='hunt')return;}
+  if(h.stunT>0){h.stunT-=dt;setWalk(h,false);return;} // 멧돼지 돌진 기절
   d.sat=clamp(d.sat-dt*.55*drainMul(S.b.food),0,100);
   d.sta=clamp(d.sta-dt*.65*drainMul(S.b.inn),0,100);
   d.mood=clamp(d.mood-dt*.2,0,100);
@@ -1083,17 +1141,23 @@ function updateEnemy(e,dt){
   return;
  }
  if(e.stun>0){e.stun-=dt;setWalk(e,false);if(e.stun<=0)e.el.classList.remove('stun');return;}
+ if(e.buffT>0)e.buffT-=dt;
+ if(e.evadeT>0)e.evadeT-=dt;
  const a=e.aggro;
  if(a&&(a.state!=='hunt'||a.d.assign!==e.side||!heroes.includes(a)))e.aggro=null;
+ if(e.boss&&!e.enraged&&e.hp<e.maxHp*.3){ // 보스 광폭화
+  e.enraged=true;e.atk*=1.3;e.speed*=1.25;e.skillCd=Math.min(e.skillCd,2);
+  bubble(e,'👑 광폭화!',2);ring(e.x,e.y,'#ff5a4a',56);shake(e.x,1.8,e.y);
+ }
+ if(e.casting>0){e.casting-=dt;setWalk(e,false);return;} // 스킬 시전 중 이동·공격 정지
  if(e.aggro){
   const h=e.aggro;e.cd-=dt;
-  if(dist(e,h)>(e.boss?10:e.named?8.5:7))moveToward(e,h.x,h.y,dt,e.speed*1.4);
+  if(e.skill)e.skillCd-=dt;
+  if(e.skill&&e.skillCd<=0&&dist(e,h)<=e.skill.range*(e.boss?1.15:1)){useEnemySkill(e,h);return;}
+  if(dist(e,h)>(e.boss?10:e.named?8.5:7))moveToward(e,h.x,h.y,dt,e.speed*1.4*(e.buffT>0?1.15:1));
   else{setWalk(e,false);setFacing(e,h.x-e.x);
    if(e.cd<=0){e.cd=rnd(1.4,2);lunge(e,(h.x<e.x?-1:1)*3.5,0);
-    after(.12,()=>{if(e.hp<=0||h.state!=='hunt')return;
-     if((e.boss||e.named)&&Math.random()<(e.boss?.3:.18)){ring(e.x,e.y,e.named?'#ffd75e':'#ff5a4a',46);shake(e.x,1.5,e.y);bubble(e,e.named?'덤벼라!':'크아아앙!',1.2);
-      for(const o of heroes)if(o.state==='hunt'&&dist(e,o)<22)hurtHero(e,o,1.1);}
-     else hurtHero(e,h);});}
+    after(.12,()=>{if(e.hp>0&&h.state==='hunt')hurtHero(e,h);});}
   }
  }else if(e.pauseT>0){ // 어슬렁거리다 멈춰서 두리번거림
   e.pauseT-=dt;setWalk(e,false);
@@ -1142,8 +1206,8 @@ function update(dt){
  for(const side of SIDES){
   const b=boss[side];
   if(!b.u){b.t-=dt;
-   if(b.t<=0){b.u=makeEnemy(side,BOSSES[side][b.n%2],true);bubble(b.u,'크아아앙!',2.5);
-    toast(`👑 ${b.u.name} 출현! (${PLACE[side]})`);}}
+   if(b.t<=0){b.u=makeEnemy(side,BOSSES[side][b.n%2],true);bubble(b.u,`👑 ${b.u.skill.icon} ${b.u.skill.name} 조심!`,2.5);
+    toast(`👑 ${b.u.name} 출현! (${PLACE[side]}) 스킬 ${b.u.skill.icon}${b.u.skill.name}`);}}
  }
  for(const side of SIDES){
   namedT[side]-=dt;
@@ -1359,7 +1423,7 @@ const FAC_BODY={
  },
  tavern(l){
   const rumors=SIDES.map(side=>{const b=boss[side],nm=enemies.find(e=>e.side===side&&e.named&&e.hp>0);
-   return `<div class="row"><div class="nm">${PLACE[side]}<small>${b.u?'👑 보스 출현 중!':'보스까지 '+Math.max(0,Math.ceil(b.t))+'초'}${nm?' · ⭐ 네임드 '+nm.name+' 출현 중!':''}</small></div></div>`;}).join('');
+   return `<div class="row"><div class="nm">${PLACE[side]}<small>${b.u?'👑 보스 출현 중!':'보스까지 '+Math.max(0,Math.ceil(b.t))+'초'}${nm?' · ⭐ 네임드 '+nm.name+' ('+nm.skill.icon+nm.skill.name+')':''}${b.u?' · 스킬 '+b.u.skill.icon+b.u.skill.name:''}</small></div></div>`;}).join('');
   return `<div class="money">${cell('이용료',fmt(feeOf('tavern'))+' G')}${cell('경험치 보너스','+'+(l-1)*5+'%')}${cell('기분','가득 회복')}</div>
   <div style="margin-top:2cqw">🍺 사냥터 소문</div>${rumors}
   <div style="margin-top:2cqw">😞 기분이 처진 헌터 순</div>${lowBars(h=>h.d.mood,'#ff9ecb','')}`;
@@ -1379,7 +1443,7 @@ const FAC_BODY={
  board(l){
   const q=S.quest;
   const jobs=SIDES.map(side=>{const b=boss[side],nm=enemies.find(e=>e.side===side&&e.named&&e.hp>0);
-   return `<div class="row"><div class="nm">${nm?'⭐ 네임드 토벌: '+nm.name:b.u?'👑 보스 토벌 중!':'👑 보스 출현 대기'}<small>${PLACE[side]} · ${b.u||nm?'지금 가면 만날 수 있어요':'보스까지 '+Math.max(0,Math.ceil(b.t))+'초'}</small></div></div>`;}).join('');
+   return `<div class="row"><div class="nm">${nm?'⭐ 네임드 토벌: '+nm.name:b.u?'👑 보스 토벌 중!':'👑 보스 출현 대기'}<small>${PLACE[side]} · ${nm?'스킬 '+nm.skill.icon+nm.skill.name+' · '+nm.skill.desc:b.u?'스킬 '+b.u.skill.icon+b.u.skill.name+' · '+b.u.skill.desc:'보스까지 '+Math.max(0,Math.ceil(b.t))+'초'}</small></div></div>`;}).join('');
   const mine=heroes.filter(h=>h.d.job);
   const rows=mine.length?mine.map(h=>heroLine(h,jobText(h.d.job))).join(''):'<div class="sub">아직 의뢰를 가져간 헌터가 없어요. 마을에 돌아오면 알아서 가져가요.</div>';
   return `<div class="money">${cell('의뢰 보상 보너스','+'+(l-1)*10+'%')}${cell('완료한 의뢰',(S.jobsDone||0)+'회')}${cell('난이도',tierName())}</div>
