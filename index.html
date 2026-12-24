@@ -9,17 +9,21 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 /* 9:16 프레임 */
 #stage{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);position:relative;width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9));overflow:hidden;overflow:clip;touch-action:pan-x pan-y;background:#5d8f3e;box-shadow:0 0 60px #000;container-type:size;color:#5b3a17}
 #shaker{position:absolute;inset:0}
-#world{position:absolute;top:0;left:0;width:300%;height:100%;transform-origin:0 0;touch-action:none;cursor:grab}
+#world{position:absolute;top:0;left:0;width:500%;height:100%;transform-origin:0 0;touch-action:none;cursor:grab}
 #world.dragging{cursor:grabbing}
 /* 구역: 마을과 사냥터 모두 네모난 타일 필드 */
-.area{position:absolute;top:0;width:33.3334%;height:100%;pointer-events:none}
+.area{position:absolute;top:0;width:20%;height:100%;pointer-events:none}
 .area.wild{background:radial-gradient(circle at 50% 35%,#3f7a35 0 3cqw,#2c5a28 3.2cqw 4.6cqw,transparent 4.8cqw) 0 0/11cqw 10cqw,#1f4220}
 .area.wild.deep{background:radial-gradient(circle at 50% 35%,#4a4a78 0 3cqw,#33335c 3.2cqw 4.6cqw,transparent 4.8cqw) 0 0/11cqw 10cqw,#1d1f3a}
+.area.wild.snow{background:radial-gradient(circle at 50% 35%,#eaf6ff 0 3cqw,#cfe8f7 3.2cqw 4.6cqw,transparent 4.8cqw) 0 0/11cqw 10cqw,#9fc6dd}
+.area.wild.lava{background:radial-gradient(circle at 50% 35%,#ff7a3c 0 3cqw,#c63c14 3.2cqw 4.6cqw,transparent 4.8cqw) 0 0/11cqw 10cqw,#3a1408}
 .area.town{background:repeating-conic-gradient(#6fa348 0 25%,#699c43 0 50%) 0 0/8cqw 8cqw}
 .zone{position:absolute;pointer-events:none;border:1cqw solid #8a5a2b;box-shadow:0 0 0 .6cqw #4a2e12,0 2cqw 4cqw #0008}
 /* 울타리 말뚝 */
 .zone::after{content:'';position:absolute;inset:-2.2cqw;border:2.2cqw solid transparent;border-image:repeating-linear-gradient(45deg,#d9a662 0 1.6cqw,#6b4320 1.6cqw 3.2cqw) 8;-webkit-mask:repeating-linear-gradient(90deg,#000 0 2cqw,#000a 2cqw 4cqw)}
-.zone.hunt{left:1.6667%;width:30%;top:17%;height:63.5%;background:linear-gradient(rgba(40,70,20,.28) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(40,70,20,.28) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#86b954 0 25%,#7aae4a 0 50%) 0 0/22.5cqw 22.5cqw}
+.zone.hunt{left:1%;width:18%;top:17%;height:63.5%;background:linear-gradient(rgba(40,70,20,.28) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(40,70,20,.28) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#86b954 0 25%,#7aae4a 0 50%) 0 0/22.5cqw 22.5cqw}
+.zone.hunt.snow{background:linear-gradient(rgba(90,140,180,.3) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(90,140,180,.3) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#eef7ff 0 25%,#dceefb 0 50%) 0 0/22.5cqw 22.5cqw}
+.zone.hunt.lava{background:linear-gradient(rgba(60,10,0,.4) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(60,10,0,.4) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#8a3a20 0 25%,#74301a 0 50%) 0 0/22.5cqw 22.5cqw}
 .zone.hunt.deep{background:linear-gradient(rgba(10,10,40,.35) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(10,10,40,.35) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#5d7a78 0 25%,#526d70 0 50%) 0 0/22.5cqw 22.5cqw}
 .road{position:absolute;pointer-events:none;background:repeating-conic-gradient(#d9b475 0 25%,#cfa866 0 50%) 0 0/6cqw 6cqw}
 .plaza{position:absolute;pointer-events:none;border:.8cqw solid #9a7a4a;background:repeating-conic-gradient(#e2c58c 0 25%,#d6b679 0 50%) 0 0/10cqw 10cqw}
@@ -105,7 +109,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 /* 하단 */
 .bottom{position:absolute;left:0;right:0;bottom:0;z-index:60;padding:4cqw 2.4cqw calc(2cqw + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(16,32,15,.8) 40%)}
 .zones{display:flex;justify-content:center;gap:1.6cqw;margin-bottom:2cqw}
-.zones button{border:.45cqw solid #e8b95c;background:rgba(43,28,10,.88);color:#ffe9b0;border-radius:99px;height:11cqw;min-width:27cqw;font-family:inherit;font-weight:900;font-size:3.3cqw;cursor:pointer}
+.zones button{border:.45cqw solid #e8b95c;background:rgba(43,28,10,.88);color:#ffe9b0;border-radius:99px;height:11cqw;flex:1;min-width:0;padding:0 .4cqw;font-family:inherit;font-weight:900;font-size:3cqw;cursor:pointer;white-space:nowrap}
 .zones button.on{background:#e8b95c;color:#3c240e}
 .navrow{display:flex;gap:1.6cqw}
 .menu{flex:1;height:13cqw;border-radius:3cqw;border:.55cqw solid #e8b95c;background:linear-gradient(#6b4423,#3c240e);color:#ffe9b0;font-size:4.6cqw;line-height:1.1;cursor:pointer;box-shadow:0 3px 8px #0009;font-family:inherit;padding:0;position:relative}
@@ -209,16 +213,24 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 </style></head><body>
 <main id="stage">
 <div id="shaker"><div id="world">
- <div class="area wild" style="left:0"></div>
- <div class="area town" style="left:33.3333%"></div>
- <div class="area wild deep" style="left:66.6666%"></div>
- <div class="zone hunt"></div>
- <div class="zone hunt deep" style="left:68.3333%"></div>
+ <div class="area wild snow" style="left:0"></div>
+ <div class="area wild" style="left:20%"></div>
+ <div class="area town" style="left:40%"></div>
+ <div class="area wild deep" style="left:60%"></div>
+ <div class="area wild lava" style="left:80%"></div>
+ <div class="zone hunt snow"></div>
+ <div class="zone hunt" style="left:21%"></div>
+ <div class="zone hunt deep" style="left:61%"></div>
+ <div class="zone hunt lava" style="left:81%"></div>
  <div id="town"></div>
- <div class="wall" style="left:33.333%;top:0;height:51%"></div><div class="wall" style="left:33.333%;top:63%;height:37%"></div>
- <div class="wall" style="left:66.666%;top:0;height:51%"></div><div class="wall" style="left:66.666%;top:63%;height:37%"></div>
- <div class="sign" style="left:16.666%;top:15.5%">🌲 숲 사냥터<small>권장 Lv.1~10 · 헌터 <span id="cntLeft">0</span></small><small id="bossLeft"></small></div>
- <div class="sign" style="left:83.333%;top:15.5%">🌑 깊은 숲<small>권장 Lv.10~20 · 헌터 <span id="cntRight">0</span></small><small id="bossRight"></small></div>
+ <div class="wall" style="left:20%;top:0;height:51%"></div><div class="wall" style="left:20%;top:63%;height:37%"></div>
+ <div class="wall" style="left:40%;top:0;height:51%"></div><div class="wall" style="left:40%;top:63%;height:37%"></div>
+ <div class="wall" style="left:60%;top:0;height:51%"></div><div class="wall" style="left:60%;top:63%;height:37%"></div>
+ <div class="wall" style="left:80%;top:0;height:51%"></div><div class="wall" style="left:80%;top:63%;height:37%"></div>
+ <div class="sign" style="left:10%;top:15.5%">❄️ 설원 사냥터<small>권장 Lv.20~30 · 헌터 <span id="cntFarLeft">0</span></small><small id="bossFarLeft"></small></div>
+ <div class="sign" style="left:30%;top:15.5%">🌲 숲 사냥터<small>권장 Lv.1~10 · 헌터 <span id="cntLeft">0</span></small><small id="bossLeft"></small></div>
+ <div class="sign" style="left:70%;top:15.5%">🌑 깊은 숲<small>권장 Lv.10~20 · 헌터 <span id="cntRight">0</span></small><small id="bossRight"></small></div>
+ <div class="sign" style="left:90%;top:15.5%">🌋 용암 사냥터<small>권장 Lv.30~40 · 헌터 <span id="cntFarRight">0</span></small><small id="bossFarRight"></small></div>
  <div id="facs"></div><div id="units"></div><div id="fx"></div>
 </div></div>
 <div id="sun"></div>
@@ -241,9 +253,11 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 <button id="saveWarn" data-act="open" data-arg="settings">⚠ 저장 안 됨 · 눌러서 확인</button>
 <nav class="bottom">
  <div class="zones">
-  <button id="z0" data-act="cam" data-arg="0">◀ 숲</button>
-  <button id="z1" data-act="cam" data-arg="100">마을</button>
-  <button id="z2" data-act="cam" data-arg="200">깊은 숲 ▶</button>
+  <button id="z0" data-act="cam" data-arg="-100">❄ 설원</button>
+  <button id="z1" data-act="cam" data-arg="0">숲</button>
+  <button id="z2" data-act="cam" data-arg="100">마을</button>
+  <button id="z3" data-act="cam" data-arg="200">깊은 숲</button>
+  <button id="z4" data-act="cam" data-arg="300">용암 🌋</button>
  </div>
  <div class="navrow">
   <button class="menu" data-act="village">🏡<small>마을</small></button>
@@ -314,7 +328,8 @@ function fixLayout(l){
  return {...(ok?l:DEFAULT_LAYOUT)};
 }
 const GATE_Y=57;                // 마을 출입문 높이
-const FIELD={left:{min:11,max:89,lv:'1~10'},right:{min:211,max:289,lv:'10~20'}};
+const FIELD={farleft:{min:-89,max:-11,lv:'20~30'},left:{min:11,max:89,lv:'1~10'},right:{min:211,max:289,lv:'10~20'},farright:{min:311,max:389,lv:'30~40'}};
+const SIDES=Object.keys(FIELD);
 const YMIN=30,YMAX=77;
 /* 적 종류: [스프라이트, 이름, 레벨, 크기, 색 필터, 체력배수, 공격배수] */
 const FOES={
@@ -324,8 +339,16 @@ const FOES={
  right:[['fox','서리 여우',10,10,'hue-rotate(180deg) brightness(1.15)',.95,1],['wolf','그림자 늑대',12,11,'brightness(.55) sepia(1) hue-rotate(220deg) saturate(2.4)',1.1,1.15],
   ['snake','맹독 구렁이',13,10.6,'hue-rotate(75deg) saturate(1.6)',1.1,1.2],['boar','강철 멧돼지',15,11.6,'grayscale(1) brightness(1.7)',1.6,.95],
   ['fox','그림자 여우',16,10,'brightness(.5) hue-rotate(250deg) saturate(2)',.9,1.3],['wolf','핏빛 늑대',18,11.6,'sepia(1) saturate(4) hue-rotate(-45deg) brightness(.9)',1.15,1.3],
-  ['snake','고대 비단뱀',20,13,'sepia(1) saturate(3) brightness(1.1)',1.5,1.15]]};
+  ['snake','고대 비단뱀',20,13,'sepia(1) saturate(3) brightness(1.1)',1.5,1.15]],
+ farleft:[['fox','설원 여우',20,10,'grayscale(.7) brightness(1.7)',1,1.2],['wolf','서리 늑대',22,11,'hue-rotate(190deg) brightness(1.2)',1.15,1.25],
+  ['boar','눈보라 멧돼지',24,12,'grayscale(.8) brightness(1.5)',1.6,1.05],['snake','빙결 구렁이',26,11,'hue-rotate(200deg) saturate(1.6)',1.15,1.4],
+  ['wolf','백야 늑대',28,11.6,'grayscale(1) brightness(1.85)',1.2,1.45],['fox','오로라 여우',30,10.6,'hue-rotate(150deg) saturate(2)',1,1.5]],
+ farright:[['boar','용암 멧돼지',30,12,'sepia(1) saturate(4) hue-rotate(-35deg)',1.7,1.15],['snake','불꽃 구렁이',32,11.6,'sepia(1) saturate(5) hue-rotate(-30deg)',1.2,1.5],
+  ['wolf','잿빛 늑대',34,11.6,'grayscale(1) brightness(.7) sepia(1) hue-rotate(-40deg)',1.25,1.5],['fox','화염 여우',36,10.6,'sepia(1) saturate(5) hue-rotate(-25deg) brightness(1.1)',1,1.6],
+  ['boar','흑요석 멧돼지',38,13,'brightness(.45) sepia(1) hue-rotate(-30deg) saturate(2)',1.8,1.2],['snake','지옥 비단뱀',40,13.6,'brightness(.55) sepia(1) saturate(5) hue-rotate(-45deg)',1.6,1.35]]};
 const BOSSES={
+ farleft:[['wolf','설원의 백랑왕',28,22,'grayscale(1) brightness(1.9)'],['boar','얼음 엄니 마스토돈',29,23,'hue-rotate(180deg) brightness(1.3)']],
+ farright:[['snake','용암 이무기',38,23,'sepia(1) saturate(5) hue-rotate(-35deg) brightness(.95)'],['wolf','지옥불 늑대왕',39,23,'sepia(1) saturate(6) hue-rotate(-50deg) brightness(.8)']],
  left:[['boar','숲의 폭군 멧돼지',8,20,'sepia(1) saturate(3) hue-rotate(-30deg)'],['wolf','우두머리 흰늑대',9,20,'grayscale(1) brightness(1.6)']],
  right:[['wolf','어둠의 늑대왕',19,22,'brightness(.45) sepia(1) saturate(5) hue-rotate(230deg)'],['snake','천년 이무기',20,22,'hue-rotate(130deg) saturate(2)']]};
 /* 네임드 몬스터: 일반 적 중 랜덤하게 등장하는 이름 있는 강적 (종별 이름 풀) */
@@ -347,7 +370,7 @@ function rollDrop(e){
  const r=Math.random(),kind=e.boss?'boss':e.named?'named':'normal';
  const mat=()=>{const pool=[...(SPECIES_DROP[e.def[0]]||['hide']),'iron','crystal'];
    const id=pick(pool);
-   if(e.side==='right'&&Math.random()<.35)return pick(['darkhide','darkfang','ancient','crystal']);
+   if(e.side!=='left'&&Math.random()<.35)return pick(['darkhide','darkfang','ancient','crystal']);
    return id;};
  if(kind==='normal')return r<.82?mat():r<.97?'stone':'bless';
  if(kind==='named')return r<.55?mat():r<.85?'stone':r<.95?pick(['guard','bless']):pick(['rebirth','trait']);
@@ -406,8 +429,8 @@ function skinFallback(el){badImg.add(el.getAttribute('src'));heroes.forEach(dres
 let S;                 // 저장되는 데이터
 let heroes=[],enemies=[],timers=[],projs=[],visitor=null;
 let visitorT=8,uidSeq=1,noSave=false;
-const boss={left:{t:50,u:null,n:0},right:{t:80,u:null,n:0}};
-const namedT={left:rnd(18,35),right:rnd(25,45)}; // 네임드 랜덤 등장 타이머
+const boss={farleft:{t:70,u:null,n:0},left:{t:50,u:null,n:0},right:{t:80,u:null,n:0},farright:{t:90,u:null,n:0}};
+const namedT={farleft:rnd(25,45),left:rnd(18,35),right:rnd(25,45),farright:rnd(30,50)}; // 네임드 랜덤 등장 타이머
 
 const newState=()=>({gold:500,gems:100,kills:0,quest:{n:0,goal:10,done:0},speed:1,auto:false,
  b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,visitor:null,skins:[],items:{},t:Date.now()});
@@ -457,7 +480,7 @@ function setFacing(u,dx){
 }
 function setWalk(u,w){if(u.walking!==w){u.walking=w;u.el.classList.toggle('walk',w);}}
 function place(u){
- u.el.style.left=(u.x/3)+'%';u.el.style.top=u.y+'%';u.el.style.zIndex=Math.round(u.y);
+ u.el.style.left=((u.x+100)/5)+'%';u.el.style.top=u.y+'%';u.el.style.zIndex=Math.round(u.y);
  if(u.maxHp)u.hpBar.style.width=clamp(u.hp/u.maxHp*100,0,100)+'%';
 }
 function moveToward(u,tx,ty,dt,spd){
@@ -490,7 +513,7 @@ function tickBubble(u,dt){if(u.bubbleT>0){u.bubbleT-=dt;if(u.bubbleT<=0)u.bubble
 function fxEl(cls,x,y,life,text){
  if(fx.childElementCount>90)fx.firstElementChild.remove();
  const p=document.createElement('div');p.className=cls;if(text)p.textContent=text;
- p.style.left=(x/3)+'%';p.style.top=y+'%';fx.appendChild(p);
+ p.style.left=((x+100)/5)+'%';p.style.top=y+'%';fx.appendChild(p);
  if(life)setTimeout(()=>p.remove(),life);
  return p;
 }
@@ -580,13 +603,15 @@ function setAssign(h,a){
  h.d.assign=a;h.target=null;
  if(h.state!=='return'&&h.state!=='facility'){
   if(a==='village'){h.state='wander';h.wait=0;h.tx=rnd(135,165);h.ty=rnd(53,62);bubble(h,'마을에서 쉴게!');}
-  else{h.state='toField';bubble(h,a==='left'?'숲으로 출발!':'깊은 숲으로 출발!');}
+  else{h.state='toField';bubble(h,PLACE[a]+'으로 출발!');}
  }
  counts();
 }
 function counts(){
+ $('cntFarLeft').textContent=S.heroes.filter(d=>d.assign==='farleft').length;
  $('cntLeft').textContent=S.heroes.filter(d=>d.assign==='left').length;
  $('cntRight').textContent=S.heroes.filter(d=>d.assign==='right').length;
+ $('cntFarRight').textContent=S.heroes.filter(d=>d.assign==='farright').length;
 }
 
 /* ---------- 적 ---------- */
@@ -622,7 +647,7 @@ function spawnNamed(side){
  setupEnemy(e,e.def,false,pick(NAMED[e.def[0]]||['이름 없는 강적']));
  e.aggro=null;e.stun=0;e.el.classList.remove('stun');
  ring(e.x,e.y-3,'#ffd75e',46);bubble(e,'⭐ 내가 이 숲의 주인이다!',2.5);
- toast(`⭐ 네임드 ${e.name} 출현! (${side==='left'?'숲':'깊은 숲'}) 보상 4~6`);
+ toast(`⭐ 네임드 ${e.name} 출현! (${PLACE[side]}) 보상 4~6`);
  return true;
 }
 function makeEnemy(side,def,isBoss){
@@ -907,17 +932,17 @@ function update(dt){
  for(let i=projs.length-1;i>=0;i--){
   const p=projs[i];p.k=Math.min(1,p.k+dt/.25);
   const x=p.x+(p.target.x-p.x)*p.k,y=p.y+(p.target.y-4-p.y)*p.k;
-  p.p.style.left=(x/3)+'%';p.p.style.top=y+'%';
+  p.p.style.left=((x+100)/5)+'%';p.p.style.top=y+'%';
   p.p.style.transform=`translate(-50%,-50%) rotate(${Math.atan2((p.target.y-4-p.y)*1.78,p.target.x-p.x)}rad)`;
   if(p.k>=1){projs.splice(i,1);p.p.remove();p.cb();}
  }
- for(const side of ['left','right']){
+ for(const side of SIDES){
   const b=boss[side];
   if(!b.u){b.t-=dt;
    if(b.t<=0){b.u=makeEnemy(side,BOSSES[side][b.n%2],true);bubble(b.u,'크아아앙!',2.5);
-    toast(`👑 ${b.u.name} 출현! (${side==='left'?'숲':'깊은 숲'})`);}}
+    toast(`👑 ${b.u.name} 출현! (${PLACE[side]})`);}}
  }
- for(const side of ['left','right']){
+ for(const side of SIDES){
   namedT[side]-=dt;
   if(namedT[side]<=0){namedT[side]=spawnNamed(side)?rnd(60,120):rnd(8,15);}
  }
@@ -942,11 +967,11 @@ function hud(){
  const q=S.quest;$('questText').textContent=`사냥 목표 ${q.n} / ${q.goal} · ${fmt(questReward())}G`;$('questBar').style.width=Math.min(100,q.n/q.goal*100)+'%';
 }
 function slowHud(){
- const idx=cam<50?0:cam<150?1:2;
- $('placeName').textContent=['숲 사냥터','동물 마을','깊은 숲'][idx];
+ const idx=cam<-50?0:cam<50?1:cam<150?2:cam<250?3:4;
+ $('placeName').textContent=['설원 사냥터','숲 사냥터','동물 마을','깊은 숲','용암 사냥터'][idx];
  $('placeLv').textContent=`마을 Lv.${villageLv()} · ${tierName()}`;
- [0,1,2].forEach(i=>$('z'+i).classList.toggle('on',i===idx));
- for(const [side,id] of [['left','bossLeft'],['right','bossRight']]){
+ [0,1,2,3,4].forEach(i=>$('z'+i).classList.toggle('on',i===idx));
+ for(const [side,id] of [['farleft','bossFarLeft'],['left','bossLeft'],['right','bossRight'],['farright','bossFarRight']]){
   const b=boss[side],nm=enemies.find(e=>e.side===side&&e.named&&e.hp>0);
   $(id).textContent=(b.u?'👑 보스 출현 중!':`보스까지 ${Math.max(0,Math.ceil(b.t))}초`)+(nm?` · ⭐ ${nm.name}`:'');}
  $('listBadge').classList.toggle('show',S.heroes.some(d=>d.lv>=REBIRTH_LV));
@@ -969,9 +994,9 @@ let heroTab='inv',previewSkin=null,sheetMode=null,sheetArg=null,sheetHtml='',con
 const btn=(label,act,arg='',cls='')=>`<button class="b ${cls}" data-act="${act}" data-arg="${arg}">${label}</button>`;
 const bar=(label,v,color,text)=>`<div class="stat"><span>${label}</span><div class="bar"><i style="width:${clamp(v,0,100)}%;background:${color}"></i></div><em>${text??Math.round(v)}</em></div>`;
 const gradeChip=g=>`<span class="grade${gradeCls(g)}" style="color:${GRADES[g].color}">${GRADES[g].name}</span>`;
-const PLACE={left:'숲 사냥터',village:'마을 대기',right:'깊은 숲'};
+const PLACE={farleft:'설원 사냥터',left:'숲 사냥터',village:'마을 대기',right:'깊은 숲',farright:'용암 사냥터'};
 const STATE={hunt:'사냥 중',toField:'사냥터로 이동',return:'마을 복귀 중',facility:'시설 이용 중',wander:'마을 산책'};
-const assignBtns=(h,short)=>['left','village','right'].map(a=>btn(short?{left:'숲',village:'마을',right:'깊은'}[a]:PLACE[a],'assign',h.uid+':'+a,h.d.assign===a?'on':'')).join('');
+const assignBtns=(h,short)=>['farleft','left','village','right','farright'].map(a=>btn(short?{farleft:'설원',left:'숲',village:'마을',right:'깊은',farright:'용암'}[a]:PLACE[a],'assign',h.uid+':'+a,h.d.assign===a?'on':'')).join('');
 
 // 직업별 장비 [아이콘, 이름]. 장비 등급은 헌터 등급, 강화는 대장간 수치
 const EQUIP={
@@ -1039,7 +1064,7 @@ const PANELS={
  list(){
   return [`헌터 배치 (${heroes.length}/${heroCap()})`,
   `<div class="sub">배고프거나 지치면 알아서 마을에서 쉬고 다시 나가요. 이름을 누르면 상세 정보.</div>`+
-  `<div class="btns">${btn('모두 숲','all','left')}${btn('모두 마을','all','village')}${btn('모두 깊은 숲','all','right')}</div>`+
+  `<div class="btns">${btn('모두 설원','all','farleft')}${btn('모두 숲','all','left')}${btn('모두 마을','all','village')}${btn('모두 깊은 숲','all','right')}${btn('모두 용암','all','farright')}</div>`+
   [...heroes].sort((a,b)=>b.d.grade-a.d.grade||b.d.lv-a.d.lv).map(h=>
    `<div class="row"><div class="nm" data-act="hero" data-arg="${h.uid}">${gradeChip(h.d.grade)}${h.d.name}${h.d.skin?' '+SKINS[h.d.skin].icon:''}<small>Lv.${h.d.lv}${h.d.reb?' ♻'+h.d.reb:''}${h.d.lv>=REBIRTH_LV?' · 환생 가능!':''} · ${SPECIES[h.d.sp].job} · ${STATE[h.state]}</small></div>${assignBtns(h,true)}</div>`).join('')];
  },
@@ -1105,7 +1130,7 @@ const ACT={
  open:a=>sheetMode===a?closeSheet():openSheet(a),
  cam:a=>goZone(+a),
  village:()=>{closeSheet();goZone(100);},
- field:()=>{closeSheet();goZone(cam<50?200:0);},
+ field:()=>{closeSheet();const zs=[-100,0,200,300];goZone(zs.find(z=>z>cam+2)??zs[0]);},
  zoom:a=>{if(a==='reset')return goCam(cam,50,1);
   const base=camTarget?camTarget.z:zoom,z=clamp(a==='in'?base*ZOOM_STEP:base/ZOOM_STEP,ZOOM_MIN,ZOOM_MAX);
   goCam(camTarget?camTarget.x:cam,camTarget?camTarget.y:camY,z);},
@@ -1123,7 +1148,7 @@ const ACT={
  speed:()=>{toggleSpeed();},
  hero:a=>openSheet('hero',+a),
  assign:a=>{const [id,to]=a.split(':'),h=heroes.find(x=>x.uid===+id);if(!h)return;
-  setAssign(h,to);toast(`${h.d.name} → ${PLACE[to]}`+(to==='right'&&h.d.lv<8&&!h.d.reb?' (권장 Lv.10, 위험해요!)':''));save();},
+  setAssign(h,to);const rec={right:10,farleft:20,farright:30}[to];toast(`${h.d.name} → ${PLACE[to]}`+(rec&&h.d.lv<rec-2&&!h.d.reb?` (권장 Lv.${rec}, 위험해요!)`:''));save();},
  all:a=>{heroes.forEach(h=>setAssign(h,a));toast(`모두 → ${PLACE[a]}`);save();},
  rebirth:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;
   if(h.d.lv<REBIRTH_LV)return toast(`Lv.${REBIRTH_LV}부터 환생할 수 있어요`);rebirth(h);},
@@ -1179,11 +1204,11 @@ const ZOOM_MIN=1,ZOOM_MAX=2.5,ZOOM_STEP=1.35;
 let cam=100,camY=50,zoom=1,camTarget=null,drag=null,pinch=null;
 const touches=new Map();
 // 배율에 맞춰 월드 밖이 보이지 않게 제한
-const camFit=(x,y,z)=>({x:clamp(x,50/z-50,250-50/z),y:clamp(y,50/z,100-50/z),z});
+const camFit=(x,y,z)=>({x:clamp(x,50/z-150,350-50/z),y:clamp(y,50/z,100-50/z),z});
 function setCam(x,y,z){const c=camFit(x,y,z);cam=c.x;camY=c.y;zoom=c.z;applyCam();}
 function applyCam(){
  const w=stage.clientWidth,h=stage.clientHeight;
- world.style.transform=`translate(${w/2-(cam+50)/100*w*zoom}px,${h/2-camY/100*h*zoom}px) scale(${zoom})`;
+ world.style.transform=`translate(${w/2-(cam+150)/100*w*zoom}px,${h/2-camY/100*h*zoom}px) scale(${zoom})`;
  zoomHud();
 }
 function zoomHud(){
@@ -1270,7 +1295,7 @@ addEventListener('blur',()=>{touches.clear();drag=pinch=null;world.classList.rem
 const facEls={};
 function box(cls,px,py,w,h){ // 마을 패널 기준 %로 네모 배치
  const d=document.createElement('div');d.className=cls;
- Object.assign(d.style,{left:(100+px)/3+'%',top:py+'%',width:w/3+'%',height:h+'%'});
+ Object.assign(d.style,{left:(200+px)/5+'%',top:py+'%',width:w/5+'%',height:h+'%'});
  $('town').appendChild(d);return d;
 }
 box('road',44.5,14,11,69);box('road',0,27.2,100,.8);box('road',0,39.2,100,.8);box('road',0,51.2,100,1);box('road',0,63.5,100,2);
@@ -1291,8 +1316,8 @@ let edit=null; // 배치 모드 중의 임시 배치 {layout,sel}. 완료해야 
 function drawLayout(layout){
  for(const k in FAC){
   const [px,py]=SLOTS[layout[k]],el=lotEls[k],tag=facEls[k];
-  el.style.left=(100+px)/3+'%';el.style.top=py+'%';
-  tag.style.left=(100+px+LOT.w/2)/3+'%';tag.style.top=(py+LOT.h-.3)+'%';
+  el.style.left=(200+px)/5+'%';el.style.top=py+'%';
+  tag.style.left=(200+px+LOT.w/2)/5+'%';tag.style.top=(py+LOT.h-.3)+'%';
   el.style.transform='';tag.style.transform='translate(-50%,-100%)';
   el.classList.remove('drag');tag.classList.remove('drag');
   el.classList.toggle('sel',!!edit&&edit.sel===k);
@@ -1362,7 +1387,7 @@ function parseSave(text){
   // 모르는 스킨·안 산 스킨은 정리
   s.skins=Array.isArray(s.skins)?[...new Set(s.skins.filter(id=>Object.hasOwn(SKINS,id)))]:[];
  s.items=(s.items&&typeof s.items==='object'&&!Array.isArray(s.items))?Object.fromEntries(Object.entries(s.items).filter(([k,v])=>Object.hasOwn(ITEMS,k)&&num(v)&&v>0).map(([k,v])=>[k,Math.floor(v)])):{};
-  for(const h of s.heroes)if(!(s.skins.includes(h.skin)&&skinFits(h.skin,h.sp)))h.skin='';
+  for(const h of s.heroes){if(!(s.skins.includes(h.skin)&&skinFits(h.skin,h.sp)))h.skin='';if(!['farleft','left','village','right','farright'].includes(h.assign))h.assign='left';}
   return s;
  }catch(e){return null;}
 }
@@ -1417,7 +1442,7 @@ function init(){
  S.heroes.forEach(d=>spawnHero(Object.assign(d,{...HERO_DEFAULTS,...d})));
  syncTier();
  if(S.visitor)spawnVisitor(S.visitor.paid,S.visitor);
- for(const side of ['left','right'])for(let i=0;i<9;i++)makeEnemy(side,side==='left'?rollFoe(side):FOES[side][i%FOES[side].length],false);
+ for(const side of SIDES)for(let i=0;i<9;i++)makeEnemy(side,side==='left'?rollFoe(side):FOES[side][i%FOES[side].length],false);
  // 첫 화면: 일부는 광장에서 출발해 순환이 바로 보이게
  if(!saved)heroes.forEach((h,i)=>{if(i<3){h.x=138+i*12;h.y=GATE_Y;h.state='toField';h.tx=h.x;bubble(h,['사냥 가자!','출발~','오늘도 화이팅!'][i],3);}
   else{h.x=30+(i-3)*35;h.y=55;h.state='hunt';}});
