@@ -54,7 +54,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 @keyframes rflame{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.14) translateY(-.6cqw)}}
 .road{position:absolute;pointer-events:none;border-radius:99px;opacity:.78;background:radial-gradient(circle at 50% 40%,#e6c98f 0 1.2cqw,transparent 2.4cqw) 0 0/8cqw 7cqw,linear-gradient(90deg,transparent,#dcbc7e 18% 82%,transparent);box-shadow:inset 0 0 2.4cqw rgba(146,104,48,.55)}
 /* 레이드 길: 마을 북쪽 문에서 동쪽으로, 전당 서쪽 입구까지 이어지는 돌길 (헌터는 이 길로만 오감) */
-.raid-road{position:absolute;pointer-events:none;border-radius:99px;opacity:.92;background:radial-gradient(circle at 50% 40%,rgba(230,201,143,.5) 0 1cqw,transparent 2.2cqw) 0 0/7cqw 6cqw,linear-gradient(180deg,transparent,#8a6f4d 22% 78%,transparent);box-shadow:0 0 3cqw rgba(60,40,10,.45)}
+.raid-road{position:absolute;pointer-events:none;border-radius:99px;opacity:.55;background:radial-gradient(circle at 50% 40%,rgba(230,201,143,.5) 0 1cqw,transparent 2.2cqw) 0 0/7cqw 6cqw,linear-gradient(180deg,transparent,#8a6f4d 22% 78%,transparent);box-shadow:0 0 3cqw rgba(60,40,10,.45)}
 .raid-road.v{background:radial-gradient(circle at 50% 40%,rgba(230,201,143,.5) 0 1cqw,transparent 2.2cqw) 0 0/6cqw 7cqw,linear-gradient(90deg,transparent,#8a6f4d 22% 78%,transparent)}
 /* 전당 서쪽 입구 기둥 + 화로 */
 .raid-gate{position:absolute;pointer-events:none;width:3.4cqw;height:9cqw;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;border-radius:1cqw;background:repeating-linear-gradient(90deg,#241638 0 22%,#4c3870 22% 48%,#6a5296 48% 66%,#2c1c48 66%);border:.45cqw solid #c9973f;box-shadow:0 1.2cqw 2cqw rgba(0,0,0,.6);z-index:60}
@@ -403,7 +403,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .hcard{min-width:0;border:.55cqw solid;border-radius:1.8cqw;background:#fffdf4;padding:.5cqw .2cqw .4cqw;text-align:center;cursor:grab;touch-action:none;box-shadow:0 2px 6px #0005;color:#3d2708}
 .hcard img{display:block;margin:0 auto;height:7.2cqw;max-width:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
 .hcard.hamster img{height:6cqw;margin-top:1.2cqw}
-.hcard b{display:block;font-size:max(3.2cqw,12px);line-height:1.2;white-space:nowrap;overflow:hidden}
+.hcard b{display:block;font-size:max(2.7cqw,10px);line-height:1.2;white-space:nowrap;overflow:hidden}
 .hcard small{display:block;font-size:max(1.92cqw,8px);font-weight:900;line-height:1.3;white-space:nowrap;letter-spacing:-.09em;overflow:hidden}
 .hcard.dragsrc{opacity:.35}
 /* 주민 목록: 전원을 카드로 보고 눌러서 스테이터스 창(환생·동작 지시)으로 이동 */
@@ -454,7 +454,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .unit .dress img.px{position:absolute;left:50%;bottom:0;width:auto;max-width:none;transform:translateX(-50%)}
 .enemy .face{position:relative}
 .enemy .face img.px{position:absolute;left:50%;bottom:0;max-width:none;transform:translateX(-50%)}
-.pxfx{position:absolute;z-index:118;pointer-events:none;transform:translate(-50%,-65%) scaleY(1.19);image-rendering:pixelated}
+.pxfx{opacity:.88;position:absolute;z-index:118;pointer-events:none;transform:translate(-50%,-65%) scaleY(1.19);image-rendering:pixelated}
 .area.town{background:url(assets-pixel/grounds/left-t1.jpg) center/cover no-repeat,#6fa348;image-rendering:pixelated}
 .zone.hunt{image-rendering:pixelated}
 .zone.hunt.ruler.px>div{display:none}
@@ -463,7 +463,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .lot.haspx>:not(img){display:none}
 #stage.editing .lot.haspx.sel{box-shadow:0 0 0 1.1cqw #ffe45e,0 0 4cqw #ffe45e!important}
 .lot.unbuilt::after{content:'🔨 건설';position:absolute;left:50%;bottom:6%;transform:translateX(-50%);color:rgba(255,243,196,.85);font-weight:900;font-size:max(2.6cqw,10px);text-shadow:0 0 3px #000;white-space:nowrap}
-.zone.hunt,.area.town{-webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent),linear-gradient(0deg,transparent,#000 13%,#000 87%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent),linear-gradient(0deg,transparent,#000 13%,#000 87%,transparent);mask-composite:intersect}
+.zone.hunt,.area.town{-webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent),linear-gradient(0deg,transparent,#000 20%,#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent),linear-gradient(0deg,transparent,#000 20%,#000 80%,transparent);mask-composite:intersect}
 .zone.hunt{box-shadow:inset 0 0 14cqw rgba(0,0,0,.38);background-color:#6f9e46}
 .zone.hunt.snow{background-color:#dfeef7}.zone.hunt.lava{background-color:#3a1c10}.zone.hunt.deep{background-color:#44565a}.zone.hunt.ruler{background-color:#1c0f2e}
 .area.town{background:url(assets-pixel/grounds/left-t1.jpg) center/72cqw repeat,#6fa348;image-rendering:pixelated;box-shadow:inset 0 0 14cqw rgba(46,84,26,.5)}
@@ -1514,7 +1514,7 @@ function pxFx(name,x,y,w,life=900){
 function setGround(el,p,size){
  el.dataset.want=p;
  const apply=()=>{if(el.dataset.want!==p)return;
-  if(size==='hall'){Object.assign(el.style,{backgroundImage:`radial-gradient(70% 55% at 50% 42%,rgba(150,92,220,.28),transparent 70%),url(${PX+p}),linear-gradient(#241238,#180b2a)`,backgroundSize:'cover,72cqw auto,cover',backgroundRepeat:'no-repeat',backgroundPosition:'center,center 30%,center'});}
+  if(size==='hall'){Object.assign(el.style,{backgroundImage:`radial-gradient(70% 55% at 50% 42%,rgba(150,92,220,.28),transparent 70%),url(${PX+p}),linear-gradient(#241238,#180b2a)`,backgroundSize:'cover,118cqw auto,cover',backgroundRepeat:'no-repeat',backgroundPosition:'center,center 44%,center'});}
   else Object.assign(el.style,{backgroundImage:`radial-gradient(46cqw 30cqw at 24% 28%,rgba(255,255,255,.10),transparent 70%),radial-gradient(52cqw 34cqw at 78% 72%,rgba(0,0,0,.16),transparent 72%),radial-gradient(115% 90% at 50% 45%,transparent 58%,rgba(0,0,0,.30)),url(${PX+p})`,backgroundSize:`cover,cover,cover,${size}`,backgroundRepeat:'no-repeat,no-repeat,no-repeat,repeat',backgroundPosition:'center,center,center,center'});
   el.classList.add('px');};
  pxReady(p)?apply():pxImg(p).addEventListener('load',apply,{once:true});
@@ -1920,7 +1920,7 @@ function gainXp(h,n){
  if(d.lv>=REBIRTH_LV)d.xp=0;
  if(up){
   h.maxHp=heroMaxHp(h);h.hp=h.maxHp;updateTag(h);
-  pxFx('level-up',h.x,h.y-4,20,1100);ring(h.x,h.y,'#fff27a',22);pop(h,'LEVEL UP!','lvup');
+  pxFx('level-up',h.x,h.y-4,14,900);ring(h.x,h.y,'#fff27a',22);pop(h,'LEVEL UP!','lvup');
   if(d.lv>=REBIRTH_LV&&d.reb<REBIRTH_MAX){const nx=nextRebSkill(d);bubble(h,'환생할 수 있어! ♻',3);toast(`${d.name} Lv.${REBIRTH_LV} 달성! 환생 가능 · ${REB_SKILL_KIND[nx.kind]} 「${nx.name}」 습득`);}
  }
 }
@@ -1935,7 +1935,7 @@ function rebirth(h){
  if(sk.kind!=='passive')h.rebCd[d.reb-1]=h.rebMax[d.reb-1]=sk.kind==='ultimate'?10:3;
  syncTier();setAssign(h,'left'); // 레벨 1에 맞는 숲으로 자동 배치. 현재 난이도는 자동으로 오르지 않음
  dressUnit(h); // 기본 착장 업그레이드 (청동→은빛→황금→왕실→전설)
- pxFx('buff',h.x,h.y-4,22,1200);
+ pxFx('buff',h.x,h.y-4,16,1000);
  updateTag(h);fxEl('pillar',h.x,h.y,900);ring(h.x,h.y,'#8ff0ff',36);pop(h,'환생!','lvup');addGems(30);
  bubble(h,`${sk.icon} ${REB_SKILL_KIND[sk.kind]} 「${sk.name}」 습득!`,3.5);
  toast(`${d.name} 환생 ${d.reb}회! ${REB_SKILL_KIND[sk.kind]} 「${sk.name}」 습득 · 👕 ${rebOutfitOf(d).name}으로 착장 업그레이드 · 숲에 자동 배치`,true);
@@ -2207,7 +2207,7 @@ function reviveHero(h){
  h.maxHp=maxHpOf(d);h.hp=h.maxHp;d.hp=h.hp;
  const floor=55+(S.b.spring-1); // 샘 레벨만큼 회복 하한 상승
  d.sat=Math.max(d.sat,floor);d.sta=Math.max(d.sta,floor);d.mood=Math.max(d.mood,50);
- updateTag(h);fxEl('pillar',h.x,h.y,900);ring(h.x,h.y-3,'#8fd8ff',36);pop(h,'💧 부활!','lvup');pxFx('revive',h.x,h.y-4,22,1200);
+ updateTag(h);fxEl('pillar',h.x,h.y,900);ring(h.x,h.y-3,'#8fd8ff',36);pop(h,'💧 부활!','lvup');pxFx('revive',h.x,h.y-4,16,1000);
  startReturn(h,'💧 부활했다!'); // 전리품 판매·식사·의뢰 등 마을 순환부터 다시
  save();
 }
@@ -2238,7 +2238,7 @@ function useSkill(h,e){
  const sp=h.d.sp,side=e.side;
  bubble(h,SPECIES[sp].skill+'!',1.4);
  playAct(h,'skill',.6);
- {const at=sp==='bear'?h:e;after(.15,()=>pxFx(SKILL_FX[sp],at.x,at.y-3,24,1000));}
+ {const at=sp==='bear'?h:e;after(.15,()=>pxFx(SKILL_FX[sp],at.x,at.y-3,20,900));}
  if(sp==='dog')after(.2,()=>pxFx('heal',h.x,h.y-3,12,800));
  if(sp==='cat'){
   const f=fieldOf(side);h.x=clamp(e.x+(e.x<h.x?-5:5),f.xmin,f.xmax);h.y=clamp(e.y,f.ymin,f.ymax);h.px=h.x;h.py=h.y;h.spawnT=0;setFacing(h,e.x-h.x);ring(h.x,h.y-3,'#9a7bff',16);
@@ -2276,8 +2276,8 @@ function useRebSkill(h,e,slot){
  bubble(h,`${sk.icon} ${sk.name}!`,sk.kind==='ultimate'?2.2:1.5);
  ring(h.x,h.y-3,sk.kind==='ultimate'?'#ff8ce0':'#8ff0ff',sk.kind==='ultimate'?52:30);
  playAct(h,'skill',.7);
- if(sk.kind==='ultimate'){const at=sp==='dog'||sp==='bear'?h:e;pxFx(ULT_FX[sp],at.x,at.y-4,48,1600);}
- else pxFx(SKILL_FX[sp],e.x,e.y-3,24,1000);
+ if(sk.kind==='ultimate'){const at=sp==='dog'||sp==='bear'?h:e;pxFx(ULT_FX[sp],at.x,at.y-4,40,1400);}
+ else pxFx(SKILL_FX[sp],e.x,e.y-3,20,900);
  const aoe=(c,r,mul,stun=0,crit=false)=>{ring(c.x,c.y,'#ffd75e',r*2.2);
   for(const t of skillNear(h,side,c,r)){if(stun){t.stun=Math.max(t.stun||0,stun);t.el.classList.add('stun');}hitEnemy(h,t,skillHit(h,mul),crit);}};
  const selfHeal=f=>{h.hp=Math.min(h.maxHp,h.hp+h.maxHp*f);pop(h,'회복','info');pxFx('heal',h.x,h.y-3,12,800);};
@@ -4030,14 +4030,14 @@ for(const k in FAC){
  const scatter=(xmin,xmax,ymin,ymax,n,emojis,smin,smax,avoid)=>{let placed=0,guard=0;
   while(placed<n&&guard++<n*30){const x=xmin+sr()*(xmax-xmin),y=ymin+sr()*(ymax-ymin);
    if(avoid&&avoid(x,y))continue;
-   put(x,y,emojis[sr()*emojis.length|0],smin+sr()*(smax-smin),.75+sr()*.25);placed++}};
+   put(x,y,emojis[sr()*emojis.length|0],smin+sr()*(smax-smin),.45+sr()*.3);placed++}};
  // 마을 가장자리 나무·꽃 (가운데 길과 건물 줄 피함)
- scatter(122,238,-6,106,70,['🌲','🌿','🌼','🪨','🌱'],3,5.5,(x,y)=>(x>158&&x<202)||SLOTS.some(([px,py,w,h])=>x>124+px&&x<136+px+w&&y>py-4&&y<py+h+4));
+ scatter(122,238,-6,106,70,['🌲','🌿','🌼'],2.6,4.6,(x,y)=>(x>158&&x<202)||SLOTS.some(([px,py,w,h])=>x>124+px&&x<136+px+w&&y>py-4&&y<py+h+4));
  // 사냥터 장식
- scatter(6,234,-94,-14,46,['🌲','🌲','🪨'],3.5,6);            // 설원
- scatter(6,114,-8,94,44,['🌲','🌿','🪨','🌱'],3.5,6);          // 숲
- scatter(246,354,-8,94,44,['🌲','🪨','🌿'],3.5,6);              // 깊은 숲
- scatter(6,354,106,194,40,['🪨','🪨','🔥'],3,5);                 // 용암
+ scatter(6,234,-94,-14,46,['🌲','🌲','🌲','🪨'],3,5);            // 설원
+ scatter(6,114,-8,94,44,['🌲','🌲','🌿'],3,5);          // 숲
+ scatter(246,354,-8,94,44,['🌲','🌲','🌿'],3,5);              // 깊은 숲
+ scatter(6,354,106,194,40,['🪨','🔥'],2.6,4.2);                 // 용암
 }
 
 /* ---------- 사냥터 동상 (몬스터 수 조절) ---------- */
