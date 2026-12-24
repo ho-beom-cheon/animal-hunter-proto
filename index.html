@@ -492,6 +492,8 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 /* 마을 바닥 타일 크게(반복 눈에 덜 띄게) */
 .area.town{background-size:118cqw!important}
 /* 장식 흩뿌리기 */
+.tabs .b,.assignrow .b{white-space:normal!important;word-break:keep-all;line-height:1.25}
+.hcard b,.hcard small,.ccard b,.ccard small{white-space:normal!important;overflow:visible!important;word-break:keep-all}
 .deco-item{position:absolute;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;pointer-events:none;line-height:1;filter:drop-shadow(0 .8cqw .8cqw rgba(0,0,0,.35))}
 </style></head><body>
 <main id="stage">
@@ -1676,11 +1678,11 @@ function place(u){
  if(u.maxHp){u.hpBar.style.width=clamp(u.hp/u.maxHp*100,0,100)+'%';u.hpBox.style.display=((u.boss||u.named||u.hp<u.maxHp*.999)&&!u.el.classList.contains('visitor'))?'':'none';}
  animateUnit(u);
 }
-function moveToward(u,tx,ty,dt,spd){
+function moveToward(u,tx,ty,dt,spd,final=true){
  const dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy*1.7);
  setFacing(u,dx);
  if(d<=Math.max(spd*dt,.8)){u.x=tx;u.y=ty;setWalk(u,false);return true;}
- const v=spd*dt*(d<8?.45+.55*d/8:1); // 목표 앞에서 서서히 감속해 멈춤
+ const v=spd*dt*(final&&d<8?.45+.55*d/8:1); // 최종 목표 앞에서만 감속, 경유점은 그대로 통과
  u.x+=dx/d*v;u.y+=dy/d*v;setWalk(u,true);return false;
 }
 // 배경의 도로와 같은 월드 좌표. 빈 부지도 연결해 건물 이동 후 옛 입구에서 나올 수 있게 한다.
@@ -1778,6 +1780,19 @@ function separateHeroes(dt){
   }
  }
 }
+function separateEnemies(dt){
+ for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){
+  const a=enemies[i],b=enemies[j];
+  if(a.side!==b.side||a.hp<=0||b.hp<=0||a.boss||b.boss)continue;
+  let dx=b.x-a.x,dy=(b.y-a.y)*1.7,d=Math.hypot(dx,dy);
+  const want=a.named||b.named?9:7;
+  if(d>=want)continue;
+  if(d<.01){dx=1;dy=0;d=1;}
+  const push=Math.min((want-d)/2,dt*7),ux=dx/d,uy=dy/d/1.7,f=fieldOf(a.side);
+  a.x=clamp(a.x-ux*push,f.xmin,f.xmax);a.y=clamp(a.y-uy*push,f.ymin,f.ymax);
+  b.x=clamp(b.x+ux*push,f.xmin,f.xmax);b.y=clamp(b.y+uy*push,f.ymin,f.ymax);
+ }
+}
 function travel(u,tx,ty,dt,spd,door){
  let r=u.route;
  if(!r||r.tx!==tx||r.ty!==ty||r.state!==u.state||r.layout!==S.layout||r.door!==door){
@@ -1789,7 +1804,7 @@ function travel(u,tx,ty,dt,spd,door){
  const [x,y]=r.path[0],d=Math.hypot(x-u.x,(y-u.y)*1.7);
  if(d<r.best){r.best=d;r.stall=0;}
  else if((r.stall+=dt)>2)r.path=[[tx,ty]];
- if(!moveToward(u,...r.path[0],dt,spd))return false;
+ if(!moveToward(u,...r.path[0],dt,spd,r.path.length===1))return false;
  if(r.path.length===1)return true;
  r.path.shift();r.best=Infinity;r.stall=0;return false;
 }
@@ -2164,7 +2179,7 @@ function hitEnemy(h,e,dmg,crit){
  e.dmgBy.set(h,(e.dmgBy.get(h)||0)+Math.min(dmg,Math.max(e.hp,0))); // 막타 초과분은 인정 데미지에서 제외
  e.hp-=dmg;e.hitters.add(h);flash(e,h.x);if(!e.aggro&&!e.origin&&canChase(e,h))e.aggro=h;
  pop(e,(crit?'치명타 ':'')+fmt(dmg),crit?'crit':'dmg');
- if(animT-hitFxT>.3){hitFxT=animT;pxFx(crit?'critical':'hit',e.x,e.y-3,crit?13:9,500);}
+ if(crit||animT-(e.hitFxT||0)>.3){e.hitFxT=animT;pxFx(crit?'critical':'hit',e.x,e.y-3,crit?13:9,500);}
  if(e.hp<=0)killEnemy(h,e);
 }
 function hurtHero(e,h,mul=1){
@@ -2769,7 +2784,7 @@ function update(dt,visitDt){
  }
  for(let i=enemies.length-1;i>=0;i--)if(enemies[i])updateEnemy(enemies[i],dt);
  for(const h of heroes){updateHero(h,dt);h.d.hp=h.hp;}
- separateHeroes(dt);
+ separateHeroes(dt);separateEnemies(dt);
  tickApo(dt);
  {const q=S.visitorQueue;let gone=false;
   for(let i=q.length-1;i>=0;i--){const v=q[i];if(!v.paid&&(v.life-=visitDt)<=0){q.splice(i,1);gone=true;}}
