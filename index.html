@@ -69,7 +69,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .unit .body{position:relative;will-change:transform}
 .unit img{display:block;image-rendering:pixelated}
 .unit .bob{transform-origin:50% 100%;will-change:transform}
-.unit .face{transform-origin:50% 100%;transition:transform .18s ease-in-out}
+.unit .face{transform-origin:50% 100%}/* 방향 반전(scaleX)에 트랜지션을 걸면 1→-1 사이에서 가로폭이 0까지 접혀 카드 뒤집듯 보임. 즉시 반전 */
 .unit.hit .face{filter:brightness(2.4) saturate(.3)}
 .unit.stun .face{filter:grayscale(.8) brightness(1.3)}
 .tag{position:absolute;left:50%;top:-.4cqw;transform:translate(-50%,-100%);background:rgba(30,20,8,.72);color:#fff;border-radius:99px;padding:.2cqw 1.4cqw;font-size:max(2.5cqw,9px);font-weight:800;white-space:nowrap}
@@ -525,7 +525,7 @@ function makeUnit(sprite,h,filter,cls){
   px:150,py:64,phase:rnd(0,6.28),seed:rnd(0,100),moveAmt:0,lean:0,hitT:0,kbX:0,spawnT:0,deadT:0,pauseT:0};
 }
 function setFacing(u,dx){
- if(Math.abs(dx)<.05)return;
+ if(Math.abs(dx)<.6)return; // 거의 수직 이동·목표 근처 미세 흔들림에서는 방향 유지 (반복 뒤집힘 방지)
  const flip=LEFT_FACING[u.sprite]?dx>0:dx<0;
  if(flip!==u.flip){u.flip=flip;u.face.style.transform=flip?'scaleX(-1)':'';}
 }
