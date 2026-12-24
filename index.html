@@ -1,395 +1,1287 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>숲속 동물 헌터 마을</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;display:flex;justify-content:center;min-height:100dvh}
-#stage{position:relative;width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9));overflow:hidden;background:#5d8f3e;box-shadow:0 0 60px #000;container-type:inline-size;touch-action:none;cursor:grab}
-#stage.dragging{cursor:grabbing}
-/* 월드: 왼쪽 사냥터(0~100) · 마을(100~200) · 오른쪽 사냥터(200~300) */
-#world{position:absolute;top:0;left:0;width:300%;height:100%;will-change:transform}
-.panel{position:absolute;top:0;width:33.3334%;height:100%;object-fit:cover;image-rendering:pixelated;pointer-events:none}
-#bgLeft{left:0}
-#bgVillage{left:33.3333%}
-#bgRight{left:66.6666%;filter:brightness(.82) saturate(1.15) hue-rotate(-14deg);transform:scaleX(-1)}
-.gate{position:absolute;top:0;width:2.2cqw;height:100%;transform:translateX(-50%);background:repeating-linear-gradient(rgba(90,60,25,.0) 0 6cqw,rgba(90,60,25,.55) 6cqw 7.4cqw);pointer-events:none}
-.sign{position:absolute;transform:translate(-50%,0);z-index:30;background:linear-gradient(#8a5a2b,#654015);border:.55cqw solid #e8b95c;border-radius:2.4cqw;color:#fff;font-weight:900;font-size:3.1cqw;padding:1.2cqw 2.6cqw;white-space:nowrap;box-shadow:0 3px 8px #0008;pointer-events:none}
-.sign small{display:block;text-align:center;color:#ffe49a;font-size:2.5cqw}
-.fac{position:absolute;transform:translate(-50%,-100%);z-index:70;background:rgba(43,28,10,.78);border:.45cqw solid #e8b95c;border-radius:999px;color:#ffe9b0;font-weight:900;font-size:2.7cqw;padding:.7cqw 2.2cqw;white-space:nowrap;pointer-events:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;display:flex;justify-content:center;align-items:center;height:100dvh}
+/* 9:16 프레임 */
+#stage{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);position:relative;width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9));overflow:hidden;overflow:clip;touch-action:pan-x pan-y;background:#5d8f3e;box-shadow:0 0 60px #000;container-type:size;color:#5b3a17}
+#shaker{position:absolute;inset:0}
+#world{position:absolute;top:0;left:0;width:300%;height:100%;transform-origin:0 0;touch-action:none;cursor:grab}
+#world.dragging{cursor:grabbing}
+/* 구역: 마을과 사냥터 모두 네모난 타일 필드 */
+.area{position:absolute;top:0;width:33.3334%;height:100%;pointer-events:none}
+.area.wild{background:radial-gradient(circle at 50% 35%,#3f7a35 0 3cqw,#2c5a28 3.2cqw 4.6cqw,transparent 4.8cqw) 0 0/11cqw 10cqw,#1f4220}
+.area.wild.deep{background:radial-gradient(circle at 50% 35%,#4a4a78 0 3cqw,#33335c 3.2cqw 4.6cqw,transparent 4.8cqw) 0 0/11cqw 10cqw,#1d1f3a}
+.area.town{background:repeating-conic-gradient(#6fa348 0 25%,#699c43 0 50%) 0 0/8cqw 8cqw}
+.zone{position:absolute;pointer-events:none;border:1cqw solid #8a5a2b;box-shadow:0 0 0 .6cqw #4a2e12,0 2cqw 4cqw #0008}
+/* 울타리 말뚝 */
+.zone::after{content:'';position:absolute;inset:-2.2cqw;border:2.2cqw solid transparent;border-image:repeating-linear-gradient(45deg,#d9a662 0 1.6cqw,#6b4320 1.6cqw 3.2cqw) 8;-webkit-mask:repeating-linear-gradient(90deg,#000 0 2cqw,#000a 2cqw 4cqw)}
+.zone.hunt{left:1.6667%;width:30%;top:17%;height:63.5%;background:linear-gradient(rgba(40,70,20,.28) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(40,70,20,.28) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#86b954 0 25%,#7aae4a 0 50%) 0 0/22.5cqw 22.5cqw}
+.zone.hunt.deep{background:linear-gradient(rgba(10,10,40,.35) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(10,10,40,.35) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#5d7a78 0 25%,#526d70 0 50%) 0 0/22.5cqw 22.5cqw}
+.road{position:absolute;pointer-events:none;background:repeating-conic-gradient(#d9b475 0 25%,#cfa866 0 50%) 0 0/6cqw 6cqw}
+.plaza{position:absolute;pointer-events:none;border:.8cqw solid #9a7a4a;background:repeating-conic-gradient(#e2c58c 0 25%,#d6b679 0 50%) 0 0/10cqw 10cqw}
+.lot{position:absolute;border:.9cqw solid #8a5a2b;box-shadow:0 0 0 .5cqw #4a2e12,0 1.4cqw 2.4cqw #0007;background-repeat:no-repeat;background-color:#7fb24c;cursor:pointer}
+.wall{position:absolute;width:2.2cqw;transform:translateX(-50%);background:repeating-linear-gradient(#8a5a2b 0 3.4cqw,#5a3815 3.4cqw 4.4cqw);border-left:.4cqw solid #e0b06a;pointer-events:none}
+.sign{position:absolute;transform:translateX(-50%);z-index:30;background:linear-gradient(#8a5a2b,#654015);border:.55cqw solid #e8b95c;border-radius:1.2cqw;color:#fff;font-weight:900;font-size:3.3cqw;padding:.8cqw 2.6cqw;white-space:nowrap;box-shadow:0 3px 8px #0008;text-align:center;pointer-events:none}
+.sign small{display:block;color:#ffe49a;font-size:max(2.8cqw,11px)}
+.sign.mini{font-size:max(2.9cqw,11px);padding:.3cqw 2cqw;z-index:20}
+.fac{position:absolute;transform:translate(-50%,-100%);z-index:90;background:rgba(43,28,10,.82);border:.4cqw solid #e8b95c;border-radius:99px;color:#ffe9b0;font-weight:900;font-size:max(2.9cqw,11px);padding:1.2cqw 2.6cqw;white-space:nowrap;cursor:pointer}
+/* 이름표는 작게 보이되 누르는 영역은 약 11cqw */
+.fac::before{content:'';position:absolute;left:-1.5cqw;right:-1.5cqw;top:50%;height:11.5cqw;transform:translateY(-50%)}
+.fac b{color:#8ff07a;margin-left:.8cqw}
 #sun{position:absolute;inset:0;z-index:40;pointer-events:none;background:radial-gradient(120% 70% at 50% 0%,rgba(255,214,120,.16),transparent 55%),linear-gradient(rgba(60,40,0,0) 80%,rgba(40,26,0,.2))}
-.top{position:absolute;top:0;left:0;right:0;padding:2.4cqw;display:flex;gap:2cqw;align-items:flex-start;z-index:50;pointer-events:none}
-.top>*{pointer-events:auto}
-.lv{background:linear-gradient(#7a4a21,#54300f);border:.7cqw solid #e8b95c;border-radius:3.5cqw;color:#fff;font-weight:900;padding:1.4cqw 2.4cqw;text-align:center;box-shadow:0 3px 8px #0008;font-size:3.6cqw;line-height:1.15;min-width:19cqw}
-.lv small{display:block;font-size:2.7cqw;color:#ffe49a;white-space:nowrap}
-.pill{flex:1;display:flex;align-items:center;gap:1.6cqw;background:rgba(43,28,10,.88);border:.55cqw solid #e8b95c;border-radius:999px;color:#fff;font-weight:900;padding:1.6cqw 2cqw 1.6cqw 3cqw;box-shadow:0 3px 8px #0008;font-size:4cqw}
-.coin{width:4.6cqw;height:4.6cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe98a,#f2b62c 60%,#c9851a);border:.5cqw solid #8a5a10;flex:none}
-.gem{width:4.2cqw;height:4.2cqw;flex:none;background:linear-gradient(135deg,#bdf3ff,#35b6e8 55%,#1668a8);clip-path:polygon(50% 0,100% 35%,50% 100%,0 35%)}
-.pill .plus{margin-left:auto;background:#58b947;border-radius:50%;width:5.6cqw;height:5.6cqw;display:grid;place-items:center;font-size:4cqw}
-.iconbtn{width:10.5cqw;height:10.5cqw;border-radius:50%;border:.7cqw solid #e8b95c;background:rgba(43,28,10,.88);color:#ffe9b0;font-size:4.6cqw;font-weight:900;box-shadow:0 3px 8px #0008;cursor:pointer;font-family:inherit}
-.quest{position:absolute;top:17.5cqw;left:2.4cqw;z-index:50;background:rgba(255,243,214,.94);border:.55cqw solid #9a6a33;border-radius:3cqw;padding:1.6cqw 2.6cqw;font-weight:800;color:#5b3a17;font-size:3.2cqw;box-shadow:0 3px 8px #0006;pointer-events:none}
-.quest .bar{height:1.8cqw;background:#d8c49a;border-radius:99px;margin-top:1.2cqw;overflow:hidden}
-.quest .bar i{display:block;height:100%;width:30%;background:#6fbf4a;transition:width .4s}
-.speed{position:absolute;right:2.4cqw;top:17.5cqw;z-index:50}
-.hint{position:absolute;left:50%;bottom:31cqw;transform:translateX(-50%);z-index:49;background:rgba(20,32,15,.55);color:#fff;border-radius:999px;padding:1.2cqw 3.4cqw;font-size:3cqw;font-weight:800;pointer-events:none;white-space:nowrap;transition:opacity .6s}
-.dots{position:absolute;left:50%;bottom:24.5cqw;transform:translateX(-50%);z-index:55;display:flex;gap:2cqw;pointer-events:none}
-.dots i{width:2.6cqw;height:2.6cqw;border-radius:50%;background:rgba(255,255,255,.45);border:.4cqw solid rgba(0,0,0,.35)}
-.dots i.on{background:#ffe45e}
-.unit{position:absolute;transform:translate(-50%,-100%);cursor:pointer;will-change:left,top}
-.unit .shadow{position:absolute;left:50%;bottom:-1cqw;transform:translateX(-50%);width:80%;height:2.6cqw;border-radius:50%;background:radial-gradient(ellipse,rgba(20,35,8,.5),rgba(20,35,8,0) 70%)}
-.unit .body{position:relative;transition:transform .16s ease-out}
-.unit img{display:block;height:100%;image-rendering:pixelated;filter:sepia(.12) saturate(1.06) brightness(1.02)}
-.unit .bob{animation:bob .42s ease-in-out infinite alternate}
-.unit.idle .bob{animation-duration:1.3s}
-@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-.9cqw)}}
-.tag{position:absolute;left:50%;top:-.6cqw;transform:translate(-50%,-100%);background:rgba(43,28,10,.66);color:#fff;border-radius:999px;padding:.25cqw 1.5cqw;font-size:2.35cqw;font-weight:800;white-space:nowrap}
+/* 상단 재화 */
+.top{position:absolute;top:0;left:0;right:0;padding:calc(2cqw + var(--sat)) 2cqw 2cqw;display:flex;gap:1.6cqw;align-items:center;z-index:50}
+.lv{background:linear-gradient(#7a4a21,#54300f);border:.6cqw solid #e8b95c;border-radius:3cqw;color:#fff;font-weight:900;padding:.8cqw 1.6cqw;text-align:center;font-size:3.4cqw;line-height:1.2;min-width:21cqw;box-shadow:0 3px 8px #0008;white-space:nowrap}
+.lv small{display:block;font-size:max(2.8cqw,11px);color:#ffe49a}
+.pill{flex:1;display:flex;align-items:center;gap:1.4cqw;background:rgba(43,28,10,.88);border:.5cqw solid #e8b95c;border-radius:99px;color:#fff;font-weight:900;height:9cqw;padding:0 2.4cqw;font-size:3.6cqw;box-shadow:0 3px 8px #0008;white-space:nowrap}
+.pill.gems{flex:.7}
+.coin{display:inline-block;width:4cqw;height:4cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe98a,#f2b62c 60%,#c9851a);border:.45cqw solid #8a5a10;flex:none;vertical-align:-.6cqw}
+.gem{display:inline-block;width:3.6cqw;height:3.6cqw;flex:none;background:linear-gradient(135deg,#bdf3ff,#35b6e8 55%,#1668a8);clip-path:polygon(50% 0,100% 35%,50% 100%,0 35%);vertical-align:-.4cqw}
+.iconbtn{width:11.5cqw;height:11.5cqw;flex:none;border-radius:50%;border:.6cqw solid #e8b95c;background:rgba(43,28,10,.9);color:#ffe9b0;font-size:4.2cqw;font-weight:900;box-shadow:0 3px 8px #0008;cursor:pointer;font-family:inherit;padding:0}
+.quest{position:absolute;top:calc(15cqw + var(--sat));left:2cqw;z-index:50;background:rgba(255,243,214,.94);border:.5cqw solid #9a6a33;border-radius:2.6cqw;padding:1.2cqw 2.4cqw;font-weight:800;font-size:max(3cqw,11px);box-shadow:0 3px 8px #0006;pointer-events:none}
+.quest .bar{height:1.4cqw;background:#d8c49a;border-radius:99px;margin-top:.8cqw;overflow:hidden}
+.quest .bar i{display:block;height:100%;width:0;background:#6fbf4a;transition:width .3s}
+#speedBtn{position:absolute;right:2cqw;top:calc(15cqw + var(--sat));z-index:50;font-size:3.6cqw}
+/* 카메라 확대/축소 (월드만 확대, HUD는 그대로) */
+.zoomctl{position:absolute;right:2cqw;top:calc(29cqw + var(--sat));z-index:50;display:flex;flex-direction:column;gap:1.4cqw}
+.zoomctl .iconbtn{font-size:6cqw;line-height:1}
+.zoomctl .iconbtn:disabled{opacity:.45;cursor:default}
+#zoomReset{font-size:max(3cqw,11px);visibility:hidden}
+#zoomReset.show{visibility:visible}
+/* 유닛 */
+.unit{position:absolute;transform:translate(-50%,-100%);will-change:left,top;pointer-events:none}
+.unit .shadow{position:absolute;left:50%;bottom:-1cqw;transform:translateX(-50%);width:85%;height:2.6cqw;border-radius:50%;background:radial-gradient(ellipse,rgba(20,35,8,.55),transparent 70%)}
+.unit .body{position:relative;transition:transform .14s ease-out}
+.unit img{display:block;image-rendering:pixelated}
+.unit .bob{transform-origin:50% 100%;animation:breath 1.2s ease-in-out infinite alternate}
+.unit.walk .bob{animation:walk .5s linear infinite}
+.unit.hit .face{filter:brightness(2.4) saturate(.3)}
+.unit.stun .face{filter:grayscale(.8) brightness(1.3)}
+@keyframes breath{to{transform:scale(1.03,.96)}}
+@keyframes walk{0%,100%{transform:translateY(0) rotate(-6deg)}25%{transform:translateY(-1.4cqw) rotate(0)}50%{transform:translateY(0) rotate(6deg)}75%{transform:translateY(-1.4cqw) rotate(0)}}
+.tag{position:absolute;left:50%;top:-.4cqw;transform:translate(-50%,-100%);background:rgba(30,20,8,.72);color:#fff;border-radius:99px;padding:.2cqw 1.4cqw;font-size:max(2.5cqw,9px);font-weight:800;white-space:nowrap}
 .tag b{color:#ffd75e}
-.hp{position:absolute;left:50%;top:-4.9cqw;transform:translateX(-50%);width:8.5cqw;height:1.55cqw;background:rgba(0,0,0,.55);border:.35cqw solid rgba(255,255,255,.75);border-radius:99px;overflow:hidden}
-.hp i{display:block;height:100%;background:#69d84f;transition:width .25s}
-.unit.enemy .hp i{background:#e84c3d}
-.unit.hit img{filter:brightness(2.2) saturate(.4)}
-.unit.dead{transition:opacity .45s;opacity:0;pointer-events:none}
-.bubble{position:absolute;left:50%;top:-8.5cqw;transform:translateX(-50%);background:#fffdf4;border:.45cqw solid #9a6a33;border-radius:2.6cqw;padding:.8cqw 2cqw;font-size:2.8cqw;font-weight:900;color:#5b3a17;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}
+.tag i{font-style:normal;color:#8ff0ff}
+.hp{position:absolute;left:50%;top:-4.5cqw;transform:translateX(-50%);width:8.5cqw;height:1.3cqw;background:rgba(0,0,0,.55);border:.25cqw solid rgba(255,255,255,.75);border-radius:99px;overflow:hidden}
+.hp i{display:block;height:100%;width:100%;background:#69d84f}
+.enemy .hp i{background:#e84c3d}
+.enemy .tag{background:rgba(90,15,10,.72);font-size:max(2.3cqw,9px)}
+.boss .hp{width:20cqw;height:2cqw}
+.boss .tag{font-size:2.8cqw;color:#ffd0c8;border:.3cqw solid #ff6a55}
+.unit.dead{transition:opacity .4s;opacity:0}
+.visitor .tag{border:.4cqw solid #ffe45e}
+.bubble{position:absolute;left:50%;top:-8cqw;transform:translate(-50%,-30%);background:#fffdf4;border:.4cqw solid #9a6a33;border-radius:2.4cqw;padding:.6cqw 1.8cqw;font-size:max(2.8cqw,10px);font-weight:900;white-space:nowrap;opacity:0;transition:opacity .2s;color:#5b3a17}
 .bubble.show{opacity:1}
-.proj{position:absolute;z-index:45;width:2.2cqw;height:2.2cqw;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
-.ring{position:absolute;z-index:44;border:.8cqw solid rgba(255,220,120,.9);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);animation:ring .55s ease-out forwards}
-@keyframes ring{from{width:4cqw;height:2.4cqw;opacity:1}to{width:26cqw;height:13cqw;opacity:0}}
-.bottom{position:absolute;left:0;right:0;bottom:0;z-index:60;padding:2.4cqw 3cqw calc(3.4cqw + env(safe-area-inset-bottom));display:flex;justify-content:space-between;background:linear-gradient(transparent,rgba(16,32,15,.72) 45%)}
-.menu{width:18%;aspect-ratio:1;border-radius:50%;border:.7cqw solid #e8b95c;background:radial-gradient(circle at 35% 30%,#6b4423,#3c240e);color:#ffe9b0;font-size:5.6cqw;cursor:pointer;box-shadow:0 4px 10px #0009;position:relative;font-family:inherit}
-.menu small{position:absolute;left:50%;bottom:-.4cqw;transform:translateX(-50%);font-size:2.8cqw;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}
-.menu.on{background:radial-gradient(circle at 35% 30%,#a9742f,#6b4423);border-color:#ffe98a;box-shadow:0 0 0 1cqw rgba(255,233,138,.35),0 4px 10px #0009}
-#toast{position:absolute;left:50%;bottom:21%;transform:translateX(-50%) translateY(20px);z-index:95;background:#fff8e6;border:.7cqw solid #9a6a33;border-radius:4cqw;padding:3cqw 4cqw;font-weight:900;color:#5b3a17;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 8px 24px #0007;text-align:center;max-width:86%;font-size:3.8cqw}
+/* 이펙트 */
+.proj{position:absolute;z-index:120;width:2.6cqw;height:2.6cqw;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+.proj.arrow{width:4.5cqw;height:.9cqw;border-radius:1cqw;background:linear-gradient(90deg,#8a5a2b,#fff3c4)}
+.proj.magic{background:radial-gradient(circle,#fff,#b46bff 55%,transparent 72%);width:3.8cqw;height:3.8cqw}
+.ring{position:absolute;z-index:110;border:.8cqw solid #ffdc78;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);animation:ring .55s ease-out forwards}
+@keyframes ring{from{width:4cqw;height:2.4cqw;opacity:1}to{width:var(--w,28cqw);height:calc(var(--w,28cqw)*.55);opacity:0}}
+.slash{position:absolute;z-index:120;width:10cqw;height:1.2cqw;background:linear-gradient(90deg,transparent,#fff,#c7a6ff,transparent);pointer-events:none;animation:slash .3s ease-out forwards}
+@keyframes slash{from{transform:translate(-50%,-50%) rotate(var(--r)) scaleX(.2)}to{transform:translate(-50%,-50%) rotate(var(--r)) scaleX(1.5);opacity:0}}
+.pillar{position:absolute;z-index:115;width:10cqw;height:22cqw;transform:translate(-50%,-100%);background:linear-gradient(transparent,rgba(255,235,120,.85));border-radius:50%;pointer-events:none;animation:pillar .9s ease-out forwards}
+@keyframes pillar{from{opacity:1;transform:translate(-50%,-100%) scale(1,.3)}to{opacity:0;transform:translate(-50%,-110%) scale(.6,1.2)}}
+.pop{position:absolute;z-index:130;font-weight:900;text-shadow:0 2px 3px #000,0 0 2px #000;animation:pop 1s forwards;pointer-events:none;transform:translate(-50%,-100%);font-size:3.6cqw;color:#ffe45e;white-space:nowrap}
+.pop.dmg{color:#fff;font-size:3cqw}
+.pop.crit{color:#ff9d2e;font-size:4.4cqw}
+.pop.hurt{color:#ff7a6a;font-size:2.8cqw}
+.pop.info{color:#b8ffb0;font-size:3cqw}
+.pop.lvup{color:#fff27a;font-size:4.4cqw}
+@keyframes pop{to{transform:translate(-50%,-260%);opacity:0}}
+/* 하단 */
+.bottom{position:absolute;left:0;right:0;bottom:0;z-index:60;padding:4cqw 2.4cqw calc(2cqw + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(16,32,15,.8) 40%)}
+.zones{display:flex;justify-content:center;gap:1.6cqw;margin-bottom:2cqw}
+.zones button{border:.45cqw solid #e8b95c;background:rgba(43,28,10,.88);color:#ffe9b0;border-radius:99px;height:11cqw;min-width:27cqw;font-family:inherit;font-weight:900;font-size:3.3cqw;cursor:pointer}
+.zones button.on{background:#e8b95c;color:#3c240e}
+.navrow{display:flex;gap:1.6cqw}
+.menu{flex:1;height:13cqw;border-radius:3cqw;border:.55cqw solid #e8b95c;background:linear-gradient(#6b4423,#3c240e);color:#ffe9b0;font-size:4.6cqw;line-height:1.1;cursor:pointer;box-shadow:0 3px 8px #0009;font-family:inherit;padding:0;position:relative}
+.menu small{display:block;font-size:max(3cqw,11px);font-weight:900;color:#fff}
+.menu.on{background:linear-gradient(#a9742f,#6b4423);border-color:#ffe98a}
+.badge{position:absolute;right:-.6cqw;top:-.8cqw;width:3.4cqw;height:3.4cqw;border-radius:50%;background:#ff4b3a;border:.4cqw solid #fff;display:none}
+.badge.show{display:block}
+#toast{position:absolute;left:50%;top:calc(27cqw + var(--sat));transform:translateX(-50%) translateY(-10px);z-index:200;background:#fff8e6;border:.6cqw solid #9a6a33;border-radius:3cqw;padding:2cqw 3.4cqw;font-weight:900;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 8px 24px #0007;text-align:center;width:max-content;max-width:90%;font-size:3.2cqw}
 #toast.show{opacity:1;transform:translateX(-50%)}
-.pop{position:absolute;z-index:65;font-weight:1000;text-shadow:0 2px 3px #000;animation:pop 1.15s forwards;pointer-events:none;transform:translate(-50%,-100%);font-size:4cqw;color:#ffe45e;white-space:nowrap}
-.pop.dmg{color:#fff;font-size:3.7cqw}
-.pop.crit{color:#ff9d2e;font-size:5cqw}
-.pop.item{color:#b8ffb0;font-size:3.4cqw}
-@keyframes pop{to{transform:translate(-50%,-280%);opacity:0}}
-/* 배정 시트 */
-#sheet{position:absolute;left:3cqw;right:3cqw;bottom:26cqw;z-index:90;background:rgba(255,248,230,.98);border:.7cqw solid #9a6a33;border-radius:5cqw;padding:4cqw;box-shadow:0 10px 30px #000a;color:#5b3a17;display:none;max-height:52%;overflow:auto}
-#sheet.show{display:block}
-#sheet h3{margin:0 0 1cqw;font-size:4.6cqw}
-#sheet .sub{font-size:3.2cqw;font-weight:700;opacity:.85;margin-bottom:3cqw}
-.stat{display:flex;align-items:center;gap:2cqw;font-size:3.1cqw;font-weight:800;margin:1.4cqw 0}
+/* 패널 */
+#sheet{position:absolute;left:2.4cqw;right:2.4cqw;bottom:calc(34cqw + var(--sab));z-index:90;background:rgba(255,248,230,.98);border:.6cqw solid #9a6a33;border-radius:4cqw;box-shadow:0 10px 30px #000a;display:none;max-height:min(110cqw,calc(100% - 62cqw - var(--sat) - var(--sab)));flex-direction:column}
+#sheet.show{display:flex}
+.shead{display:flex;align-items:center;justify-content:space-between;padding:2.4cqw 3cqw 1cqw;font-size:4.2cqw;font-weight:900}
+#sbody{min-height:0;overflow-y:auto;padding:0 3cqw 3cqw;touch-action:pan-y;overscroll-behavior:contain}
+.close{width:11.5cqw;height:11.5cqw;flex:none;border-radius:50%;border:.5cqw solid #9a6a33;background:#fff;font-size:4cqw;font-weight:900;color:#5b3a17;cursor:pointer;font-family:inherit;padding:0}
+.sub{font-size:max(3.1cqw,12px);font-weight:700;opacity:.85;margin:0 0 2cqw;line-height:1.5}
+.stat{display:flex;align-items:center;gap:2cqw;font-size:max(3.1cqw,12px);font-weight:800;margin:1cqw 0}
 .stat span{width:13cqw}
-.stat .bar{flex:1;height:2.4cqw;background:#e3d2ab;border-radius:99px;overflow:hidden}
+.stat em{width:13cqw;font-style:normal;text-align:right}
+.stat .bar{flex:1;height:2.2cqw;background:#e3d2ab;border-radius:99px;overflow:hidden}
 .stat .bar i{display:block;height:100%}
-.assign{display:flex;gap:2cqw;margin-top:3.5cqw}
-.assign button{flex:1;border:.55cqw solid #9a6a33;background:#fff;border-radius:3cqw;padding:2.6cqw 1cqw;font-family:inherit;font-weight:900;font-size:3.4cqw;color:#5b3a17;cursor:pointer}
-.assign button.on{background:#6fbf4a;color:#fff;border-color:#4c8a2f}
-.row{display:flex;align-items:center;gap:2cqw;padding:2cqw 0;border-bottom:.4cqw solid #e8d9b8}
-.row .nm{flex:1;font-weight:900;font-size:3.5cqw}
-.row .nm small{display:block;font-weight:700;opacity:.75;font-size:2.8cqw}
-.row button{border:.5cqw solid #9a6a33;background:#fff;border-radius:2.4cqw;padding:1.8cqw 2.2cqw;font-family:inherit;font-weight:900;font-size:3cqw;color:#5b3a17;cursor:pointer}
-.row button.on{background:#6fbf4a;color:#fff;border-color:#4c8a2f}
-.close{position:absolute;top:3cqw;right:3cqw;width:9cqw;height:9cqw;border-radius:50%;border:.55cqw solid #9a6a33;background:#fff;font-size:4.4cqw;font-weight:900;color:#5b3a17;cursor:pointer;font-family:inherit}
+.btns{display:flex;gap:1.6cqw;margin-top:2cqw}
+.btns button{flex:1}
+.b{border:.45cqw solid #9a6a33;background:#fff;border-radius:2.4cqw;min-height:11.5cqw;padding:1cqw 2cqw;font-family:inherit;font-weight:900;font-size:max(3.2cqw,12px);color:#5b3a17;cursor:pointer}
+.b.on{background:#6fbf4a;color:#fff;border-color:#4c8a2f}
+.b.gold{background:linear-gradient(#ffe27a,#f2b62c);border-color:#a8740f}
+.b.off{opacity:.45}
+.row{display:flex;align-items:center;gap:1.6cqw;padding:1.8cqw 0;border-bottom:.35cqw solid #e8d9b8}
+.row .nm{flex:1;font-weight:900;font-size:max(3.4cqw,13px);min-width:0;min-height:11cqw}
+.row .nm small{display:block;font-weight:700;opacity:.8;font-size:max(2.9cqw,11px);line-height:1.45}
+.row .b{flex:none;min-width:11.5cqw}
+.grade{display:inline-block;border-radius:99px;padding:0 1.6cqw;font-size:max(2.8cqw,11px);background:#3b2a14;margin-right:1cqw}
+/* 갓 등급: 빨강 + 금빛 */
+.grade.g5{background:linear-gradient(#7a1408,#3d0904);box-shadow:0 0 0 .35cqw #ffd54a,0 0 1.6cqw #ffb300}
+.g5t{text-shadow:0 0 .5cqw #ffd54a,0 0 1.2cqw #ffb300}
+.slot.g5,.portrait.g5{box-shadow:0 0 0 .5cqw #ffd54a,0 0 2cqw #ffb300}
+/* 건물 배치 모드 */
+.pad{position:absolute;display:none;align-items:center;justify-content:center;border:.7cqw dashed #fff3c4;background:rgba(40,28,10,.28);color:#fff;font-weight:900;font-size:max(3.2cqw,12px);text-shadow:0 1px 3px #000}
+#stage.editing .pad{display:flex}
+#stage.editing .lot.sel{box-shadow:0 0 0 1.1cqw #ffe45e,0 0 4cqw #ffe45e}
+#stage.editing .lot.drag{z-index:95;opacity:.85}
+#stage.editing .fac.drag{z-index:96}
+#stage.editing #units,#stage.editing #fx{opacity:.2}
+#stage.editing .top,#stage.editing .quest,#stage.editing #speedBtn,#stage.editing .zoomctl,#stage.editing .bottom{display:none}
+#editBar{position:absolute;left:2.4cqw;right:2.4cqw;bottom:calc(2cqw + var(--sab));z-index:70;display:none;background:rgba(255,248,230,.98);border:.6cqw solid #9a6a33;border-radius:4cqw;padding:2cqw 3cqw;text-align:center;box-shadow:0 10px 30px #000a}
+#editBar .sub{margin:0}
+#stage.editing #editBar{display:block}
+/* 캐릭터 정보 창: 화면 전체를 써서 한 번에 보기 */
+#sheet.full{top:calc(2cqw + var(--sat));bottom:calc(2cqw + var(--sab));left:2cqw;right:2cqw;max-height:none;z-index:150}
+#sheet.full .shead{padding:1.6cqw 2.4cqw .6cqw}
+#sheet.full #sbody{flex:1;display:flex;flex-direction:column;gap:1.4cqw;padding:0 2.4cqw 2.4cqw;overflow:hidden}
+#sheet.full .btns{margin:0;flex:none}
+#sheet.full .stat{margin:.4cqw 0;line-height:1.25}
+#sheet.full .stat span{width:15cqw}
+/* 위: 장비 3칸 */
+.slots{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:1.4cqw;text-align:center}
+.slot{min-width:0;border:.5cqw solid;border-radius:2cqw;background:#3b2a14;color:#ffe9b0;padding:1cqw .6cqw;font-size:max(2.7cqw,10px);font-weight:700;line-height:1.3}
+.slot i{font-style:normal;display:flex;margin:0 auto .6cqw;width:9cqw;height:9cqw;align-items:center;justify-content:center;background:#fff3d6;border-radius:1.4cqw;font-size:5.4cqw}
+.slot b{display:block;font-size:max(3cqw,11px);color:#fff;white-space:nowrap}
+.slot.empty{border-style:dashed}
+.slot.empty i{opacity:.45}
+/* 가운데: 캐릭터 (남는 높이를 모두 사용) */
+.portrait{flex:1;min-height:0;position:relative;border:.8cqw solid;border-radius:2cqw;background:linear-gradient(#bfe6ff 0 72%,#86b954 72%)}
+.portrait img{position:absolute;left:5%;width:90%;bottom:7%;height:86%;object-fit:contain;object-position:50% 100%;image-rendering:pixelated}
+.who{flex:none;text-align:center;font-size:max(3cqw,11px);font-weight:800;line-height:1.4}
+.who .big{font-size:4.4cqw;font-weight:900;margin-right:1.4cqw}
+/* 아래: 탭 */
+.tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw}
+.tabbody{flex:none;height:44cqw;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:1cqw;background:#fff8e6;border:.4cqw solid #d8c49a;border-radius:2cqw;padding:1.4cqw 1.8cqw;font-size:max(3cqw,11px);font-weight:800;line-height:1.4}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1cqw;text-align:center}
+.stats div,.money div{background:#f1e1bb;border-radius:1.6cqw;padding:.6cqw .4cqw;font-size:max(2.8cqw,10px);font-weight:700}
+.money b,.stats b{display:block;font-size:max(3.4cqw,12px)}
+.money{display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw;text-align:center}
+.bag{display:grid;grid-template-columns:repeat(9,1fr);gap:.8cqw}
+.bag i{font-style:normal;height:7.4cqw;display:flex;align-items:center;justify-content:center;border-radius:1.2cqw;border:.35cqw solid #c9ac74;background:#f1e1bb;font-size:4cqw}
+/* 저장 실패 경고 */
+#saveWarn{position:absolute;left:2cqw;top:calc(27cqw + var(--sat));z-index:55;display:none;min-height:11cqw;border:.5cqw solid #fff;border-radius:2.6cqw;background:#c0392b;color:#fff;font-family:inherit;font-weight:900;font-size:max(3cqw,12px);padding:1cqw 2.6cqw;cursor:pointer}
+#saveWarn.show{display:block}
+/* 가로 모드(터치 기기) 회전 안내 */
+#rotate{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;text-align:center;background:#14220f;color:#ffe9b0;font-size:20px;font-weight:900;line-height:1.7;padding:24px}
+@media (orientation:landscape) and (pointer:coarse) and (max-height:600px){#rotate{display:flex}}
 </style></head><body>
 <main id="stage">
-<div id="world">
- <img class="panel" id="bgLeft" src="assets-v2/hunt-bg.webp" alt="왼쪽 숲 사냥터">
- <img class="panel" id="bgVillage" src="assets-v2/village-bg.webp" alt="숲속 동물 헌터 마을">
- <img class="panel" id="bgRight" src="assets-v2/hunt-bg.webp" alt="오른쪽 깊은 숲 사냥터">
- <div class="gate" style="left:33.333%"></div>
- <div class="gate" style="left:66.666%"></div>
- <div class="sign" style="left:16.666%;top:15%">🌲 숲 사냥터<small>권장 Lv.1~10 · 헌터 <span id="cntLeft">0</span>마리</small></div>
- <div class="sign" style="left:50%;top:15%">🏡 동물 헌터 마을<small>여관 · 상점 · 대장간</small></div>
- <div class="sign" style="left:83.333%;top:15%">🌲 깊은 숲<small>권장 Lv.10~20 · 헌터 <span id="cntRight">0</span>마리</small></div>
- <div id="facs"></div>
- <div id="units"></div><div id="fx"></div>
-</div>
+<div id="shaker"><div id="world">
+ <div class="area wild" style="left:0"></div>
+ <div class="area town" style="left:33.3333%"></div>
+ <div class="area wild deep" style="left:66.6666%"></div>
+ <div class="zone hunt"></div>
+ <div class="zone hunt deep" style="left:68.3333%"></div>
+ <div id="town"></div>
+ <div class="wall" style="left:33.333%;top:0;height:51%"></div><div class="wall" style="left:33.333%;top:63%;height:37%"></div>
+ <div class="wall" style="left:66.666%;top:0;height:51%"></div><div class="wall" style="left:66.666%;top:63%;height:37%"></div>
+ <div class="sign" style="left:16.666%;top:15.5%">🌲 숲 사냥터<small>권장 Lv.1~10 · 헌터 <span id="cntLeft">0</span></small><small id="bossLeft"></small></div>
+ <div class="sign" style="left:83.333%;top:15.5%">🌑 깊은 숲<small>권장 Lv.10~20 · 헌터 <span id="cntRight">0</span></small><small id="bossRight"></small></div>
+ <div id="facs"></div><div id="units"></div><div id="fx"></div>
+</div></div>
 <div id="sun"></div>
 <div class="top">
- <div class="lv"><span id="placeName">마을</span><small id="placeLv">Lv.12</small></div>
- <div class="pill"><span class="coin"></span><span id="gold">12,480</span><span class="plus">+</span></div>
- <div class="pill"><span class="gem"></span><span>320</span><span class="plus">+</span></div>
- <button class="iconbtn" onclick="toast('새 우편이 도착했어요!')">✉</button>
+ <div class="lv"><span id="placeName">마을</span><small id="placeLv">마을 Lv.1</small></div>
+ <div class="pill"><span class="coin"></span><span id="gold">0</span></div>
+ <div class="pill gems"><span class="gem"></span><span id="gems">0</span></div>
+ <button class="iconbtn" data-act="open" data-arg="settings" aria-label="설정">⚙</button>
 </div>
-<div class="quest"><span id="questText">오늘의 사냥 3 / 10</span><div class="bar"><i id="questBar"></i></div></div>
-<button class="iconbtn speed" id="speedBtn" onclick="toggleSpeed()">▶</button>
-<div class="hint" id="hint">← 화면을 끌어서 마을과 사냥터를 둘러보세요 →</div>
-<div class="dots"><i id="dot0"></i><i id="dot1" class="on"></i><i id="dot2"></i></div>
+<div class="quest"><span id="questText"></span><div class="bar"><i id="questBar"></i></div></div>
+<button class="iconbtn" id="speedBtn" data-act="speed">1×</button>
+<div class="zoomctl">
+ <button class="iconbtn" id="zoomIn" data-act="zoom" data-arg="in" aria-label="확대">+</button>
+ <button class="iconbtn" id="zoomOut" data-act="zoom" data-arg="out" aria-label="축소">−</button>
+ <button class="iconbtn" id="zoomReset" data-act="zoom" data-arg="reset" aria-label="원래 크기"></button>
+</div>
 <div id="sheet"></div>
+<div id="editBar"><div class="sub" id="editMsg"></div><div class="btns"><button class="b" data-act="editCancel">취소</button><button class="b" data-act="editDefault">기본 배치</button><button class="b gold" data-act="editDone">완료</button></div></div>
 <div id="toast"></div>
+<button id="saveWarn" data-act="open" data-arg="settings">⚠ 저장 안 됨 · 눌러서 확인</button>
 <nav class="bottom">
- <button class="menu" id="menuLeft" onclick="goCam(0)">🌲<small>왼쪽 숲</small></button>
- <button class="menu on" id="menuVillage" onclick="goCam(100)">⌂<small>마을</small></button>
- <button class="menu" id="menuRight" onclick="goCam(200)">🌲<small>깊은 숲</small></button>
- <button class="menu" onclick="openList()">🧭<small>배치</small></button>
- <button class="menu" onclick="toast('설정')">⚙<small>설정</small></button>
+ <div class="zones">
+  <button id="z0" data-act="cam" data-arg="0">◀ 숲</button>
+  <button id="z1" data-act="cam" data-arg="100">마을</button>
+  <button id="z2" data-act="cam" data-arg="200">깊은 숲 ▶</button>
+ </div>
+ <div class="navrow">
+  <button class="menu" data-act="village">🏡<small>마을</small></button>
+  <button class="menu" data-act="field">⚔️<small>사냥터</small></button>
+  <button class="menu" data-act="open" data-arg="list">🧭<small>배치</small><i class="badge" id="listBadge"></i></button>
+  <button class="menu" data-act="open" data-arg="build">🔨<small>건물</small></button>
+  <button class="menu" data-act="open" data-arg="shop">🛒<small>상점</small><i class="badge" id="shopBadge"></i></button>
+ </div>
 </nav>
 </main>
+<div id="rotate">📱↻<br>세로로 돌려 주세요<br>이 게임은 세로 화면 전용이에요</div>
 <script>
-const stage=document.getElementById('stage'),world=document.getElementById('world'),
-unitsEl=document.getElementById('units'),fx=document.getElementById('fx'),sheet=document.getElementById('sheet');
-/* ---------- 시설 (마을 패널 100~200 안) ---------- */
-const FAC={
- shop:{name:'상점',x:182,y:54,icon:'🛒'},
- forge:{name:'대장간',x:190,y:42,icon:'⚒'},
- inn:{name:'여관',x:172,y:36,icon:'🛏'},
- food:{name:'식당',x:116,y:52,icon:'🍰'},
- hospital:{name:'병원',x:185,y:84,icon:'💊'},
- plaza:{name:'광장',x:150,y:64,icon:'⛲'}};
-for(const k in FAC){const f=FAC[k],d=document.createElement('div');d.className='fac';
- d.textContent=f.icon+' '+f.name;d.style.left=(f.x/3)+'%';d.style.top=(f.y-4)+'%';
- document.getElementById('facs').appendChild(d);}
-/* ---------- 헌터 5종 직업 × 여러 개체 ---------- */
-const species={
- cat:{job:'도적',h:8,atk:'melee',range:6,skill:'그림자 베기'},
- dog:{job:'기사',h:7.8,atk:'melee',range:6,skill:'방패 돌진'},
- hamster:{job:'마법사',h:6,atk:'magic',range:17,skill:'별빛 폭발'},
- rabbit:{job:'궁수',h:8.2,atk:'arrow',range:18,skill:'다중 사격'},
- bear:{job:'버서커',h:8.8,atk:'melee',range:6.5,skill:'대지 강타'}};
-const roster=[
- ['cat','초코',15,'left'],['cat','몽이',11,'right'],['cat','나비',8,'left'],
- ['dog','바둑',12,'left'],['dog','콩이',14,'right'],['dog','해피',7,'village'],
- ['hamster','뽀송',9,'left'],['hamster','모찌',13,'right'],
- ['rabbit','토토',18,'right'],['rabbit','루루',10,'left'],
- ['bear','곰돌',6,'village'],['bear','밤톨',16,'right']];
-const enemyKinds=[['wolf','늑대',8],['fox','여우',7.3],['boar','멧돼지',7.8],['snake','뱀',6.8]];
-const lootNames=['고기','가죽','열매','뼈','깃털'];
-let gold=12480,kills=3,speed=1;
+'use strict';
+const $=id=>document.getElementById(id);
+const stage=$('stage'),shaker=$('shaker'),world=$('world'),unitsEl=$('units'),fx=$('fx'),sheet=$('sheet');
 const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.random()*a.length|0];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dist=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*1.7);
-function makeUnit(id,name,h,lv,enemy,tint){
- const el=document.createElement('div');el.className='unit'+(enemy?' enemy':'');
- el.innerHTML=`<div class="shadow"></div><div class="bubble"></div><div class="tag">${enemy?name:`<b>Lv.${lv}</b> ${name}`}</div><div class="hp"><i></i></div><div class="body"><div class="bob"><img src="assets-v2/${id}.png" alt="${name}" style="height:${h}cqw${tint?`;filter:hue-rotate(${tint}deg) sepia(.12) saturate(1.1)`:''}"></div></div>`;
+const fmt=n=>{n=Math.floor(n);return n>=1e8?(n/1e8).toFixed(1)+'억':n>=1e5?(n/1e4).toFixed(1)+'만':n.toLocaleString();};
+
+/* ---------- 상수 ---------- */
+const SAVE_KEY='animalHunterVillage_v1';
+const REBIRTH_LV=30;            // 환생 레벨 (테스트 가능하게 30)
+const OFFLINE_CAP=8*3600;       // 오프라인 보상 상한(초)
+const BAK_KEY=SAVE_KEY+'_backup',CORRUPT_KEY=SAVE_KEY+'_corrupt';
+const TRADE_FEE=.35;            // 거래소 수수료: 판매액에서 차감
+const PROTECT_LV=5;             // 이 레벨 이하는 신규 헌터 보호
+const SPECIES={
+ cat:{animal:'고양이',job:'도적',h:10.5,hp:.9,atk:1,cd:.85,range:7,crit:.3,def:0,skill:'그림자 베기',desc:'적 뒤로 순간이동해 3연속 베기'},
+ dog:{animal:'강아지',job:'기사',h:10.5,hp:1.35,atk:.95,cd:1.15,range:7,crit:.12,def:.35,skill:'방패 돌진',desc:'돌진해 주변 적 기절 + 자가 회복'},
+ hamster:{animal:'햄스터',job:'마법사',h:8.4,hp:.8,atk:1.15,cd:1.35,range:19,crit:.15,def:0,skill:'별빛 폭발',desc:'넓은 범위를 폭발시키는 마법'},
+ rabbit:{animal:'토끼',job:'궁수',h:11.2,hp:.85,atk:.95,cd:1,range:22,crit:.22,def:0,skill:'다중 사격',desc:'화살 4발을 여러 적에게 발사'},
+ bear:{animal:'곰',job:'버서커',h:11.6,hp:1.25,atk:1.2,cd:1.3,range:7.5,crit:.18,def:.15,skill:'대지 강타',desc:'주변을 내려침, 체력이 낮으면 광폭화'}};
+const SKILL_CD=[6.5,9.5];       // 스킬 재사용 대기(초) 범위
+// 저장 데이터의 grade 는 이 배열의 번호. 예전 5단계 0~4 는 같은 번호로 이어짐
+// (노말→노말, 레어→레어, 슈페리어→유니크, 히로익→에픽, 레전더리→레전드). 갓(5)은 신규
+const GRADES=[
+ {name:'노말',color:'#e8e8e2',mult:1,cost:200},
+ {name:'레어',color:'#6cc4ff',mult:1.2,cost:600},
+ {name:'유니크',color:'#85ea6c',mult:1.45,cost:1800},
+ {name:'에픽',color:'#d19bff',mult:1.8,cost:5000},
+ {name:'레전드',color:'#ffa02e',mult:2.3,cost:14000},
+ {name:'갓',color:'#ff5a48',mult:3,cost:45000}];
+// 등장 확률(%) — 등급 순서대로, 합계 100
+const ODDS={visit:[58,26,10.5,4,1.3,.2],special:[0,54,29,12.5,4,.5]};
+const gradeCls=g=>g===5?' g5':'';
+const oddsText=t=>t.map((p,i)=>p?`${GRADES[i].name} ${p}%`:'').filter(Boolean).join(' · ');
+const NAMES={cat:['초코','나비','몽이','치즈','까미','살구','레오'],dog:['바둑','콩이','해피','두부','보리','뭉치','장군'],
+ hamster:['뽀송','모찌','햄찌','도토','쿠키','깨비','콩알'],rabbit:['토토','루루','당근','솜이','봄이','달이','하늘'],
+ bear:['곰돌','밤톨','우직','꿀이','태산','호두','바위']};
+/* 건물: crop=마을 그림에서 잘라 쓸 [x,y,폭]. x,y(출입 지점)·px,py(부지)는 배치(applyLayout)가 채움 */
+const FAC={
+ trade:{name:'거래소',icon:'💰',crop:[400,520,320],base:150,desc:l=>`전리품 시세 +${(l-1)*12}% · 가방 ${bagCap(l)}칸`},
+ food:{name:'식당',icon:'🍲',crop:[0,422,270],base:120,desc:l=>`식사 ${facTime(l).toFixed(1)}초 · 포만감 소모 -${Math.round((1-drainMul(l))*100)}%`},
+ hospital:{name:'병원',icon:'💊',crop:[0,160,280],base:140,desc:l=>`치료 ${facTime(l).toFixed(1)}초 · 헌터 최대 체력 +${(l-1)*4}%`},
+ inn:{name:'여관',icon:'🛏',crop:[300,40,420],base:140,desc:l=>`숙박 ${facTime(l).toFixed(1)}초 · 스태미나 소모 -${Math.round((1-drainMul(l))*100)}%`},
+ forge:{name:'대장간',icon:'⚒',crop:[430,305,290],base:220,desc:l=>`장비 최대 +${l*3} (강화당 공격 +6%)`},
+ tavern:{name:'주점',icon:'🍺',crop:[120,45,290],base:130,desc:l=>`기분 회복 · 경험치 +${(l-1)*5}%`}};
+const PLAZA={x:150,y:57},GUILD={x:150,y:81};
+const LOT={w:40,h:11.2};        // 부지 크기 (마을 %, 화면 %)
+// 부지 8칸 [px,py] (2열 x 4줄). 건물 6채 + 빈 부지 2칸
+const SLOTS=[16,28,40,65.5].flatMap(py=>[[4,py],[56,py]]);
+const DEFAULT_LAYOUT={hospital:0,inn:1,food:2,tavern:3,trade:6,forge:7};
+function fixLayout(l){
+ const v=Object.keys(DEFAULT_LAYOUT).map(k=>l&&l[k]);
+ const ok=v.every(i=>Number.isInteger(i)&&i>=0&&i<SLOTS.length)&&new Set(v).size===v.length;
+ return {...(ok?l:DEFAULT_LAYOUT)};
+}
+const GATE_Y=57;                // 마을 출입문 높이
+const FIELD={left:{min:11,max:89,lv:'1~10'},right:{min:211,max:289,lv:'10~20'}};
+const YMIN=30,YMAX=77;
+/* 적 종류: [스프라이트, 이름, 레벨, 크기, 색 필터, 체력배수, 공격배수] */
+const FOES={
+ left:[['fox','새끼 여우',1,7.5,'brightness(1.15)',.8,.8],['snake','풀뱀',2,7.8,'',.9,.9],['wolf','회색 늑대',4,10,'',1,1],
+  ['fox','붉은 여우',5,9.6,'hue-rotate(-18deg) saturate(1.5)',1,1.1],['boar','멧돼지',7,10.6,'sepia(.7) saturate(1.6) brightness(1.3)',1.4,.9],
+  ['snake','보라 독사',8,9,'hue-rotate(170deg)',.9,1.35],['wolf','굶주린 늑대',10,10.6,'sepia(.8) saturate(1.8)',1.05,1.2]],
+ right:[['fox','서리 여우',10,10,'hue-rotate(180deg) brightness(1.15)',.95,1],['wolf','그림자 늑대',12,11,'brightness(.55) sepia(1) hue-rotate(220deg) saturate(2.4)',1.1,1.15],
+  ['snake','맹독 구렁이',13,10.6,'hue-rotate(75deg) saturate(1.6)',1.1,1.2],['boar','강철 멧돼지',15,11.6,'grayscale(1) brightness(1.7)',1.6,.95],
+  ['fox','그림자 여우',16,10,'brightness(.5) hue-rotate(250deg) saturate(2)',.9,1.3],['wolf','핏빛 늑대',18,11.6,'sepia(1) saturate(4) hue-rotate(-45deg) brightness(.9)',1.15,1.3],
+  ['snake','고대 비단뱀',20,13,'sepia(1) saturate(3) brightness(1.1)',1.5,1.15]]};
+const BOSSES={
+ left:[['boar','숲의 폭군 멧돼지',8,20,'sepia(1) saturate(3) hue-rotate(-30deg)'],['wolf','우두머리 흰늑대',9,20,'grayscale(1) brightness(1.6)']],
+ right:[['wolf','어둠의 늑대왕',19,22,'brightness(.45) sepia(1) saturate(5) hue-rotate(230deg)'],['snake','천년 이무기',20,22,'hue-rotate(130deg) saturate(2)']]};
+const DIFF=['쉬움','보통','어려움','매우 어려움','지옥','악몽'];
+const LEFT_FACING={wolf:1,fox:1,boar:1,snake:1}; // 원본이 왼쪽을 보는 스프라이트
+
+/* ---------- 상태 ---------- */
+let S;                 // 저장되는 데이터
+let heroes=[],enemies=[],timers=[],projs=[],visitor=null;
+let visitorT=8,uidSeq=1,noSave=false;
+const boss={left:{t:50,u:null,n:0},right:{t:80,u:null,n:0}};
+
+const newState=()=>({gold:500,gems:100,kills:0,quest:{n:0,goal:10,done:0},speed:1,auto:false,
+ b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,visitor:null,t:Date.now()});
+
+/* ---------- 계산식 ---------- */
+function bagCap(l){return 7+Math.floor(l/2);}
+function facTime(l){return Math.max(.6,1.9-(l-1)*.08);}
+function drainMul(l){return Math.max(.45,1-(l-1)*.045);}
+const villageLv=()=>1+Math.floor((Object.values(S.b).reduce((a,b)=>a+b,0)-6)/3);
+const heroCap=()=>Math.min(20,7+villageLv());
+const totalReb=()=>S.heroes.reduce((a,h)=>a+h.reb,0);
+// 난이도: 환생 상위 5명의 평균(빈자리는 0). 한 번 오른 단계는 S.tier에 남아 방출해도 안 내려감
+const teamReb=()=>S.heroes.map(h=>h.reb).sort((a,b)=>b-a).slice(0,5).reduce((a,b)=>a+b,0)/5;
+const syncTier=()=>{S.tier=Math.max(S.tier||0,Math.floor(teamReb()));};
+const tier=()=>S.tier;
+const isProtected=d=>d.lv<=PROTECT_LV;
+const powerLv=d=>d.lv+Math.min(d.reb*3,10); // 사냥 대상 선정용 실효 레벨
+const tierName=()=>{const t=tier();return t<DIFF.length?DIFF[t]:DIFF[DIFF.length-1]+'+'+(t-DIFF.length+1);};
+const rewardMul=()=>1+tier()*.6;
+const need=lv=>Math.round(18*Math.pow(lv,1.4));
+const feeOf=key=>Math.round(FEES[key]*(1+(S.b[key]-1)*.35)*rewardMul());
+const tradeGross=d=>Math.round(d.lootV*(1+(S.b.trade-1)*.12));
+const forgeCost=d=>Math.round(60*Math.pow(1.3,d.gear));
+// 사냥 목표 보상: 증가폭이 점점 줄고, 난이도 배율도 최대 3배 (상한 1,200)
+const questReward=()=>Math.round((100+300*(1-Math.pow(.85,S.quest.done)))*Math.min(3,rewardMul()));
+const upCost=k=>Math.round(FAC[k].base*Math.pow(1.65,S.b[k]-1));
+const statMul=d=>GRADES[d.grade].mult*(1+d.reb*.35);
+const atkOf=d=>15*SPECIES[d.sp].atk*statMul(d)*(1+(d.lv-1)*.13)*(1+d.gear*.06)*(.8+d.mood/400);
+const maxHpOf=d=>Math.round(140*SPECIES[d.sp].hp*statMul(d)*(1+(d.lv-1)*.11)*(1+d.gear*.03)*(1+(S.b.hospital-1)*.04));
+
+/* ---------- 게임 시간 타이머 (배속에도 정확) ---------- */
+const after=(sec,fn)=>timers.push({t:sec,fn});
+
+/* ---------- 유닛 DOM ---------- */
+function makeUnit(sprite,h,filter,cls){
+ const el=document.createElement('div');el.className='unit '+cls;
+ el.innerHTML=`<div class="shadow"></div><div class="tag"></div><div class="hp"><i></i></div><div class="bubble"></div><div class="body"><div class="bob"><div class="face"><img src="assets-v2/${sprite}.png" alt="" draggable="false" style="height:${h}cqw;filter:${filter||'none'}"></div></div></div>`;
  unitsEl.appendChild(el);
- return {el,body:el.querySelector('.body'),img:el.querySelector('img'),
-  hpBar:el.querySelector('.hp i'),bubbleEl:el.querySelector('.bubble'),
-  id,name,lv,x:150,y:64,tx:150,ty:64,enemy:!!enemy,hp:100,maxHp:100,
-  wait:0,cd:rnd(.2,1),skillCd:rnd(4,10),bubbleT:0};
+ const q=s=>el.querySelector(s);
+ return {el,sprite,h,body:q('.body'),face:q('.face'),tagEl:q('.tag'),hpBar:q('.hp i'),hpBox:q('.hp'),bubbleEl:q('.bubble'),
+  x:150,y:64,tx:150,ty:64,bubbleT:0,walking:false,flip:false};
 }
-const heroes=roster.map(([sp,name,lv,assign],i)=>{
- const s=species[sp],u=makeUnit(sp,name,s.h,lv,false,i%3?0:24);
- Object.assign(u,{sp,job:s.job,atk:s.atk,range:s.range,skill:s.skill,assign,
-  state:'wander',queue:[],satiety:rnd(55,100),stamina:rnd(55,100),mood:rnd(60,100),
-  loot:0,speed:rnd(11,14),target:null});
- /* 처음부터 순환이 보이게 흩어 놓기 */
- if(i%3===2){const f=[FAC.shop,FAC.inn,FAC.food,FAC.forge][i%4];u.x=f.x+rnd(-4,4);u.y=f.y;u.state='facility';u.fac=Object.keys(FAC).find(k=>FAC[k]===f);u.wait=rnd(.5,2);u.loot=3;}
- else if(assign==='left'){u.x=rnd(20,80);u.y=rnd(38,78);u.state='hunt';}
- else if(assign==='right'){u.x=rnd(220,280);u.y=rnd(38,78);u.state='hunt';}
- else{u.x=rnd(125,175);u.y=rnd(45,75);u.state='wander';}
- u.tx=u.x;u.ty=u.y;u.maxHp=u.hp=120+lv*14;
- u.el.addEventListener('pointerup',e=>{if(!dragMoved)openHunter(u);});
- return u;
-});
-const enemies=[];
-for(const side of ['left','right'])for(let i=0;i<7;i++){
- const [id,name,h]=enemyKinds[i%4];
- const u=makeUnit(id,(side==='right'?'그림자 ':'')+name,h,0,true,side==='right'?-30:0);
- u.side=side;u.x=(side==='left'?rnd(12,88):rnd(212,288));u.y=rnd(34,82);
- u.tx=u.x;u.ty=u.y;u.speed=rnd(3,5);
- u.maxHp=u.hp=side==='right'?rnd(320,460):rnd(150,240);
- u.atkPow=side==='right'?rnd(7,11):rnd(4,7);u.respawn=0;
- enemies.push(u);
+function setFacing(u,dx){
+ if(Math.abs(dx)<.05)return;
+ const flip=LEFT_FACING[u.sprite]?dx>0:dx<0;
+ if(flip!==u.flip){u.flip=flip;u.face.style.transform=flip?'scaleX(-1)':'';}
 }
-function place(u){u.el.style.left=(u.x/3)+'%';u.el.style.top=u.y+'%';u.el.style.zIndex=Math.round(u.y);
- u.hpBar.style.width=clamp(u.hp/u.maxHp*100,0,100)+'%';}
-function bubble(u,text,sec=2.2){u.bubbleEl.textContent=text;u.bubbleEl.classList.add('show');u.bubbleT=sec;}
-function pop(u,text,cls=''){const p=document.createElement('div');p.className='pop '+cls;p.textContent=text;
- p.style.left=(u.x/3)+'%';p.style.top=(u.y-7)+'%';fx.appendChild(p);setTimeout(()=>p.remove(),1150);}
-function addGold(n,u){gold+=n;document.getElementById('gold').textContent=gold.toLocaleString();
- if(u)pop(u,(n>0?'+':'')+n+' 골드');}
-let toastTimer;
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
- clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200);}
-function toggleSpeed(){speed=speed===1?2:1;document.getElementById('speedBtn').textContent=speed===1?'▶':'⏩';
- toast(speed===2?'2배속!':'1배속');}
-/* ---------- 카메라 드래그 ---------- */
-let cam=100,camTarget=null,dragging=false,dragMoved=false,dragStartX=0,camStart=100;
-const params=new URLSearchParams(location.search);
-if(params.get('cam')==='left')cam=0; if(params.get('cam')==='right')cam=200;
-function applyCam(){const w=stage.clientWidth;world.style.transform=`translateX(${-cam/100*w}px)`;
- const idx=cam<50?0:cam<150?1:2;
- ['menuLeft','menuVillage','menuRight'].forEach((id,i)=>document.getElementById(id).classList.toggle('on',i===idx));
- [0,1,2].forEach(i=>document.getElementById('dot'+i).classList.toggle('on',i===idx));
- document.getElementById('placeName').textContent=['숲 사냥터','마을','깊은 숲'][idx];
- document.getElementById('placeLv').textContent=['권장 Lv.1~10','Lv.12','권장 Lv.10~20'][idx];}
-function goCam(c){camTarget=c;document.getElementById('hint').style.opacity=0;}
-stage.addEventListener('pointerdown',e=>{
- if(e.target.closest('button')||e.target.closest('#sheet'))return;
- dragging=true;dragMoved=false;dragStartX=e.clientX;camStart=cam;camTarget=null;
- stage.classList.add('dragging');stage.setPointerCapture(e.pointerId);});
-stage.addEventListener('pointermove',e=>{
- if(!dragging)return;const dx=e.clientX-dragStartX;
- if(Math.abs(dx)>7){dragMoved=true;document.getElementById('hint').style.opacity=0;}
- cam=clamp(camStart-dx/stage.clientWidth*100,0,200);applyCam();});
-const endDrag=()=>{dragging=false;stage.classList.remove('dragging');
- setTimeout(()=>dragMoved=false,60);};
-stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
-/* ---------- 배정 UI ---------- */
-const assignName={left:'🌲 숲 사냥터',village:'🏡 마을 대기',right:'🌲 깊은 숲'};
-function setAssign(u,a){u.assign=a;u.target=null;
- if(a==='village'){u.state='wander';bubble(u,'마을에서 쉴게!');}
- else{u.state='toField';bubble(u,a==='left'?'숲 사냥터로 출발!':'깊은 숲으로 출발!');}
- updateCounts();}
-function updateCounts(){
- document.getElementById('cntLeft').textContent=heroes.filter(u=>u.assign==='left').length;
- document.getElementById('cntRight').textContent=heroes.filter(u=>u.assign==='right').length;}
-function assignBtns(u){return `<div class="assign">${['left','village','right'].map(a=>
- `<button class="${u.assign===a?'on':''}" onclick="assignFromSheet('${u.name}','${a}')">${assignName[a]}</button>`).join('')}</div>`;}
-window.assignFromSheet=(name,a)=>{const u=heroes.find(h=>h.name===name);setAssign(u,a);
- toast(`${name} → ${assignName[a]}`);if(sheet.dataset.mode==='list')openList();else openHunter(u);};
-function openHunter(u){sheet.dataset.mode='one';
- const bar=(label,v,color)=>`<div class="stat"><span>${label}</span><div class="bar"><i style="width:${clamp(v,0,100)}%;background:${color}"></i></div>${Math.round(v)}</div>`;
- sheet.innerHTML=`<button class="close" onclick="closeSheet()">×</button>
- <h3>Lv.${u.lv} ${u.name} <small>(${u.id==='cat'?'고양이':u.id==='dog'?'강아지':u.id==='hamster'?'햄스터':u.id==='rabbit'?'토끼':'곰'} ${u.job})</small></h3>
- <div class="sub">스킬: ${u.skill} · 지금: ${assignName[u.assign]} · 전리품 ${u.loot}개</div>
- ${bar('체력',u.hp/u.maxHp*100,'#69d84f')}${bar('포만감',u.satiety,'#f2b62c')}
- ${bar('기분',u.mood,'#ff9ecb')}${bar('스태미나',u.stamina,'#6ec6ff')}
- <div class="sub" style="margin-top:3cqw">어느 사냥터로 보낼까요?</div>${assignBtns(u)}`;
- sheet.classList.add('show');}
-function openList(){sheet.dataset.mode='list';
- sheet.innerHTML=`<button class="close" onclick="closeSheet()">×</button>
- <h3>헌터 배치</h3><div class="sub">헌터마다 보낼 사냥터를 정해주세요. 배고프거나 지치면 알아서 마을로 돌아와 먹고 쉬고 다시 나갑니다.</div>`+
- heroes.map(u=>`<div class="row"><div class="nm">Lv.${u.lv} ${u.name}<small>${u.job} · ${assignName[u.assign]}</small></div>
- ${['left','village','right'].map(a=>`<button class="${u.assign===a?'on':''}" onclick="assignFromSheet('${u.name}','${a}')">${a==='left'?'숲':a==='village'?'마을':'깊은숲'}</button>`).join('')}</div>`).join('');
- sheet.classList.add('show');}
-window.closeSheet=()=>sheet.classList.remove('show');
-/* ---------- 이동 ---------- */
+function setWalk(u,w){if(u.walking!==w){u.walking=w;u.el.classList.toggle('walk',w);}}
+function place(u){
+ u.el.style.left=(u.x/3)+'%';u.el.style.top=u.y+'%';u.el.style.zIndex=Math.round(u.y);
+ if(u.maxHp)u.hpBar.style.width=clamp(u.hp/u.maxHp*100,0,100)+'%';
+}
 function moveToward(u,tx,ty,dt,spd){
- const dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy*1.7);
- if(d<1.2)return true;
- const v=(spd||u.speed)*dt;
- u.x+=dx/d*v;u.y+=dy*1.7/d*v/1.7;
- u.img.style.transform=dx<0?'scaleX(-1)':'';
- u.el.classList.remove('idle');return false;}
-const fieldBounds={left:[10,90],right:[210,290]};
-function needsReturn(u){return u.satiety<28||u.stamina<25||u.hp<u.maxHp*.38||u.loot>=6;}
-function startReturn(u){
- u.state='return';u.target=null;
- bubble(u,u.satiety<28?'배고파… 밥 먹고 올게':u.hp<u.maxHp*.38?'아파… 병원 갈게':u.stamina<25?'졸려… 여관 갈게':'전리품 팔러 갈게!');
- u.queue=[];
- if(u.loot>0)u.queue.push('shop');
- if(u.satiety<65)u.queue.push('food');
- if(u.hp<u.maxHp*.75)u.queue.push('hospital');
- if(u.stamina<60)u.queue.push('inn');
- if(Math.random()<.4)u.queue.push('forge');
- if(!u.queue.length)u.queue.push('plaza');}
-function useFacility(u,key){
- const f=FAC[key];
- if(key==='shop'){const earn=u.loot*rnd(35,60)|0;u.loot=0;addGold(earn,u);bubble(u,'전리품 팔았다!');}
- else if(key==='food'){u.satiety=100;addGold(-30,u);bubble(u,'냠냠 🍰');}
- else if(key==='inn'){u.stamina=100;u.mood=clamp(u.mood+25,0,100);addGold(-40,u);bubble(u,'쿨쿨… 💤');}
- else if(key==='hospital'){u.hp=u.maxHp;addGold(-35,u);bubble(u,'다 나았다!');}
- else if(key==='forge'){addGold(-80,u);bubble(u,'장비 강화! ⚒');pop(u,'공격력 ↑','item');}
- else bubble(u,'잠깐 쉬자~');}
-/* ---------- 전투 ---------- */
-function hitEnemy(u,target,dmg,crit){
- if(target.hp<=0)return;
- target.hp-=dmg;target.el.classList.add('hit');
- setTimeout(()=>target.el.classList.remove('hit'),130);
- pop(target,(crit?'치명타 ':'')+Math.round(dmg),crit?'crit':'dmg');
- u.satiety=clamp(u.satiety-.7,0,100);
- if(target.hp<=0){target.el.classList.add('dead');target.respawn=rnd(2.5,5);
-  kills++;const shown=Math.min(kills,10);
-  document.getElementById('questText').textContent=`오늘의 사냥 ${shown} / 10`;
-  document.getElementById('questBar').style.width=(shown*10)+'%';
-  u.loot++;pop(target,lootNames[Math.random()*lootNames.length|0]+' 획득!','item');
-  if(u.target===target)u.target=null;}}
-function projectile(u,target,color,cb){
- const p=document.createElement('div');p.className='proj';
- p.style.background=color;p.style.left=(u.x/3)+'%';p.style.top=(u.y-5)+'%';fx.appendChild(p);
- const t0=performance.now();
- (function step(t){const k=Math.min(1,(t-t0)/280);
-  p.style.left=((u.x+(target.x-u.x)*k)/3)+'%';
-  p.style.top=(u.y-5+(target.y-u.y)*k)+'%';
-  if(k<1)requestAnimationFrame(step);else{p.remove();cb();}})(t0);}
-function useSkill(u,target){
- bubble(u,u.skill+'!',1.6);
- const base=(20+u.lv*4);
- if(u.sp==='hamster'||u.sp==='bear'){ /* 범위 스킬 */
-  const r=document.createElement('div');r.className='ring';
-  r.style.left=(target.x/3)+'%';r.style.top=target.y+'%';fx.appendChild(r);
-  setTimeout(()=>r.remove(),600);
-  enemies.filter(e=>e.side===u.assign&&e.hp>0&&dist(e,target)<20)
-   .forEach(e=>hitEnemy(u,e,base*rnd(1.2,1.7),Math.random()<.25));
- }else if(u.sp==='rabbit'){ /* 다중 사격 */
-  const ts=enemies.filter(e=>e.side===u.assign&&e.hp>0).slice(0,3);
-  ts.forEach((e,i)=>setTimeout(()=>projectile(u,e,'radial-gradient(circle,#fff3c4,#e8a33d 65%,transparent 72%)',
-   ()=>hitEnemy(u,e,base*rnd(.9,1.3),Math.random()<.3)),i*140));
- }else{ /* 돌진 스킬 */
-  const dx=(target.x-u.x)*.7,dy=(target.y-u.y)*.7;
-  u.body.style.transform=`translate(${dx}cqw,${dy*1.7}cqw)`;
-  setTimeout(()=>{hitEnemy(u,target,base*rnd(1.6,2.2),true);},160);
-  setTimeout(()=>u.body.style.transform='',340);}}
-function attack(u,target){
- const crit=Math.random()<.2,dmg=(16+u.lv*3.4)*rnd(.8,1.3)*(crit?1.9:1);
- if(u.atk==='melee'){
-  const dx=clamp((target.x-u.x)*.45,-4,4),dy=clamp((target.y-u.y)*.45,-3,3);
-  u.body.style.transform=`translate(${dx}cqw,${dy*1.7}cqw)`;
-  setTimeout(()=>hitEnemy(u,target,dmg,crit),150);
-  setTimeout(()=>u.body.style.transform='',300);
- }else projectile(u,target,u.atk==='magic'
-  ?'radial-gradient(circle,#e9c6ff,#9b4dff 65%,transparent 72%)'
-  :'radial-gradient(circle,#fff3c4,#e8a33d 65%,transparent 72%)',
-  ()=>hitEnemy(u,target,dmg,crit));}
-/* ---------- 메인 루프 ---------- */
-let last=performance.now();
-function frame(now){
- const dt=Math.min(.05,(now-last)/1000)*speed;last=now;
- if(camTarget!==null&&!dragging){cam+=(camTarget-cam)*Math.min(1,dt*4);
-  if(Math.abs(camTarget-cam)<.3){cam=camTarget;camTarget=null;}applyCam();}
- for(const e of enemies){
-  if(e.hp<=0){e.respawn-=dt;
-   if(e.respawn<=0){const b=fieldBounds[e.side];e.x=rnd(b[0],b[1]);e.y=rnd(34,82);
-    e.hp=e.maxHp;e.el.classList.remove('dead');bubble(e,'크르릉…',1.4);}
-   place(e);continue;}
-  if(Math.hypot(e.tx-e.x,(e.ty-e.y)*1.7)<2||Math.random()<dt*.08){
-   const b=fieldBounds[e.side];e.tx=rnd(b[0],b[1]);e.ty=rnd(34,82);}
-  moveToward(e,e.tx,e.ty,dt,e.speed);place(e);}
- for(const u of heroes){
-  if(u.bubbleT>0){u.bubbleT-=dt;if(u.bubbleT<=0)u.bubbleEl.classList.remove('show');}
-  u.stamina=clamp(u.stamina-dt*.55,0,100);
-  if(u.state==='hunt'){
-   if(needsReturn(u)){startReturn(u);}
+ const dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy*1.7),v=spd*dt;
+ setFacing(u,dx);
+ if(d<=Math.max(v,.8)){u.x=tx;u.y=ty;setWalk(u,false);return true;}
+ u.x+=dx/d*v;u.y+=dy/d*v;setWalk(u,true);return false;
+}
+// 마을에서는 가운데 길, 사냥터를 오갈 때는 출입문을 지나감
+function waypoint(u,tx,ty){
+ const inV=x=>x>100&&x<200,here=inV(u.x),there=inV(tx);
+ if(!here&&(there||(u.x<150)!==(tx<150))){ // 사냥터 → 마을
+  const left=u.x<150,out=left?96:204;
+  if(Math.abs(u.y-GATE_Y)>3||Math.abs(u.x-out)>5)return [out,GATE_Y];
+  return [left?104:196,GATE_Y];
+ }
+ const gy=there?ty:GATE_Y;
+ if(here&&Math.abs(u.y-gy)>3)return Math.abs(u.x-150)>6?[150,u.y]:[150,gy];
+ if(here&&!there)return [tx<150?96:204,GATE_Y];
+ return [tx,ty];
+}
+function travel(u,tx,ty,dt,spd){
+ const [wx,wy]=waypoint(u,tx,ty),arrived=moveToward(u,wx,wy,dt,spd);
+ return arrived&&wx===tx&&wy===ty;
+}
+function bubble(u,text,sec=2){u.bubbleEl.textContent=text;u.bubbleEl.classList.add('show');u.bubbleT=sec;}
+function tickBubble(u,dt){if(u.bubbleT>0){u.bubbleT-=dt;if(u.bubbleT<=0)u.bubbleEl.classList.remove('show');}}
+
+/* ---------- 이펙트 ---------- */
+function fxEl(cls,x,y,life,text){
+ if(fx.childElementCount>90)fx.firstElementChild.remove();
+ const p=document.createElement('div');p.className=cls;if(text)p.textContent=text;
+ p.style.left=(x/3)+'%';p.style.top=y+'%';fx.appendChild(p);
+ if(life)setTimeout(()=>p.remove(),life);
+ return p;
+}
+const pop=(u,text,cls='')=>fxEl('pop '+cls,u.x+rnd(-1.5,1.5),u.y-6,1000,text);
+const ring=(x,y,color,w)=>{const r=fxEl('ring',x,y,600);r.style.borderColor=color;r.style.setProperty('--w',w+'cqw');};
+function slash(x,y){const s=fxEl('slash',x+rnd(-2,2),y-4+rnd(-2,2),320);s.style.setProperty('--r',rnd(-60,60)+'deg');}
+function shake(x,power=1){
+ if(Math.abs(x-(cam+50))>50/zoom+5||!shaker.animate)return; // 화면에 보일 때만
+ const p=power*1.2;
+ shaker.animate([{transform:'translate(0,0)'},{transform:`translate(${p}cqw,${-p}cqw)`},{transform:`translate(${-p}cqw,${p*.6}cqw)`},{transform:`translate(${p*.5}cqw,0)`},{transform:'translate(0,0)'}],{duration:240});
+}
+function flash(u){u.el.classList.add('hit');after(.12,()=>u.el.classList.remove('hit'));}
+function lunge(u,dx,dy,back=.18){u.body.style.transform=`translate(${dx}cqw,${dy*1.78}cqw)`;after(back,()=>u.body.style.transform='');}
+function shoot(from,target,kind,cb){
+ const p=fxEl('proj '+kind,from.x,from.y-5,0);
+ projs.push({p,x:from.x,y:from.y-5,target,k:0,cb});
+}
+
+/* ---------- 재화 ---------- */
+function addGold(n,u){S.gold+=n;if(u&&n>=1)pop(u,'+'+fmt(n)+' 골드');hud();}
+function addGems(n){S.gems+=n;hud();}
+let toastTimer;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400);}
+
+/* ---------- 헌터 ---------- */
+function rollGrade(premium){
+ const table=premium?ODDS.special:ODDS.visit;
+ let r=Math.random()*100;
+ for(let i=0;i<table.length;i++){r-=table[i];if(r<0)return i;}
+ return 0;
+}
+function freshName(sp){
+ const used=new Set(S.heroes.map(h=>h.name));
+ const free=NAMES[sp].filter(n=>!used.has(n));
+ if(free.length)return pick(free);
+ let i=2,n;do{n=NAMES[sp][0]+i++;}while(used.has(n));return n;
+}
+const HERO_DEFAULTS={xp:0,gear:0,assign:'left',sat:100,sta:100,mood:90,hp:1,loot:0,lootV:0,purse:0};
+function newHeroData(sp,grade,lv=1){
+ const d={sp,name:freshName(sp),grade,lv,xp:0,reb:0,gear:0,assign:'left',sat:100,sta:100,mood:90,hp:0,loot:0,lootV:0,purse:0};
+ d.hp=maxHpOf(d);return d;
+}
+function updateTag(h){
+ const d=h.d,g=GRADES[d.grade];
+ h.tagEl.innerHTML=`${isProtected(d)?'🔰':''}<b>Lv.${d.lv}</b> <span class="${d.grade===5?'g5t':''}" style="color:${g.color}">${g.name}·${d.name}</span>${d.reb?` <i>♻${d.reb}</i>`:''}`;
+}
+function spawnHero(d,x,y){
+ const u=makeUnit(d.sp,SPECIES[d.sp].h,'',"hero");
+ u.d=d;u.uid=uidSeq++;u.cd=rnd(.2,1);u.skillCd=u.skillMax=rnd(3,6);u.queue=[];u.wait=0;u.target=null;
+ if(x===undefined){
+  if(d.assign==='village'){x=rnd(130,170);y=rnd(53,62);}
+  else{const f=FIELD[d.assign];x=rnd(f.min,f.max);y=rnd(40,72);}
+ }
+ u.x=u.tx=x;u.y=u.ty=y;
+ u.state=d.assign==='village'?'wander':(x>=100&&x<=200?'toField':'hunt');
+ u.maxHp=maxHpOf(d);d.hp=clamp(d.hp,1,u.maxHp);u.hp=d.hp;
+ updateTag(u);place(u);heroes.push(u);return u;
+}
+function gainXp(h,n){
+ const d=h.d;if(d.lv>=REBIRTH_LV)return;
+ d.xp+=Math.round(n*(1+(S.b.tavern-1)*.05));
+ let up=false;
+ while(d.lv<REBIRTH_LV&&d.xp>=need(d.lv)){d.xp-=need(d.lv);d.lv++;up=true;}
+ if(d.lv>=REBIRTH_LV)d.xp=0;
+ if(up){
+  h.maxHp=maxHpOf(d);h.hp=h.maxHp;updateTag(h);
+  fxEl('pillar',h.x,h.y,900);ring(h.x,h.y,'#fff27a',22);pop(h,'LEVEL UP!','lvup');
+  if(d.lv>=REBIRTH_LV){bubble(h,'환생할 수 있어! ♻',3);toast(`${d.name} Lv.${REBIRTH_LV} 달성! 환생 가능`);}
+ }
+}
+function rebirth(h){
+ const d=h.d;if(d.lv<REBIRTH_LV)return;
+ const before=tier();
+ d.reb++;d.lv=1;d.xp=0;h.maxHp=maxHpOf(d);h.hp=h.maxHp;
+ syncTier();setAssign(h,'left'); // 레벨 1에 맞는 숲으로 자동 배치
+ updateTag(h);fxEl('pillar',h.x,h.y,900);ring(h.x,h.y,'#8ff0ff',36);pop(h,'환생!','lvup');addGems(30);
+ toast(tier()>before?`난이도 상승: ${tierName()}! ${d.name}은(는) 숲에 배치`:`${d.name} 환생 ${d.reb}회! 숲에 자동 배치 (+보석 30)`);
+ save();
+}
+function removeHero(h){
+ h.el.remove();heroes.splice(heroes.indexOf(h),1);S.heroes.splice(S.heroes.indexOf(h.d),1);
+ for(const e of enemies)if(e.aggro===h)e.aggro=null;
+ counts();save();
+}
+function setAssign(h,a){
+ h.d.assign=a;h.target=null;
+ if(h.state!=='return'&&h.state!=='facility'){
+  if(a==='village'){h.state='wander';h.wait=0;h.tx=rnd(135,165);h.ty=rnd(53,62);bubble(h,'마을에서 쉴게!');}
+  else{h.state='toField';bubble(h,a==='left'?'숲으로 출발!':'깊은 숲으로 출발!');}
+ }
+ counts();
+}
+function counts(){
+ $('cntLeft').textContent=S.heroes.filter(d=>d.assign==='left').length;
+ $('cntRight').textContent=S.heroes.filter(d=>d.assign==='right').length;
+}
+
+/* ---------- 적 ---------- */
+// 배정된 헌터 수준에 맞는 적 위주로 등장 (못 잡는 강적이 쌓이지 않게)
+function rollFoe(side){
+ // 배정 헌터 중 한 명을 골라 그 수준에 맞춤 → 신규 헌터용 약한 적도 계속 나옴
+ const team=S.heroes.filter(d=>d.assign===side),top=team.length?powerLv(pick(team)):1;
+ const list=FOES[side],fit=list.filter(f=>f[2]<=top+4);
+ return pick(fit.length>=3?fit:list.slice(0,3));
+}
+function setupEnemy(e,def,isBoss){
+ const [sprite,name,lv,h,filter,hm=1,am=1]=def,t=tier();
+ e.lv=lv+t*2;e.boss=isBoss;e.name=name;e.hitters=new Set();
+ e.maxHp=e.hp=Math.round(45*(1+(lv-1)*.42)*hm*(1+t*.7)*(isBoss?14:1));
+ e.atk=3.6*(1+(lv-1)*.22)*am*(1+t*.45)*(isBoss?1.5:1);
+ e.baseLv=lv;e.tagEl.textContent=`${isBoss?'👑 ':''}Lv.${e.lv} ${name}`;
+}
+function makeEnemy(side,def,isBoss){
+ const f=FIELD[side],e=makeUnit(def[0],def[3],def[4],isBoss?'enemy boss':'enemy');
+ e.side=side;e.x=e.tx=rnd(f.min,f.max);e.y=e.ty=rnd(YMIN+4,YMAX);
+ e.cd=rnd(1,2);e.stun=0;e.aggro=null;e.respawn=0;e.speed=rnd(3,5);
+ setupEnemy(e,def,isBoss);place(e);enemies.push(e);return e;
+}
+function killEnemy(h,e){
+ e.el.classList.add('dead');e.aggro=null;
+ const d=h.d,rm=rewardMul();
+ S.kills++;S.quest.n++;
+ const g=Math.round((3+e.baseLv*2)*rm*(e.boss?25:1));
+ addGold(g,e);
+ ring(e.x,e.y-3,'#fff',e.boss?50:14);
+ const xp=(7+e.baseLv*4)*(1+tier()*.3);
+ if(e.boss){
+  for(const o of heroes)if(o.d.assign===e.side&&(o.state==='hunt'||o===h))gainXp(o,xp*6);
+  addGems(5);shake(e.x,2.5);toast(`👑 ${e.name} 토벌! +${fmt(g)} 골드, 보석 +5`);
+  boss[e.side].u=null;boss[e.side].t=90;boss[e.side].n++;
+  after(.5,()=>{e.el.remove();enemies.splice(enemies.indexOf(e),1);});
+ }else{
+  // 막타 100%, 함께 때린 헌터는 60% 경험치
+  gainXp(h,xp);
+  for(const o of e.hitters)if(o!==h&&heroes.includes(o)&&o.state==='hunt'&&o.d.assign===e.side)gainXp(o,xp*.6);
+  e.respawn=rnd(2,4.5);
+ }
+ const cap=bagCap(S.b.trade);
+ const n=e.boss?5:1;
+ d.loot=Math.min(cap,d.loot+n);d.lootV+=Math.round((8+e.baseLv*5)*rm*n);
+ const q=S.quest;
+ if(q.n>=q.goal){
+  const reward=questReward();
+  q.n=0;q.done++;q.goal=Math.min(50,10+q.done*5);
+  addGold(reward);addGems(3);toast(`사냥 목표 달성! +${fmt(reward)} 골드, 보석 +3`);
+ }
+ hud();
+}
+function hitEnemy(h,e,dmg,crit){
+ if(e.hp<=0||!heroes.includes(h))return;
+ e.hp-=dmg;e.hitters.add(h);flash(e);e.aggro=e.aggro||h;
+ pop(e,(crit?'치명타 ':'')+fmt(dmg),crit?'crit':'dmg');
+ if(e.hp<=0)killEnemy(h,e);
+}
+function hurtHero(e,h,mul=1){
+ const dmg=e.atk*rnd(.8,1.2)*mul*(1-SPECIES[h.d.sp].def)*(isProtected(h.d)?.5:1);
+ h.hp-=dmg;h.d.mood=clamp(h.d.mood-.7,0,100);flash(h);pop(h,'-'+Math.max(1,Math.round(dmg)),'hurt');
+ if(h.hp<=0){h.hp=1;h.d.mood=clamp(h.d.mood-10,0,100);startReturn(h,'으으… 크게 다쳤어');}
+}
+
+/* ---------- 공격 & 스킬 ---------- */
+function damageOf(h,mul=1){
+ let a=atkOf(h.d)*mul*rnd(.85,1.2);
+ if(h.d.sp==='bear'&&h.hp<h.maxHp*.6)a*=1.35; // 광폭화
+ return a;
+}
+function attack(h,e){
+ const sp=SPECIES[h.d.sp],crit=Math.random()<sp.crit,dmg=damageOf(h,crit?1.8:1);
+ const dir=e.x<h.x?-1:1;
+ h.d.sat=clamp(h.d.sat-.25,0,100);
+ if(sp.range<10){
+  lunge(h,dir*4,clamp((e.y-h.y)*.4,-2,2));
+  after(.12,()=>{if(h.d.sp==='cat')slash(e.x,e.y);hitEnemy(h,e,dmg,crit);});
+ }else{
+  lunge(h,-dir*1.8,0,.14); // 반동
+  shoot(h,e,h.d.sp==='hamster'?'magic':'arrow',()=>hitEnemy(h,e,dmg,crit));
+ }
+}
+const foesNear=(side,c,r)=>enemies.filter(e=>e.side===side&&e.hp>0&&dist(e,c)<r);
+function useSkill(h,e){
+ const sp=h.d.sp,side=e.side;
+ bubble(h,SPECIES[sp].skill+'!',1.4);
+ if(sp==='cat'){
+  h.x=clamp(e.x+(e.x<h.x?-5:5),FIELD[side].min,FIELD[side].max);h.y=e.y;setFacing(h,e.x-h.x);ring(h.x,h.y-3,'#9a7bff',16);
+  for(let i=0;i<3;i++)after(.12+i*.13,()=>{if(e.hp>0){slash(e.x,e.y);lunge(h,(e.x<h.x?-1:1)*3,0,.08);hitEnemy(h,e,damageOf(h,1.1),true);}});
+ }else if(sp==='dog'){
+  lunge(h,(e.x-h.x)*.6,(e.y-h.y)*.6,.34);
+  after(.18,()=>{ring(e.x,e.y,'#7fd0ff',30);shake(e.x,1);
+   for(const t of foesNear(side,e,14)){t.stun=2.2;t.el.classList.add('stun');hitEnemy(h,t,damageOf(h,1.5),false);}
+   h.hp=Math.min(h.maxHp,h.hp+h.maxHp*.15);pop(h,'회복','info');});
+ }else if(sp==='hamster'){
+  shoot(h,e,'magic',()=>{const c={x:e.x,y:e.y};ring(c.x,c.y,'#d08bff',48);after(.1,()=>ring(c.x,c.y,'#fff',30));shake(c.x,1.6);
+   for(const t of foesNear(side,c,22))hitEnemy(h,t,damageOf(h,2.2),false);});
+ }else if(sp==='rabbit'){
+  const ts=foesNear(side,h,45).sort((a,b)=>dist(h,a)-dist(h,b)).slice(0,4);
+  if(!ts.length)ts.push(e);
+  for(let i=0;i<4;i++){const t=ts[i%ts.length];after(i*.1,()=>{lunge(h,(t.x<h.x?1:-1)*1.5,0,.07);shoot(h,t,'arrow',()=>hitEnemy(h,t,damageOf(h,1.05),Math.random()<.4));});}
+ }else{
+  lunge(h,0,-4,.22);
+  after(.24,()=>{ring(h.x,h.y,'#ffb05a',44);ring(h.x,h.y,'#ff6a3a',26);shake(h.x,2);
+   for(const t of foesNear(side,h,18))hitEnemy(h,t,damageOf(h,2.3),true);});
+ }
+}
+
+/* ---------- 마을 순환 ---------- */
+function returnReason(h){
+ const d=h.d;
+ if(h.hp<h.maxHp*.35)return '아야… 병원 갈래';
+ if(d.sat<25)return '배고파… 밥 먹고 올게';
+ if(d.sta<22)return '피곤해… 쉬러 갈게';
+ if(d.mood<20)return '기분이 별로야… 주점 갈래';
+ if(d.loot>=bagCap(S.b.trade))return '가방이 가득! 팔러 가자';
+ return null;
+}
+// 강화할 여유가 있을 때만 대장간 방문 (식비는 남겨 둠)
+function canForge(d,incoming=0){return d.gear<S.b.forge*3&&d.purse+incoming>=forgeCost(d)+feeOf('food');}
+function startReturn(h,msg){
+ const d=h.d,q=[];
+ h.state='return';h.target=null;bubble(h,msg,2.6);
+ if(d.loot>0)q.push('trade');
+ if(d.sat<70)q.push('food');
+ if(h.hp<h.maxHp*.8)q.push('hospital');
+ if(d.sta<65)q.push('inn');
+ const gross=tradeGross(d);
+ if(canForge(d,gross-Math.floor(gross*TRADE_FEE)))q.push('forge');
+ if(d.mood<55)q.push('tavern');
+ h.queue=q;
+ for(const e of enemies)if(e.aggro===h)e.aggro=null;
+}
+const FEES={food:18,hospital:22,inn:25,tavern:15};
+// 규칙: 이용료는 지갑에 있는 만큼만 내고 부족분은 무료(외상 없음). 마을 수입 = 실제 차감액
+function useFacility(h,key){
+ const d=h.d;
+ if(key==='trade'){
+  const gross=tradeGross(d),cut=Math.floor(gross*TRADE_FEE);
+  d.purse+=gross-cut;d.loot=0;d.lootV=0;
+  addGold(cut,h);bubble(h,'전리품 팔았다!');
+  return;
+ }
+ if(key==='forge'){
+  const cost=forgeCost(d);
+  if(d.gear<S.b.forge*3&&d.purse>=cost){d.purse-=cost;d.gear++;addGold(cost,h);h.maxHp=maxHpOf(d);bubble(h,`장비 +${d.gear}! ⚒`);ring(h.x,h.y-4,'#ffb05a',16);}
+  else bubble(h,'장비 손질 끝!');
+  return;
+ }
+ const paid=Math.max(0,Math.min(d.purse,feeOf(key)));
+ d.purse-=paid;if(paid>0)addGold(paid,h);
+ if(key==='food'){d.sat=100;bubble(h,'냠냠 맛있다 🍲');}
+ else if(key==='hospital'){h.maxHp=maxHpOf(d);h.hp=h.maxHp;bubble(h,'다 나았다!');}
+ else if(key==='inn'){d.sta=100;h.hp=Math.min(h.maxHp,h.hp+h.maxHp*.2);bubble(h,'푹 잤다 💤');}
+ else{d.mood=100;bubble(h,'캬~ 신난다 🍺');}
+}
+// 마을 대기 헌터의 자율 생활: 전리품 판매, 식사, 치료, 주점
+function villageNeeds(h){
+ const d=h.d,q=[];
+ if(d.loot>0)q.push('trade');
+ if(d.sat<55)q.push('food');
+ if(h.hp<h.maxHp*.6)q.push('hospital');
+ if(d.mood<50)q.push('tavern');
+ return q;
+}
+const BUSY={trade:'흥정 중…',food:'우물우물…',hospital:'치료 중…',inn:'쿨쿨… 💤',tavern:'건배!',forge:'뚝딱뚝딱…'};
+const CHAT=['오늘도 평화롭다~','장비 바꾸고 싶다','숲에 가고 싶다','촌장님 안녕!','날씨 좋다'];
+
+function updateHero(h,dt){
+ const d=h.d,walk=17;
+ tickBubble(h,dt);
+ if(h.state==='hunt'){
+  d.sat=clamp(d.sat-dt*.55*drainMul(S.b.food),0,100);
+  d.sta=clamp(d.sta-dt*.65*drainMul(S.b.inn),0,100);
+  d.mood=clamp(d.mood-dt*.2,0,100);
+  const why=returnReason(h);
+  if(why){startReturn(h,why);return;}
+  const side=d.assign,f=FIELD[side],b=boss[side].u;
+  if(b&&b.hp>0&&!isProtected(d)&&powerLv(d)>=b.baseLv-7)h.target=b;
+  if(!h.target||h.target.hp<=0||h.target.side!==side){
+   const alive=enemies.filter(e=>e.side===side&&e.hp>0&&!e.boss);
+   let c=alive.filter(e=>e.baseLv<=powerLv(d)+(isProtected(d)?2:4));
+   if(!c.length&&alive.length){const low=Math.min(...alive.map(e=>e.baseLv));c=alive.filter(e=>e.baseLv<=low+2);}
+   c.sort((a,z)=>dist(h,a)-dist(h,z));h.target=c[0]||null;
+  }
+  const e=h.target,sp=SPECIES[d.sp];
+  h.cd-=dt;h.skillCd-=dt;
+  if(e){
+   if(dist(h,e)>sp.range+(e.boss?4:0)){moveToward(h,e.x,e.y,dt,walk*.85);}
    else{
-    if(!u.target||u.target.hp<=0){
-     const cands=enemies.filter(e=>e.side===u.assign&&e.hp>0)
-      .sort((a,b)=>dist(u,a)-dist(u,b));
-     u.target=cands[0]||null;}
-    if(u.target){
-     const d=dist(u,u.target);
-     if(d>u.range)moveToward(u,u.target.x,u.target.y,dt);
-     else{u.el.classList.add('idle');
-      u.img.style.transform=u.target.x<u.x?'scaleX(-1)':'';
-      u.cd-=dt;u.skillCd-=dt;
-      if(u.skillCd<=0){useSkill(u,u.target);u.skillCd=rnd(7,12);u.cd=Math.max(u.cd,.7);}
-      else if(u.cd<=0){attack(u,u.target);u.cd=rnd(.9,1.4);
-       if(Math.random()<.55){u.hp-=u.target.atkPow*rnd(.6,1.3);
-        u.mood=clamp(u.mood-1.5,0,100);
-        u.el.classList.add('hit');setTimeout(()=>u.el.classList.remove('hit'),120);}}}
-    }else{const b=fieldBounds[u.assign];
-     if(moveToward(u,u.tx,u.ty,dt)||Math.random()<dt*.1){u.tx=rnd(b[0],b[1]);u.ty=rnd(36,80);}}
+    setWalk(h,false);setFacing(h,e.x-h.x);
+    if(!e.aggro)e.aggro=h;
+    if(h.skillCd<=0){useSkill(h,e);h.skillCd=h.skillMax=rnd(...SKILL_CD);h.cd=Math.max(h.cd,.8);}
+    else if(h.cd<=0){attack(h,e);h.cd=sp.cd*rnd(.9,1.15);}
    }
+  }else if(moveToward(h,h.tx,h.ty,dt,walk*.6)){h.tx=rnd(f.min,f.max);h.ty=rnd(40,YMAX);}
+ }else if(h.state==='toField'){
+  const f=FIELD[d.assign]||FIELD.left;
+  if(h.tx<f.min||h.tx>f.max){h.tx=rnd(f.min+10,f.max-10);h.ty=rnd(45,70);}
+  if(travel(h,h.tx,h.ty,dt,walk*1.5)){h.state='hunt';bubble(h,'사냥 시작!');}
+ }else if(h.state==='return'){
+  const f=FAC[h.queue[0]];
+  if(!f){h.state=d.assign==='village'?'wander':'toField';return;}
+  h.hp=Math.min(h.maxHp,h.hp+dt*h.maxHp*.005);
+  const off=(h.uid%5-2)*2.4; // 겹침 방지
+  if(travel(h,f.x+off,f.y+(h.uid%3)*1.2,dt,walk*1.5)){h.state='facility';h.wait=facTime(S.b[h.queue[0]]);bubble(h,BUSY[h.queue[0]],h.wait);}
+ }else if(h.state==='facility'){
+  h.wait-=dt;
+  if(h.wait<=0){
+   useFacility(h,h.queue.shift());
+   if(h.queue.length)h.state='return';
+   else if(d.assign==='village'){h.state='wander';h.wait=1;}
+   else{h.state='toField';h.tx=h.x;after(.8,()=>bubble(h,'다시 사냥 가자!'));}
   }
-  else if(u.state==='toField'){
-   const b=fieldBounds[u.assign];
-   if(moveToward(u,(b[0]+b[1])/2+rnd(-1,1),58,dt)){u.state='hunt';bubble(u,'사냥 시작!');}
+ }else{ // 마을 대기
+  d.sta=clamp(d.sta+dt*.8,0,100);h.hp=Math.min(h.maxHp,h.hp+dt*h.maxHp*.02);
+  d.sat=clamp(d.sat-dt*.2*drainMul(S.b.food),0,100);d.mood=clamp(d.mood-dt*.12,0,100);
+  const q=villageNeeds(h);
+  if(q.length){h.queue=q;h.state='return';bubble(h,q[0]==='trade'?'전리품 팔러 가야지':q[0]==='food'?'밥 먹을 시간!':'잠깐 들렀다 올게',1.8);return;}
+  if(travel(h,h.tx,h.ty,dt,walk*.5)){
+   h.wait-=dt;
+   if(h.wait<=0){const p=pick([...Object.values(FAC),PLAZA,PLAZA]);h.tx=p.x+rnd(-7,7);h.ty=clamp(p.y+rnd(-1,2),24,80);h.wait=rnd(1,3);
+    if(Math.random()<.3)bubble(h,pick(CHAT),1.8);}
   }
-  else if(u.state==='return'){
-   const key=u.queue[0]||'plaza',f=FAC[key];
-   if(moveToward(u,f.x+rnd(-.5,.5),f.y,dt)){u.state='facility';u.fac=key;u.wait=rnd(1.4,2.2);u.el.classList.add('idle');}
+ }
+}
+function updateEnemy(e,dt){
+ tickBubble(e,dt);
+ if(e.hp<=0){
+  if(e.boss)return;
+  e.respawn-=dt;
+  if(e.respawn<=0){const f=FIELD[e.side],def=rollFoe(e.side),img=e.face.firstElementChild;
+   setupEnemy(e,def,false);
+   // 종류가 바뀌면 그림도 교체
+   e.sprite=def[0];img.src=`assets-v2/${def[0]}.png`;img.style.height=def[3]+'cqw';img.style.filter=def[4]||'none';
+   e.flip=false;e.face.style.transform='';
+   e.x=e.tx=rnd(f.min,f.max);e.y=e.ty=rnd(YMIN+4,YMAX);e.stun=0;e.el.classList.remove('dead','stun');}
+  return;
+ }
+ if(e.stun>0){e.stun-=dt;setWalk(e,false);if(e.stun<=0)e.el.classList.remove('stun');return;}
+ const a=e.aggro;
+ if(a&&(a.state!=='hunt'||a.d.assign!==e.side||!heroes.includes(a)))e.aggro=null;
+ if(e.aggro){
+  const h=e.aggro;e.cd-=dt;
+  if(dist(e,h)>(e.boss?10:7))moveToward(e,h.x,h.y,dt,e.speed*1.4);
+  else{setWalk(e,false);setFacing(e,h.x-e.x);
+   if(e.cd<=0){e.cd=rnd(1.4,2);lunge(e,(h.x<e.x?-1:1)*3.5,0);
+    after(.12,()=>{if(e.hp<=0||h.state!=='hunt')return;
+     if(e.boss&&Math.random()<.3){ring(e.x,e.y,'#ff5a4a',46);shake(e.x,1.5);bubble(e,'크아아앙!',1.2);
+      for(const o of heroes)if(o.state==='hunt'&&dist(e,o)<22)hurtHero(e,o,1.1);}
+     else hurtHero(e,h);});}
   }
-  else if(u.state==='facility'){
-   u.wait-=dt;
-   if(u.wait<=0){useFacility(u,u.fac);u.queue.shift();
-    if(u.queue.length)u.state='return';
-    else if(u.assign==='village'){u.state='wander';bubble(u,'마을에서 놀자~');}
-    else{u.state='toField';bubble(u,'다시 사냥 가자!');}}
+ }else if(moveToward(e,e.tx,e.ty,dt,e.speed)||Math.random()<dt*.08){
+  const f=FIELD[e.side];e.tx=rnd(f.min,f.max);e.ty=rnd(YMIN+4,YMAX);
+ }
+}
+
+/* ---------- 방문 헌터(영입) ---------- */
+const recruitCost=g=>Math.round(GRADES[g].cost*(1+Math.max(0,S.heroes.length-5)*.25));
+// paid: 'gem'|'gold'(초대, 결정할 때까지 머묾) | null(자연 방문, 75초). saved: 저장본 복원
+function spawnVisitor(paid,saved){
+ if(visitor)visitor.el.remove();
+ let v=saved;
+ if(!v){const sp=pick(Object.keys(SPECIES));v={d:newHeroData(sp,rollGrade(paid==='gem')),paid:paid||null,life:75};}
+ S.visitor=v;
+ const d=v.d,sp=d.sp,u=makeUnit(sp,SPECIES[sp].h,'','visitor');
+ u.d=d;u.x=paid==='gem'?PLAZA.x:GUILD.x;u.y=paid==='gem'?PLAZA.y+2:GUILD.y;u.tx=PLAZA.x+rnd(-14,14);u.ty=rnd(54,61);
+ u.tagEl.innerHTML=`<span class="${d.grade===5?'g5t':''}" style="color:${GRADES[d.grade].color}">${GRADES[d.grade].name} ${SPECIES[sp].job}</span>`;
+ u.hpBox.style.display='none';visitor=u;place(u);bubble(u,'동료 할래요? 👆',v.paid?1e9:v.life);
+ $('shopBadge').classList.add('show');
+}
+function dismissVisitor(){if(visitor){visitor.el.remove();visitor=null;}S.visitor=null;visitorT=40;$('shopBadge').classList.remove('show');}
+function recruit(){
+ if(!visitor)return toast('방문 중인 헌터가 없어요');
+ const d=visitor.d,cost=recruitCost(d.grade);
+ if(S.heroes.length>=heroCap())return toast(`헌터 정원 ${heroCap()}명! 마을 레벨을 올려주세요`);
+ if(S.gold<cost)return toast(`골드가 부족해요 (${fmt(cost)} 필요)`);
+ S.gold-=cost;if(S.heroes.some(h=>h.name===d.name))d.name=freshName(d.sp);S.heroes.push(d);
+ const h=spawnHero(d,visitor.x,visitor.y);ring(h.x,h.y,GRADES[d.grade].color,30);bubble(h,'잘 부탁해!');
+ dismissVisitor();counts();hud();closeSheet();toast(`${GRADES[d.grade].name} ${d.name} 영입!`);save();
+}
+
+/* ---------- 메인 업데이트 ---------- */
+function update(dt){
+ for(let i=timers.length-1;i>=0;i--){const t=timers[i];t.t-=dt;if(t.t<=0){timers.splice(i,1);t.fn();}}
+ for(let i=projs.length-1;i>=0;i--){
+  const p=projs[i];p.k=Math.min(1,p.k+dt/.25);
+  const x=p.x+(p.target.x-p.x)*p.k,y=p.y+(p.target.y-4-p.y)*p.k;
+  p.p.style.left=(x/3)+'%';p.p.style.top=y+'%';
+  p.p.style.transform=`translate(-50%,-50%) rotate(${Math.atan2((p.target.y-4-p.y)*1.78,p.target.x-p.x)}rad)`;
+  if(p.k>=1){projs.splice(i,1);p.p.remove();p.cb();}
+ }
+ for(const side of ['left','right']){
+  const b=boss[side];
+  if(!b.u){b.t-=dt;
+   if(b.t<=0){b.u=makeEnemy(side,BOSSES[side][b.n%2],true);bubble(b.u,'크아아앙!',2.5);
+    toast(`👑 ${b.u.name} 출현! (${side==='left'?'숲':'깊은 숲'})`);}}
+ }
+ for(let i=enemies.length-1;i>=0;i--)if(enemies[i])updateEnemy(enemies[i],dt);
+ for(const h of heroes){updateHero(h,dt);h.d.hp=h.hp;}
+ if(visitor){
+  const v=S.visitor;
+  tickBubble(visitor,dt);travel(visitor,visitor.tx,visitor.ty,dt,9);if(!v.paid)v.life-=dt;
+  if(v.life<=0){dismissVisitor();if(sheetMode==='visitor')closeSheet();}
+ }else{visitorT-=dt;if(visitorT<=0)spawnVisitor(null);}
+ if(S.auto)for(const h of heroes)if(h.d.lv>=REBIRTH_LV)rebirth(h);
+}
+function render(){
+ for(const e of enemies)place(e);
+ for(const h of heroes)place(h);
+ if(visitor)place(visitor);
+}
+
+/* ---------- HUD ---------- */
+function hud(){
+ $('gold').textContent=fmt(S.gold);$('gems').textContent=fmt(S.gems);
+ const q=S.quest;$('questText').textContent=`사냥 목표 ${q.n} / ${q.goal} · ${fmt(questReward())}G`;$('questBar').style.width=Math.min(100,q.n/q.goal*100)+'%';
+}
+function slowHud(){
+ const idx=cam<50?0:cam<150?1:2;
+ $('placeName').textContent=['숲 사냥터','동물 마을','깊은 숲'][idx];
+ $('placeLv').textContent=`마을 Lv.${villageLv()} · ${tierName()}`;
+ [0,1,2].forEach(i=>$('z'+i).classList.toggle('on',i===idx));
+ for(const [side,id] of [['left','bossLeft'],['right','bossRight']]){
+  const b=boss[side];$(id).textContent=b.u?'👑 보스 출현 중!':`보스까지 ${Math.max(0,Math.ceil(b.t))}초`;}
+ $('listBadge').classList.toggle('show',S.heroes.some(d=>d.lv>=REBIRTH_LV));
+ for(const k in FAC){
+  const el=facEls[k],txt=`${FAC[k].icon} ${FAC[k].name} ${S.b[k]}`+(S.b[k]<20&&S.gold>=upCost(k)?'▲':'');
+  if(el.textContent!==txt)el.textContent=txt;
+ }
+}
+
+/* ---------- 배속 ---------- */
+const canDouble=()=>villageLv()>=3;
+function toggleSpeed(){
+ if(!canDouble())return toast('🔒 2배속: 마을 Lv.3 달성 시 무료 개방 (건물 업그레이드)');
+ S.speed=S.speed===2?1:2;speedLabel();toast(S.speed===2?'2배속! (3배속은 월간 팩 · 준비 중)':'1배속');
+}
+function speedLabel(){$('speedBtn').textContent=canDouble()?S.speed+'×':'🔒';}
+
+/* ---------- 패널 ---------- */
+let heroTab='inv',sheetMode=null,sheetArg=null,sheetHtml='',confirmKey=null,pressing=false,offlineInfo=null;
+const btn=(label,act,arg='',cls='')=>`<button class="b ${cls}" data-act="${act}" data-arg="${arg}">${label}</button>`;
+const bar=(label,v,color,text)=>`<div class="stat"><span>${label}</span><div class="bar"><i style="width:${clamp(v,0,100)}%;background:${color}"></i></div><em>${text??Math.round(v)}</em></div>`;
+const gradeChip=g=>`<span class="grade${gradeCls(g)}" style="color:${GRADES[g].color}">${GRADES[g].name}</span>`;
+const PLACE={left:'숲 사냥터',village:'마을 대기',right:'깊은 숲'};
+const STATE={hunt:'사냥 중',toField:'사냥터로 이동',return:'마을 복귀 중',facility:'시설 이용 중',wander:'마을 산책'};
+const assignBtns=(h,short)=>['left','village','right'].map(a=>btn(short?{left:'숲',village:'마을',right:'깊은'}[a]:PLACE[a],'assign',h.uid+':'+a,h.d.assign===a?'on':'')).join('');
+
+// 직업별 장비 [아이콘, 이름]. 장비 등급은 헌터 등급, 강화는 대장간 수치
+const EQUIP={
+ cat:{weapon:['🗡','도토리 쌍단검'],armor:['🧥','낙엽 가죽옷']},
+ dog:{weapon:['⚔️','참나무 장검'],armor:['🛡','호두껍질 갑옷']},
+ hamster:{weapon:['🪄','별씨앗 지팡이'],armor:['🧣','솜뭉치 로브']},
+ rabbit:{weapon:['🏹','버들가지 활'],armor:['🦺','클로버 조끼']},
+ bear:{weapon:['🪓','통나무 도끼'],armor:['🧥','이끼 모피갑옷']}};
+function slot(d,kind){
+ const g=GRADES[d.grade],[icon,name]=EQUIP[d.sp][kind],w=kind==='weapon';
+ return `<div class="slot${gradeCls(d.grade)}" style="border-color:${g.color}"><i>${icon}</i><span style="color:${g.color}">${w?'무기':'방어구'} · ${g.name}</span><b>${name}</b>+${d.gear} · ${w?'공격 +'+d.gear*6:'체력 +'+d.gear*3}%</div>`;
+}
+// 장신구는 아직 게임에 없어서 빈 칸으로 표시
+const accSlot=()=>`<div class="slot empty" style="border-color:#c9ac74"><i>💍</i><span>장신구</span><b>비어 있음</b>준비 중</div>`;
+const cell=(k,v)=>`<div>${k}<b>${v}</b></div>`;
+const HERO_TABS={inv:'인벤토리',stat:'스테이터스',skill:'스킬'};
+const TAB_BODY={
+ inv(h){
+  const d=h.d,cap=bagCap(S.b.trade),gross=tradeGross(d),max=S.b.forge*3;
+  return `<div class="money">${cell('지갑',fmt(d.purse)+' G')}${cell(`전리품 ${d.loot}/${cap}`,fmt(d.lootV)+' G')}${cell('팔면 받는 돈',fmt(gross-Math.floor(gross*TRADE_FEE))+' G')}</div>
+  <div class="bag">${Array.from({length:cap},(_,i)=>`<i>${i<d.loot?'🦴':''}</i>`).join('')}</div>
+  <div>재료: 없음 (재료 시스템 준비 중)<br>장비 강화 +${d.gear} / +${max}${d.gear<max?` · 다음 ${fmt(forgeCost(d))} G`:' · 최대'}</div>`;
+ },
+ stat(h){
+  const d=h.d,sp=SPECIES[d.sp],max=d.lv>=REBIRTH_LV,xp=max?100:d.xp/need(d.lv)*100;
+  return `<div class="stats">${cell('체력',fmt(h.maxHp))}${cell('공격',fmt(atkOf(d)))}${cell('방어',Math.round(sp.def*100)+'%')}${cell('치명',Math.round(sp.crit*100)+'%')}${cell('공속',(1/sp.cd).toFixed(2))}</div>
+  <div>${bar('경험치',xp,'#b58bff',max?'MAX':Math.floor(xp)+'%')}${bar('체력',h.hp/h.maxHp*100,'#69d84f',fmt(h.hp))}${bar('포만감',d.sat,'#f2b62c')}${bar('스태미나',d.sta,'#6ec6ff')}${bar('기분',d.mood,'#ff9ecb')}</div>`;
+ },
+ skill(h){
+  const sp=SPECIES[h.d.sp],left=Math.max(0,h.skillCd),hunting=h.state==='hunt';
+  return `<div style="font-size:max(4cqw,13px)">✨ ${sp.skill}</div><div>${sp.job} 스킬 · ${sp.desc}</div>
+  <div>재사용 대기 ${SKILL_CD[0]}~${SKILL_CD[1]}초 · 자동 발동</div>
+  ${bar('충전',(1-left/h.skillMax)*100,'#b58bff',left>0?left.toFixed(1)+'초':'준비')}
+  <div>${hunting?(left>0?'충전 중…':'적이 사거리에 들어오면 발동'):'사냥 중일 때만 충전돼요'}</div>`;
+ }};
+
+const PANELS={
+ hero(){
+  const h=heroes.find(x=>x.uid===sheetArg);if(!h)return null;
+  const d=h.d,sp=SPECIES[d.sp],g=GRADES[d.grade],max=d.lv>=REBIRTH_LV;
+  return [`${d.name} 정보`,
+  `<div class="slots">${slot(d,'weapon')}${slot(d,'armor')}${accSlot()}</div>
+  <div class="portrait${gradeCls(d.grade)}" style="border-color:${g.color}"><img src="assets-v2/${d.sp}.png" alt="${sp.animal}"></div>
+  <div class="who"><span class="big">${d.name}</span>${gradeChip(d.grade)}Lv.${d.lv} · 환생 ${d.reb}회<br>${sp.animal} · ${sp.job} · ${STATE[h.state]}${isProtected(d)?' · 🔰보호':''}</div>
+  <div class="tabs">${Object.entries(HERO_TABS).map(([k,v])=>btn(v,'tab',k,heroTab===k?'on':'')).join('')}</div>
+  <div class="tabbody">${TAB_BODY[heroTab](h)}</div>
+  <div class="btns">${assignBtns(h)}</div>
+  <div class="btns">${btn(max?'♻ 환생 (+35%)':`♻ Lv.${REBIRTH_LV} 환생`,'rebirth',h.uid,max?'gold':'off')}${btn('따라가기','find',h.uid)}${btn(confirmKey==='fire'+h.uid?'정말 작별?':'작별하기','fire',h.uid)}</div>`];
+ },
+ list(){
+  return [`헌터 배치 (${heroes.length}/${heroCap()})`,
+  `<div class="sub">배고프거나 지치면 알아서 마을에서 쉬고 다시 나가요. 이름을 누르면 상세 정보.</div>`+
+  `<div class="btns">${btn('모두 숲','all','left')}${btn('모두 마을','all','village')}${btn('모두 깊은 숲','all','right')}</div>`+
+  [...heroes].sort((a,b)=>b.d.grade-a.d.grade||b.d.lv-a.d.lv).map(h=>
+   `<div class="row"><div class="nm" data-act="hero" data-arg="${h.uid}">${gradeChip(h.d.grade)}${h.d.name}<small>Lv.${h.d.lv}${h.d.reb?' ♻'+h.d.reb:''}${h.d.lv>=REBIRTH_LV?' · 환생 가능!':''} · ${SPECIES[h.d.sp].job} · ${STATE[h.state]}</small></div>${assignBtns(h,true)}</div>`).join('')];
+ },
+ build(){
+  return [`마을 건물 · Lv.${villageLv()}`,
+  `<div class="btns" style="margin:0 0 2cqw">${btn('🏗 건물 배치 바꾸기','layout')}</div><div class="sub">건물 3단계를 올릴 때마다 마을 레벨 +1 (헌터 정원 +1)<br>마을 Lv.3부터 2배속 무료 개방<br>난이도 ${tierName()} (상위 5명 평균 환생 ${teamReb().toFixed(1)}회 · 내려가지 않음)<br>거래소 수수료 ${TRADE_FEE*100}%는 판매액에서 차감. 시설 이용료는 헌터 지갑에서 내며, 모자라면 있는 만큼만 받고 무료 (외상 없음)</div>`+
+  Object.keys(FAC).map(k=>{const l=S.b[k],c=upCost(k);
+   return `<div class="row"><div class="nm">${FAC[k].icon} ${FAC[k].name} Lv.${l}<small>${FAC[k].desc(l)}${FEES[k]?` · 이용료 ${fmt(feeOf(k))}`:''}${l<20?`<br>다음: ${FAC[k].desc(l+1)}`:''}</small></div>`+
+   (l>=20?btn('MAX','none','','off'):btn(`<span class="coin"></span> ${fmt(c)}<br>업그레이드`,'up',k,S.gold>=c?'gold':'off'))+'</div>';}).join('')];
+ },
+ shop(){
+  const v=visitor,packs=[['🎁 캐릭터/재화 팩','레어 이상 헌터 + 골드 · 보석','1,500원'],['🚫 광고 제거 팩','모든 광고 영구 제거','9,900원'],['⏩ 월간 3배속 팩','30일간 3배속 이용','월간']];
+  return ['상점',
+  `<div class="row"><div class="nm">🧳 방문 헌터<small>${v?`${GRADES[v.d.grade].name} ${SPECIES[v.d.sp].job} 대기 중`:`다음 방문까지 ${Math.ceil(visitorT)}초`}<br>${oddsText(ODDS.visit)}</small></div>${v?btn('만나기','visitor','','gold'):btn('바로 초대<br><span class="coin"></span> 150','invite','gold')}</div>
+  <div class="row"><div class="nm">💎 특별 초대장<small>레어 이상 확정 헌터가 방문<br>${oddsText(ODDS.special)}</small></div>${btn(confirmKey==='invite'?'교체할까요?<br><span class="gem"></span> 100':'<span class="gem"></span> 100','invite','gem',S.gems>=100?'gold':'off')}</div>
+  <div class="row"><div class="nm">⏩ 2배속<small>${canDouble()?'무료 개방 완료':'마을 Lv.3 달성 시 무료 개방'}</small></div>${btn(canDouble()?(S.speed===2?'사용 중':'켜기'):'🔒 잠금','speed','',canDouble()?'':'off')}</div>`+
+  packs.map(p=>`<div class="row"><div class="nm">${p[0]}<small>${p[1]} · 준비 중</small></div>${btn(p[2],'soon')}</div>`).join('')];
+ },
+ visitor(){
+  if(!visitor)return null;
+  const d=visitor.d,sp=SPECIES[d.sp],c=recruitCost(d.grade);
+  return ['새 헌터가 찾아왔어요',
+  `<div class="sub">${gradeChip(d.grade)}<b>${d.name}</b> · ${sp.animal} ${sp.job}<br>공격력 ${fmt(atkOf(d))} · 체력 ${fmt(maxHpOf(d))} · 등급 보정 ×${GRADES[d.grade].mult}<br>스킬 <b>${sp.skill}</b>: ${sp.desc}<br>정원 ${heroes.length}/${heroCap()} · ${S.visitor.paid?'초대 손님: 결정할 때까지 기다려요':Math.ceil(S.visitor.life)+'초 뒤 떠남'}</div>
+  <div class="btns">${btn(`영입 <span class="coin"></span> ${fmt(c)}`,'recruit','',S.gold>=c?'gold':'off')}${btn(confirmKey==='dismiss'?'정말 돌려보낼까요?':'돌려보내기','dismiss')}</div>`];
+ },
+ settings(){
+  return ['설정',
+  `<div class="sub">${saveError?`<b style="color:#c0392b">⚠ ${saveError}</b><br>`:'자동 저장 중 (5초마다, 직전 백업 보관)<br>'}처치 ${fmt(S.kills)}마리<br>자리를 비우면 최대 8시간까지 오프라인 보상이 쌓여요.</div>
+  <div class="btns">${btn('자동 환생: '+(S.auto?'켜짐':'꺼짐'),'auto','',S.auto?'on':'')}${btn('지금 저장','save')}</div>
+  <div class="btns">${btn(confirmKey==='reset'?'정말 처음부터? 다시 누르면 삭제':'게임 초기화','reset')}</div>`];
+ },
+ corrupt(){
+  return ['저장 데이터가 손상됐어요',
+  `<div class="sub">원본을 지키기 위해 <b>저장을 멈췄어요</b>. 지금 플레이는 저장되지 않아요.<br>원본을 복사해 두거나, 원본을 따로 보관한 뒤 새로 시작할 수 있어요.</div>
+  <div class="btns">${btn('원본 복사','copyRaw')}${btn(confirmKey==='fresh'?'정말 새로 시작? 다시 누르기':'보관 후 새로 시작','fresh')}</div>`];
+ },
+ offline(){
+  const o=offlineInfo;if(!o)return null;
+  return ['다녀오셨어요!',`<div class="sub">${o.time} 동안 헌터들이 벌어왔어요${o.capped?' (최대 8시간)':''}.</div><div class="btns">${btn(`<span class="coin"></span> ${fmt(o.gold)} 확인`,'close','','gold')}</div>`];
+ }};
+
+function openSheet(mode,arg){sheetMode=mode;sheetArg=arg;sheetHtml='';confirmKey=null;sheet.classList.add('show');sheet.classList.toggle('full',mode==='hero');renderSheet(true);}
+function closeSheet(){sheetMode=null;sheet.classList.remove('show');}
+function renderSheet(reset){
+ if(!sheetMode||(pressing&&!reset))return; // 누르는 중에는 다시 그리지 않음
+ const r=PANELS[sheetMode]();if(!r)return closeSheet();
+ const html=`<div class="shead"><span>${r[0]}</span><button class="close" data-act="close">×</button></div><div id="sbody">${r[1]}</div>`;
+ if(html===sheetHtml)return;
+ const old=$('sbody'),top=!reset&&old?old.scrollTop:0;
+ sheet.innerHTML=sheetHtml=html;$('sbody').scrollTop=top;
+}
+
+const ACT={
+ close:closeSheet,
+ layout:startEdit,
+ editCancel:()=>endEdit(false),
+ editDone:()=>endEdit(true),
+ editDefault:()=>{edit.layout={...DEFAULT_LAYOUT};edit.sel=null;drawLayout(edit.layout);editMsg();},
+ open:a=>sheetMode===a?closeSheet():openSheet(a),
+ cam:a=>goZone(+a),
+ village:()=>{closeSheet();goZone(100);},
+ field:()=>{closeSheet();goZone(cam<50?200:0);},
+ zoom:a=>{if(a==='reset')return goCam(cam,50,1);
+  const base=camTarget?camTarget.z:zoom,z=clamp(a==='in'?base*ZOOM_STEP:base/ZOOM_STEP,ZOOM_MIN,ZOOM_MAX);
+  goCam(camTarget?camTarget.x:cam,camTarget?camTarget.y:camY,z);},
+ tab:a=>{heroTab=a;},
+ speed:()=>{toggleSpeed();},
+ hero:a=>openSheet('hero',+a),
+ assign:a=>{const [id,to]=a.split(':'),h=heroes.find(x=>x.uid===+id);if(!h)return;
+  setAssign(h,to);toast(`${h.d.name} → ${PLACE[to]}`+(to==='right'&&h.d.lv<8&&!h.d.reb?' (권장 Lv.10, 위험해요!)':''));save();},
+ all:a=>{heroes.forEach(h=>setAssign(h,a));toast(`모두 → ${PLACE[a]}`);save();},
+ rebirth:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;
+  if(h.d.lv<REBIRTH_LV)return toast(`Lv.${REBIRTH_LV}부터 환생할 수 있어요`);rebirth(h);},
+ find:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;closeSheet();goCam(h.x-50,h.y-5);ring(h.x,h.y,'#fff27a',26);},
+ fire:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;
+  if(heroes.length<=1)return toast('마지막 헌터는 보낼 수 없어요');
+  if(confirmKey!=='fire'+a){confirmKey='fire'+a;return;}
+  removeHero(h);closeSheet();toast(`${h.d.name}, 잘 가!`);},
+ up:k=>{const c=upCost(k);if(S.b[k]>=20)return;
+  if(S.gold<c)return toast(`골드가 부족해요 (${fmt(c)} 필요)`);
+  const before=villageLv();S.gold-=c;S.b[k]++;
+  for(const h of heroes)h.maxHp=maxHpOf(h.d);
+  const f=FAC[k],cx=100+f.px+LOT.w/2,cy=f.py+LOT.h;ring(cx,cy-6,'#ffe45e',34);fxEl('pillar',cx,cy,900);
+  if(villageLv()>before)toast(`🎉 마을 Lv.${villageLv()}!`+(villageLv()===3?' 2배속 개방!':' 헌터 정원 +1'));
+  else toast(`${f.name} Lv.${S.b[k]}`);
+  hud();speedLabel();save();},
+ visitor:()=>{if(visitor){goCam(100);openSheet('visitor');}},
+ invite:kind=>{
+  if(kind==='gem'&&S.gems<100)return toast('보석이 부족해요 (보스·사냥 목표로 획득)');
+  if(kind!=='gem'&&S.gold<150)return toast('골드가 부족해요');
+  if(visitor&&confirmKey!=='invite'){confirmKey='invite';return toast('지금 방문 중인 헌터는 떠나요. 한 번 더 누르면 교체');}
+  if(kind==='gem')S.gems-=100;else S.gold-=150;
+  spawnVisitor(kind);hud();save();goCam(100);openSheet('visitor');},
+ recruit,
+ dismiss:()=>{if(S.visitor&&S.visitor.paid&&confirmKey!=='dismiss'){confirmKey='dismiss';return;}
+  dismissVisitor();closeSheet();save();},
+ soon:()=>toast('결제 기능은 준비 중이에요'),
+ auto:()=>{S.auto=!S.auto;save();},
+ save:()=>{toast(save()?'저장했어요':'⚠ 저장에 실패했어요');},
+ reset:()=>{if(confirmKey!=='reset'){confirmKey='reset';return;}
+  noSave=true;try{[SAVE_KEY,BAK_KEY,CORRUPT_KEY].forEach(k=>localStorage.removeItem(k));}catch(e){}location.reload();},
+ copyRaw:()=>{const ok=()=>toast('원본을 복사했어요'),no=()=>toast('복사할 수 없는 환경이에요');
+  try{navigator.clipboard.writeText(corruptRaw).then(ok,no);}catch(e){no();}},
+ fresh:()=>{if(confirmKey!=='fresh'){confirmKey='fresh';return;}
+  try{localStorage.setItem(CORRUPT_KEY,corruptRaw);localStorage.removeItem(SAVE_KEY);localStorage.removeItem(BAK_KEY);}
+  catch(e){return toast('원본을 보관할 수 없어 중단했어요');}
+  noSave=true;location.reload();}
+};
+stage.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');if(!el)return;
+ const act=el.dataset.act;if(!ACT[act])return;
+ pressing=false;
+ ACT[act](el.dataset.arg);
+ renderSheet();
+});
+sheet.addEventListener('pointerdown',()=>pressing=true);
+addEventListener('pointerup',()=>setTimeout(()=>pressing=false,50));
+addEventListener('pointercancel',()=>pressing=false);
+
+/* ---------- 카메라 드래그 & 터치 ---------- */
+// cam: 화면 가운데의 월드 x - 50 (배율 1일 때 왼쪽 끝), camY: 가운데 y(%), zoom: 배율
+const ZOOM_MIN=1,ZOOM_MAX=2.5,ZOOM_STEP=1.35;
+let cam=100,camY=50,zoom=1,camTarget=null,drag=null,pinch=null;
+const touches=new Map();
+// 배율에 맞춰 월드 밖이 보이지 않게 제한
+const camFit=(x,y,z)=>({x:clamp(x,50/z-50,250-50/z),y:clamp(y,50/z,100-50/z),z});
+function setCam(x,y,z){const c=camFit(x,y,z);cam=c.x;camY=c.y;zoom=c.z;applyCam();}
+function applyCam(){
+ const w=stage.clientWidth,h=stage.clientHeight;
+ world.style.transform=`translate(${w/2-(cam+50)/100*w*zoom}px,${h/2-camY/100*h*zoom}px) scale(${zoom})`;
+ zoomHud();
+}
+function zoomHud(){
+ const z=camTarget?camTarget.z:zoom,r=$('zoomReset');
+ $('zoomIn').disabled=z>=ZOOM_MAX-.001;$('zoomOut').disabled=z<=ZOOM_MIN+.001;
+ r.classList.toggle('show',z>ZOOM_MIN+.001);r.textContent=z.toFixed(1)+'×↺';
+}
+function goCam(x,y=camY,z=zoom){camTarget=camFit(x,y,z);zoomHud();}
+// 구역 이동: 배율은 유지, 이미 그 구역 가운데면 한 번 더 눌러 원래 크기로
+function goZone(x){
+ const here=Math.abs(cam-x)<2&&!camTarget;
+ goCam(x,here?50:camY,here?1:zoom);
+}
+// 화면 좌표(가운데 기준 비율) ↔ 월드 좌표
+function screenPos(e){const r=stage.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width-.5,y:(e.clientY-r.top)/r.height-.5};}
+const worldAt=p=>({x:cam+50+p.x*100/zoom,y:camY+p.y*100/zoom});
+// 월드 지점 w 가 화면 위치 p 에 오도록 배율 z 적용
+function zoomTo(w,p,z){z=clamp(z,ZOOM_MIN,ZOOM_MAX);setCam(w.x-p.x*100/z-50,w.y-p.y*100/z,z);slowHud();}
+const pinchInfo=()=>{const [a,b]=[...touches.values()];
+ return {d:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),mid:screenPos({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2})};};
+const startDrag=(e,moved)=>({id:e.pointerId,x:e.clientX,y:e.clientY,cam,camY,moved,fac:e.target.closest('.fac'),lot:e.target.closest('.lot'),
+ bld:edit&&!moved?facAt(edit.layout,slotAt(e)):null});
+world.addEventListener('pointerdown',e=>{
+ if(e.button>0||touches.size>=2)return;
+ touches.set(e.pointerId,{clientX:e.clientX,clientY:e.clientY,target:e.target});camTarget=null;zoomHud();
+ try{world.setPointerCapture(e.pointerId);}catch(_){}
+ world.classList.add('dragging');
+ if(touches.size===2){if(edit)drawLayout(edit.layout);const p=pinchInfo();pinch={d:p.d,z:zoom,w:worldAt(p.mid)};drag=null;}
+ else drag=startDrag(e,false);
+});
+world.addEventListener('pointermove',e=>{
+ const t=touches.get(e.pointerId);if(!t)return;
+ t.clientX=e.clientX;t.clientY=e.clientY;
+ if(pinch){const p=pinchInfo();zoomTo(pinch.w,p.mid,pinch.z*p.d/pinch.d);return;}
+ if(!drag||drag.id!==e.pointerId)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(Math.abs(dx)>8||Math.abs(dy)>12)drag.moved=true;
+ if(drag.moved&&drag.bld){ // 건물 끌기 (화면은 고정)
+  for(const el of [lotEls[drag.bld],facEls[drag.bld]]){el.classList.add('drag');
+   el.style.transform=`translate(${dx/zoom}px,${dy/zoom}px)`+(el===facEls[drag.bld]?' translate(-50%,-100%)':'');}
+ }else if(drag.moved){setCam(drag.cam-dx/stage.clientWidth*100/zoom,drag.camY-dy/stage.clientHeight*100/zoom,zoom);slowHud();}
+});
+world.addEventListener('wheel',e=>{
+ e.preventDefault();camTarget=null;
+ const unit=e.deltaMode===1?33:e.deltaMode===2?400:1,p=screenPos(e);
+ const d=clamp(e.deltaY*unit,-100,100)*(e.ctrlKey?.01:.0018); // ctrl = 트랙패드 핀치
+ zoomTo(worldAt(p),p,zoom*Math.exp(-d));
+},{passive:false});
+function endDrag(e){
+ if(!touches.delete(e.pointerId))return;
+ if(pinch){ // 핀치 뒤 남은 손가락은 끌기만 (탭으로 처리하지 않음)
+  pinch=null;const [id,t]=[...touches][0]||[];
+  drag=t?startDrag({pointerId:id,...t},true):null;
+  if(!t)world.classList.remove('dragging');
+  return;
+ }
+ if(!drag||drag.id!==e.pointerId)return;
+ const d=drag;drag=null;world.classList.remove('dragging');
+ if(edit){
+  if(e.type!=='pointercancel'){
+   if(!d.moved)return editTap(e);
+   const i=d.bld?slotAt(e):-1;if(i>=0&&i!==edit.layout[d.bld])moveBuilding(d.bld,i);
+   else if(d.bld)edit.sel=null;
   }
-  else{ /* 마을 대기: 건물 사이를 돌아다님 */
-   if(moveToward(u,u.tx,u.ty,dt)){u.el.classList.add('idle');u.wait-=dt;
-    if(u.wait<=0){const pts=Object.values(FAC);const f=pts[Math.random()*pts.length|0];
-     u.tx=f.x+rnd(-7,7);u.ty=f.y+rnd(-3,5);u.wait=rnd(1,3);
-     if(Math.random()<.35)bubble(u,['오늘도 평화롭다~','배고프다','장비 바꾸고 싶다','숲에 가고 싶다'][Math.random()*4|0],1.8);}}
-  }
-  place(u);}
- requestAnimationFrame(frame);}
-heroes.forEach(place);enemies.forEach(place);updateCounts();applyCam();
+  drawLayout(edit.layout);editMsg();return;
+ }
+ if(d.moved||e.type==='pointercancel')return;
+ if(d.fac){openSheet('build');return;}
+ // 작은 캐릭터도 누르기 쉽게 여유 판정
+ const hit=u=>{const r=u.body.getBoundingClientRect(),pad=8;
+  return e.clientX>=r.left-pad&&e.clientX<=r.right+pad&&e.clientY>=r.top-pad&&e.clientY<=r.bottom+pad;};
+ if(visitor&&hit(visitor))return openSheet('visitor');
+ const found=heroes.filter(hit).sort((a,b)=>b.y-a.y)[0];
+ if(found)openSheet('hero',found.uid);else if(d.lot)openSheet('build');else closeSheet();
+}
+world.addEventListener('pointerup',endDrag);world.addEventListener('pointercancel',endDrag);
+// 패널이 열린 직후 따라오는 click 이 패널 버튼에 새지 않도록 world 클릭은 무시
+world.addEventListener('click',e=>e.stopPropagation());
+addEventListener('resize',applyCam);
+// 앱 전환 등으로 손가락 떼기를 놓친 경우 초기화
+addEventListener('blur',()=>{touches.clear();drag=pinch=null;world.classList.remove('dragging');if(edit)drawLayout(edit.layout);});
+
+/* ---------- 마을 구역(길·광장·부지) & 건물 이름표 ---------- */
+const facEls={};
+function box(cls,px,py,w,h){ // 마을 패널 기준 %로 네모 배치
+ const d=document.createElement('div');d.className=cls;
+ Object.assign(d.style,{left:(100+px)/3+'%',top:py+'%',width:w/3+'%',height:h+'%'});
+ $('town').appendChild(d);return d;
+}
+box('road',44.5,14,11,69);box('road',0,27.2,100,.8);box('road',0,39.2,100,.8);box('road',0,51.2,100,1);box('road',0,63.5,100,2);
+box('plaza',4,52.2,92,11.3);box('road',0,54,4,6);box('road',96,54,4,6);
+const lotEls={},padEls=SLOTS.map(([px,py])=>{const d=box('pad',px,py,LOT.w,LOT.h);d.textContent='빈 부지';return d;});
+for(const k in FAC){
+ const f=FAC[k],[sx,sy,sw]=f.crop,full=sw/1.5,sh=sw*LOT.h*16/9/LOT.w,el=box('lot',0,0,LOT.w,LOT.h);
+ el.style.backgroundImage='url(assets-v2/village-bg.webp)';
+ el.style.backgroundSize=`${720/sw*100}% auto`;
+ el.style.backgroundPosition=`${sx/(720-sw)*100}% ${(sy+(full-sh)/2)/(1280-sh)*100}%`;
+ lotEls[k]=el;
+ const d=document.createElement('div');d.className='fac';$('facs').appendChild(d);facEls[k]=d;
+}
+{const s=document.createElement('div');s.className='sign mini';s.style.left='50%';s.style.top='53%';s.textContent='🏘 마을 광장';$('town').appendChild(s);}
+
+/* ---------- 건물 배치 ---------- */
+let edit=null; // 배치 모드 중의 임시 배치 {layout,sel}. 완료해야 S에 반영
+function drawLayout(layout){
+ for(const k in FAC){
+  const [px,py]=SLOTS[layout[k]],el=lotEls[k],tag=facEls[k];
+  el.style.left=(100+px)/3+'%';el.style.top=py+'%';
+  tag.style.left=(100+px+LOT.w/2)/3+'%';tag.style.top=(py+LOT.h-.3)+'%';
+  el.style.transform='';tag.style.transform='translate(-50%,-100%)';
+  el.classList.remove('drag');tag.classList.remove('drag');
+  el.classList.toggle('sel',!!edit&&edit.sel===k);
+ }
+}
+// 저장된 배치를 헌터 동선에 반영
+function applyLayout(){
+ for(const k in FAC){const f=FAC[k],[px,py]=SLOTS[S.layout[k]];
+  f.px=px;f.py=py;f.x=px<50?140:160;f.y=py+LOT.h-1;}
+ drawLayout(S.layout);
+}
+const facAt=(layout,i)=>Object.keys(FAC).find(k=>layout[k]===i);
+// 화면 좌표 아래의 부지 번호 (없으면 -1)
+function slotAt(e){
+ const w=worldAt(screenPos(e)),x=w.x-100;
+ return SLOTS.findIndex(([px,py])=>x>=px&&x<=px+LOT.w&&w.y>=py&&w.y<=py+LOT.h);
+}
+function editMsg(){
+ $('editMsg').textContent=edit.sel?`${FAC[edit.sel].name} 선택됨 · 옮길 부지나 바꿀 건물을 누르세요`:'건물을 누른 뒤 옮길 곳을 누르거나, 끌어다 놓으세요';
+}
+// 건물 k 를 부지 i 로. 그 자리에 건물이 있으면 서로 교환
+function moveBuilding(k,i){
+ const other=facAt(edit.layout,i);
+ if(other)edit.layout[other]=edit.layout[k];
+ edit.layout[k]=i;edit.sel=null;
+}
+function editTap(e){
+ const i=slotAt(e);
+ if(i<0)edit.sel=null;
+ else if(!edit.sel)edit.sel=facAt(edit.layout,i)||null;
+ else if(edit.layout[edit.sel]===i)edit.sel=null;
+ else moveBuilding(edit.sel,i);
+ drawLayout(edit.layout);editMsg();
+}
+function startEdit(){
+ closeSheet();edit={layout:{...S.layout},sel:null};stage.classList.add('editing');
+ goCam(100,50,1);drawLayout(edit.layout);editMsg();
+}
+function endEdit(commit){
+ if(!edit)return;
+ const next=edit.layout;edit=null;drag=null;stage.classList.remove('editing');world.classList.remove('dragging');
+ if(!commit){drawLayout(S.layout);return toast('배치 변경을 취소했어요');}
+ const moved=Object.keys(FAC).filter(k=>next[k]!==S.layout[k]);
+ S.layout=next;applyLayout();
+ // 옮긴 건물을 이용 중이던 헌터는 새 위치로 다시 걸어감
+ for(const h of heroes)if(h.state==='facility'&&moved.includes(h.queue[0])){h.state='return';bubble(h,'건물이 이사했네!');}
+ toast(save()?'건물 배치를 저장했어요':'⚠ 배치는 바꿨지만 저장에 실패했어요');
+}
+
+/* ---------- 저장 / 불러오기 / 오프라인 ---------- */
+let saveError='',corruptRaw=null,lastWarn=0;
+function setSaveError(msg){
+ saveError=msg;$('saveWarn').classList.toggle('show',!!msg);
+ if(msg&&Date.now()-lastWarn>30000){lastWarn=Date.now();toast('⚠ '+msg);}
+}
+// 저장 문자열 검증. 손상이면 null
+function parseSave(text){
+ try{
+  const raw=JSON.parse(text),num=Number.isFinite;
+  if(!raw||!num(raw.gold)||!num(raw.gems)||!Array.isArray(raw.heroes)||!raw.heroes.length)return null;
+  const okHero=h=>h&&SPECIES[h.sp]&&GRADES[h.grade]&&num(h.lv)&&num(h.reb);
+  if(!raw.heroes.every(okHero))return null;
+  const base=newState(),s={...base,...raw,b:{...base.b,...raw.b},quest:{...base.quest,...raw.quest}};
+  if(s.visitor&&!(okHero(s.visitor.d)&&num(s.visitor.life)))s.visitor=null;
+  if(!num(s.tier))s.tier=0;
+  s.layout=fixLayout(s.layout);
+  return s;
+ }catch(e){return null;}
+}
+function save(){
+ if(noSave)return false;
+ S.t=Date.now();
+ try{
+  const next=JSON.stringify(S),prev=localStorage.getItem(SAVE_KEY);
+  // 직전 정상본만 백업 (백업 실패는 본 저장을 막지 않음)
+  if(prev&&parseSave(prev))try{localStorage.setItem(BAK_KEY,prev);}catch(e){}
+  localStorage.setItem(SAVE_KEY,next);
+  if(localStorage.getItem(SAVE_KEY)!==next)throw new Error('verify');
+  setSaveError('');return true;
+ }catch(e){setSaveError('저장 실패! 저장 공간이나 비공개 모드를 확인하세요');return false;}
+}
+// status: ok | new | restored | corrupt | unavailable
+function load(){
+ let main,bak;
+ try{main=localStorage.getItem(SAVE_KEY);bak=localStorage.getItem(BAK_KEY);}catch(e){return {status:'unavailable'};}
+ const m=main&&parseSave(main);
+ if(m)return {status:'ok',data:m};
+ const b=bak&&parseSave(bak);
+ if(b){
+  if(main)try{localStorage.setItem(CORRUPT_KEY,main);}catch(e){corruptRaw=main;return {status:'corrupt'};}
+  return {status:'restored',data:b};
+ }
+ if(main||bak){corruptRaw=main||bak;return {status:'corrupt'};}
+ return {status:'new'};
+}
+function offlineReward(){
+ const away=(Date.now()-S.t)/1000;
+ if(!(away>60))return;
+ const sec=Math.min(away,OFFLINE_CAP);
+ const rate=S.heroes.filter(d=>d.assign!=='village')
+  .reduce((a,d)=>a+(.5+d.lv*.12)*(1+d.reb*.35)*GRADES[d.grade].mult,0)*(1+(S.b.trade-1)*.12)*rewardMul();
+ const gold=Math.round(rate*sec);
+ if(gold<=0)return;
+ S.gold+=gold;
+ const m=Math.floor(sec/60);
+ offlineInfo={gold,capped:away>OFFLINE_CAP,time:m>=60?`${Math.floor(m/60)}시간 ${m%60}분`:`${m}분`};
+ hud();openSheet('offline');save();
+}
+function init(){
+ const res=load(),saved=res.data;
+ S=saved||newState();
+ if(res.status==='corrupt')noSave=true;
+ if(!saved){
+  ['dog','cat','rabbit','hamster','bear'].forEach((sp,i)=>S.heroes.push(newHeroData(sp,i===0?1:0)));
+ }
+ applyLayout();
+ // 예전 저장에 없는 필드 채우기
+ S.heroes.forEach(d=>spawnHero(Object.assign(d,{...HERO_DEFAULTS,...d})));
+ syncTier();
+ if(S.visitor)spawnVisitor(S.visitor.paid,S.visitor);
+ for(const side of ['left','right'])for(let i=0;i<9;i++)makeEnemy(side,side==='left'?rollFoe(side):FOES[side][i%FOES[side].length],false);
+ // 첫 화면: 일부는 광장에서 출발해 순환이 바로 보이게
+ if(!saved)heroes.forEach((h,i)=>{if(i<3){h.x=138+i*12;h.y=GATE_Y;h.state='toField';h.tx=h.x;bubble(h,['사냥 가자!','출발~','오늘도 화이팅!'][i],3);}
+  else{h.x=30+(i-3)*35;h.y=55;h.state='hunt';}});
+ counts();hud();speedLabel();applyCam();slowHud();render();
+ if(res.status==='corrupt'){setSaveError('저장 데이터 손상: 덮어쓰기를 막았어요');openSheet('corrupt');}
+ else if(res.status==='unavailable')setSaveError('이 브라우저에서는 저장할 수 없어요');
+ else if(saved){offlineReward();if(res.status==='restored'){save();toast('저장이 손상되어 백업본으로 복구했어요');}}
+ else setTimeout(()=>toast('헌터를 눌러보고, 화면을 끌어 사냥터를 구경하세요!'),600);
+}
+
+/* ---------- 루프 ---------- */
+let last=0,uiT=0,saveT=0;
+function frame(now){
+ const real=last?Math.min(.1,Math.max(0,(now-last)/1000)):0;last=now;
+ const speed=canDouble()?Math.min(2,S.speed):1;
+ let left=real*speed;
+ while(left>0){const dt=Math.min(.05,left);update(dt);left-=dt;}
+ if(camTarget&&!drag&&!pinch){
+  const k=Math.min(1,real*6),t=camTarget;
+  cam+=(t.x-cam)*k;camY+=(t.y-camY)*k;zoom+=(t.z-zoom)*k;
+  if(Math.abs(t.x-cam)<.3&&Math.abs(t.y-camY)<.3&&Math.abs(t.z-zoom)<.005){cam=t.x;camY=t.y;zoom=t.z;camTarget=null;}
+  applyCam();}
+ render();
+ uiT+=real;saveT+=real;
+ if(uiT>.4){uiT=0;slowHud();renderSheet();}
+ if(saveT>5){saveT=0;save();}
+ requestAnimationFrame(frame);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)save();
+ else{offlineReward();last=0;S.t=Date.now();}
+});
+addEventListener('pagehide',()=>{if(!document.hidden)save();});
+init();
 requestAnimationFrame(frame);
-if(params.get('sheet')==='list')openList();
-else if(params.get('sheet')==='one')openHunter(heroes[0]);
-else setTimeout(()=>toast('헌터들이 알아서 사냥하고, 먹고 쉬고, 다시 나갑니다!'),700);
 </script></body></html>
