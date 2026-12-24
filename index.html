@@ -28,7 +28,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .zone.hunt.ruler{border-radius:6% 8% 9% 7%/7% 6% 8% 5%;background:radial-gradient(34cqw 22cqw at 26% 30%,#5a4080 0 52%,transparent 72%),radial-gradient(38cqw 24cqw at 76% 72%,#3a2658 0 52%,transparent 72%),radial-gradient(circle at 50% 40%,#8a5ac0 0 1.2cqw,transparent 2.6cqw) 0 0/11cqw 9cqw,#463061;box-shadow:inset 0 0 8cqw rgba(16,4,36,.7),0 0 5cqw rgba(192,90,255,.45),0 1.6cqw 5cqw rgba(0,0,0,.55)}
 .road{position:absolute;pointer-events:none;border-radius:99px;opacity:.78;background:radial-gradient(circle at 50% 40%,#e6c98f 0 1.2cqw,transparent 2.4cqw) 0 0/8cqw 7cqw,linear-gradient(90deg,transparent,#dcbc7e 18% 82%,transparent);box-shadow:inset 0 0 2.4cqw rgba(146,104,48,.55)}
 .plaza{position:absolute;pointer-events:none;border:none;border-radius:50%/58% 62% 38% 42%;background:radial-gradient(30cqw 14cqw at 32% 38%,#ecd3a0 0 52%,transparent 74%),radial-gradient(circle at 50% 40%,#e8cd96 0 1.6cqw,transparent 3cqw) 0 0/9cqw 8cqw,#dec08a;box-shadow:inset 0 0 4cqw rgba(150,110,52,.6),0 1cqw 3cqw rgba(60,40,10,.35)}
-.lot{position:absolute;border:none;border-radius:16% 20% 14% 18%/22% 26% 18% 24%;box-shadow:0 2.2cqw 3.4cqw rgba(20,36,8,.55),inset 0 -2cqw 3cqw rgba(30,50,14,.35);background-repeat:no-repeat;background-color:#7fb24c;cursor:pointer;transform-origin:50% 100%}
+.lot{position:absolute;border:none;border-radius:21% 27% 19% 25%/33% 38% 29% 35%;box-shadow:0 2.2cqw 3.4cqw rgba(20,36,8,.55),inset 0 -2cqw 3cqw rgba(30,50,14,.35);background-repeat:no-repeat;background-color:#7fb24c;cursor:pointer;transform-origin:50% 100%}
 .wall,.wallh{display:none}
 /* 나무·바위·덤불 장식 (깊이감) */
 .deco{position:absolute;pointer-events:none;transform:translate(-50%,-100%)}
@@ -45,7 +45,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .sign{position:absolute;transform:translateX(-50%);z-index:30;background:linear-gradient(#8a5a2b,#654015);border:.55cqw solid #e8b95c;border-radius:1.2cqw;color:#fff;font-weight:900;font-size:3.3cqw;padding:.8cqw 2.6cqw;white-space:nowrap;box-shadow:0 3px 8px #0008;text-align:center;pointer-events:none}
 .sign small{display:block;color:#ffe49a;font-size:max(2.8cqw,11px)}
 .sign.mini{font-size:max(2.9cqw,11px);padding:.3cqw 2cqw;z-index:20}
-.fac{position:absolute;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;z-index:90;background:rgba(43,28,10,.82);border:.4cqw solid #e8b95c;border-radius:99px;color:#ffe9b0;font-weight:900;font-size:max(2.9cqw,11px);padding:1.2cqw 2.6cqw;white-space:nowrap;cursor:pointer}
+.fac{position:absolute;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;z-index:330;background:rgba(43,28,10,.82);border:.4cqw solid #e8b95c;border-radius:99px;color:#ffe9b0;font-weight:900;font-size:max(2.9cqw,11px);padding:1.2cqw 2.6cqw;white-space:nowrap;cursor:pointer}
 /* 이름표는 작게 보이되 누르는 영역은 약 11cqw */
 .fac::before{content:'';position:absolute;left:-1.5cqw;right:-1.5cqw;top:50%;height:11.5cqw;transform:translateY(-50%)}
 .fac b{color:#8ff07a;margin-left:.8cqw}
@@ -193,8 +193,8 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .pad{position:absolute;display:none;align-items:center;justify-content:center;border:.7cqw dashed #fff3c4;background:rgba(40,28,10,.28);color:#fff;font-weight:900;font-size:max(3.2cqw,12px);text-shadow:0 1px 3px #000}
 #stage.editing .pad{display:flex}
 #stage.editing .lot.sel{box-shadow:0 0 0 1.1cqw #ffe45e,0 0 4cqw #ffe45e}
-#stage.editing .lot.drag{z-index:95;opacity:.85}
-#stage.editing .fac.drag{z-index:96}
+#stage.editing .lot.drag{z-index:335;opacity:.85}
+#stage.editing .fac.drag{z-index:340}
 #stage.editing #units,#stage.editing #fx{opacity:.2}
 #stage.editing .top,#stage.editing .quest,#stage.editing #speedBtn,#stage.editing #raidBtn,#stage.editing .bottom{display:none}
 #editBar{position:absolute;left:2.4cqw;right:2.4cqw;bottom:calc(2cqw + var(--sab));z-index:70;display:none;background:rgba(255,248,230,.98);border:.6cqw solid #9a6a33;border-radius:4cqw;padding:2cqw 3cqw;text-align:center;box-shadow:0 10px 30px #000a}
@@ -350,14 +350,14 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 <div id="shaker"><div id="world">
  <div class="area wild" style="left:0;top:0;width:100%;height:100%"></div>
  <div class="area wild snow" style="left:2%;top:0;width:64.667%;height:33.333%"></div>
- <div class="area wild" style="left:0;top:29.333%;width:33.333%;height:41.334%"></div>
- <div class="area town" style="left:31.333%;top:29.333%;width:37.334%;height:41.334%"></div>
- <div class="area wild deep" style="left:66.667%;top:29.333%;width:33.333%;height:41.334%"></div>
+ <div class="area wild" style="left:0;top:29.333%;width:30%;height:41.334%"></div>
+ <div class="area town" style="left:28.667%;top:29.333%;width:42.667%;height:41.334%"></div>
+ <div class="area wild deep" style="left:70%;top:29.333%;width:30%;height:41.334%"></div>
  <div class="area wild lava" style="left:2%;top:66.667%;width:96%;height:33.333%"></div>
  <div class="area wild ruler" style="left:66.667%;top:0;width:33.333%;height:33.333%"></div>
  <div class="zone hunt snow" style="left:2%;top:0;width:64.667%"></div>
- <div class="zone hunt" style="left:0;top:29.333%;height:41.334%"></div>
- <div class="zone hunt deep" style="left:66.667%;top:29.333%;height:41.334%"></div>
+ <div class="zone hunt" style="left:0;top:29.333%;width:30%;height:41.334%"></div>
+ <div class="zone hunt deep" style="left:70%;top:29.333%;width:30%;height:41.334%"></div>
  <div class="zone hunt lava" style="left:2%;top:66.667%;width:96%"></div>
  <div class="zone hunt ruler" style="left:66.667%;top:0"></div>
  <div id="town"></div>
@@ -511,10 +511,16 @@ const FAC={
  training:{name:'훈련장',icon:'🏋️',crop:[0,900,320],base:200,desc:l=>`헌터 스킬 재사용 대기 -${Math.min(30,(l-1)*2)}%`},
  arena:{name:'아레나',icon:'🏟️',crop:[380,900,320],base:260,desc:l=>`보스·네임드 토벌 골드 +${(l-1)*10}%`}};
 const PLAZA={x:150,y:57},GUILD={x:150,y:81};
-const SPRING={x:168,y:58.5},REVIVE_SEC=4; // 부활의 샘(마을 광장 동쪽). 죽은 헌터는 유령이 되어 여기로 와서 부활
-const LOT={w:44,h:11.2};        // 부지 크기 (마을 %, 화면 %)
-// 부지 8칸 [px,py] (2열 x 4줄). 건물 8채
-const SLOTS=[16,28,40,65.5,79.5].flatMap(py=>[[2,py],[54,py]]); // 마지막 줄 = 마을 확장 구역
+const SPRING={x:188,y:60},REVIVE_SEC=4; // 부활의 샘(마을 광장 동쪽). 죽은 헌터는 유령이 되어 여기로 와서 부활
+const LOT={w:40,h:10.8};        // 부지 기본 크기 (마을 %, 화면 %)
+// 부지 10칸 [px,py,w,h,기울기°]. 마을을 가로로 넓혀(x88~212) 건물을 표처럼 줄 세우지 않고
+// 구불구불한 가운데 길을 따라 위치·크기·기울기를 조금씩 어긋나게 흩어 놓음
+const SLOTS=[
+ [-10,12.6,38,10.6,-1.2],[62,10.2,42,11.4,1.0],  // 병원 · 여관 (여관은 길 쪽으로 나와 있음)
+ [0,25.8,41,11.0,.8],[71,28.6,37,10.4,-1.4],     // 식당 · 주점
+ [-12,39.0,37,10.2,-.6],[59,40.6,41,10.8,1.2],   // 무기상점 · 게시판 (게시판은 광장에 붙음)
+ [-2,65.2,42,11.4,1.1],[70,68.2,38,10.6,-.8],    // 거래소 · 대장간
+ [-11,80.8,39,10.8,-1.0],[61,79.4,43,11.6,.7]];  // 훈련장 · 아레나
 const DEFAULT_LAYOUT={hospital:0,inn:1,food:2,tavern:3,weapon:4,board:5,trade:6,forge:7,training:8,arena:9};
 function fixLayout(l){
  const out={},used=new Set();
@@ -529,16 +535,16 @@ const GATE_Y=57;                // 마을 동·서 출입문 높이
 // 마을(x100~200,y0~100) 중심, 사냥터 동서남북. 키는 저장 호환용으로 유지
 // farleft=북쪽 설원, left=서쪽 숲, right=동쪽 깊은 숲, farright=남쪽 용암
 const FIELD={farleft:{xmin:14,xmax:198,ymin:-96,ymax:-14,lv:'20~30'}, // 혹한(설원): 왼쪽 빈 구역까지 가로로 넓게
- left:{xmin:4,xmax:92,ymin:8,ymax:104,lv:'1~10'}, // 숲: 위아래로도 넓게 써서 가로 너비감 확보
- right:{xmin:208,xmax:296,ymin:8,ymax:104,lv:'10~20'},
+ left:{xmin:4,xmax:84,ymin:8,ymax:104,lv:'1~10'}, // 숲: 마을이 가로로 넓어진 만큼 동쪽 경계 양보
+ right:{xmin:216,xmax:296,ymin:8,ymax:104,lv:'10~20'},
  farright:{xmin:14,xmax:286,ymin:114,ymax:196,lv:'30~40'}}; // 용암: 아래 양쪽 모서리까지 가로로 넓게
 const SIDES=Object.keys(FIELD);
-const inVillage=(x,y)=>x>94&&x<206&&y>-12&&y<112; // 마을 경계 (사냥터 너비를 침범하지 않음)
+const inVillage=(x,y)=>x>86&&x<214&&y>-12&&y<112; // 마을 경계: 가로로 넓힌 마을(x88~212) + 여유
 // 사냥터별 마을 출입문 [사냥터쪽, 마을쪽]
-const GATES={farleft:[[150,-16],[150,-8]],left:[[90,GATE_Y],[98,GATE_Y]],
- right:[[210,GATE_Y],[202,GATE_Y]],farright:[[150,116],[150,108]],
+const GATES={farleft:[[150,-16],[150,-8]],left:[[82,GATE_Y],[94,GATE_Y]],
+ right:[[218,GATE_Y],[206,GATE_Y]],farright:[[150,116],[150,108]],
  ruler:[[206,-16],[150,-8]]}; // 지배자 전용 사냥터: 북쪽 문 밖 통로(y=-16)를 거쳐 우측 상단으로
-const regionOf=(x,y)=>inVillage(x,y)?'village':y<=-12?(x>206?'ruler':'farleft'):y>=112?'farright':x<=94?'left':'right';
+const regionOf=(x,y)=>inVillage(x,y)?'village':y<=-12?(x>206?'ruler':'farleft'):y>=112?'farright':x<=86?'left':'right';
 /* 적 종류: [스프라이트, 이름, 레벨, 크기, 색 필터, 체력배수, 공격배수] */
 const FOES={
  left:[['fox','새끼 여우',1,7.5,'brightness(1.15)',.8,.8],['snake','풀뱀',2,7.8,'',.9,.9],['wolf','회색 늑대',4,10,'',1,1],
@@ -701,11 +707,11 @@ function repairBuilding(k,quiet){
  if(S.gold<p.gold){if(!quiet)toast(`골드가 부족해요 (수리 ${fmt(p.gold)} G 필요)`);return false;}
  S.gold-=p.gold;if(p.woodUse){S.items.wood-=p.woodUse;if(S.items.wood<=0)delete S.items.wood;}
  S.bhp[k]=maxBhp(k);
- const f=FAC[k],cx=100+f.px+LOT.w/2,cy=f.py+LOT.h/2;
- ring(cx,cy,'#8ff07a',36);fxEl('pillar',cx,cy+LOT.h/2,700);
+ const f=FAC[k],cx=100+f.px+f.w/2,cy=f.py+f.h/2;
+ ring(cx,cy,'#8ff07a',36);fxEl('pillar',cx,cy+f.h/2,700);
  if(!quiet)toast(`🔧 ${f.name} 수리 완료!`);
  hud();save();return true;}
-const facCenter=k=>{const f=FAC[k];return {x:100+f.px+LOT.w/2,y:f.py+LOT.h/2};};
+const facCenter=k=>{const f=FAC[k];return {x:100+f.px+f.w/2,y:f.py+f.h/2};};
 function damageBuilding(k,amt){
  const before=bhpRatio(k);if(before<=0)return;
  S.bhp[k]=Math.max(0,bhpOf(k)-amt);
@@ -980,7 +986,7 @@ function spawnHero(d,x,y){
  u.rebCd={};u.rebMax={}; // 환생 액티브·궁극기 쿨타임 (슬롯 0·2·4)
  for(const i of [0,2,4])if(d.reb>i)u.rebCd[i]=u.rebMax[i]=i===4?rnd(14,20):rnd(4,8);
  if(x===undefined){
-  if(d.assign==='village'){x=rnd(130,170);y=rnd(53,62);}
+  if(d.assign==='village'){x=rnd(116,184);y=rnd(53,62);}
   else{const f=FIELD[d.assign];x=rnd(f.xmin,f.xmax);y=rnd(f.ymin+6,f.ymax-5);}
  }
  u.x=u.tx=x;u.y=u.ty=y;
@@ -1024,7 +1030,7 @@ function setAssign(h,a){
  if(a!=='village'&&h.d.job&&h.d.job.side!==a)h.d.job=null; // 다른 사냥터 의뢰는 반납하고 다음 귀환 때 새로 수령
  if(h.state==='ghost'||h.state==='revive'){bubble(h,'부활하면 거기로 갈게 👻');return;} // 유령은 부활의 샘행이 먼저, 배치는 부활 뒤 적용
  if(h.state!=='return'&&h.state!=='facility'){
-  if(a==='village'){h.state='wander';h.wait=0;h.tx=rnd(135,165);h.ty=rnd(53,62);bubble(h,'마을에서 쉴게!');}
+  if(a==='village'){h.state='wander';h.wait=0;h.tx=rnd(120,180);h.ty=rnd(53,62);bubble(h,'마을에서 쉴게!');}
   else{h.state='toField';bubble(h,PLACE[a]+'으로 출발!');}
  }
 }
@@ -2195,7 +2201,7 @@ const ACT={
   const before=villageLv(),br=bhpRatio(k);S.gold-=c;S.b[k]++;
   S.bhp[k]=Math.round(maxBhp(k)*Math.min(1,br+.2)); // 업그레이드하면 내구도도 일부 복구
   for(const h of heroes)h.maxHp=maxHpOf(h.d);
-  const f=FAC[k],cx=100+f.px+LOT.w/2,cy=f.py+LOT.h;ring(cx,cy-6,'#ffe45e',34);fxEl('pillar',cx,cy,900);
+  const f=FAC[k],cx=100+f.px+f.w/2,cy=f.py+f.h;ring(cx,cy-6,'#ffe45e',34);fxEl('pillar',cx,cy,900);
   if(villageLv()>before)toast(`🎉 마을 Lv.${villageLv()}! 헌터 정원 +1`);
   else toast(`${f.name} Lv.${S.b[k]}`);
   hud();speedLabel();save();},
@@ -2282,7 +2288,7 @@ addEventListener('pointercancel',()=>pressing=false);
 /* ---------- 카메라 드래그 & 터치 ---------- */
 // cam: 화면 가운데의 월드 x - 50 (배율 1일 때 왼쪽 끝), camY: 가운데 y(%), zoom: 배율
 const ZOOM_MIN=.65,ZOOM_MAX=2.5; // 넓어진 맵 전체 보기용 축소
-let cam=100,camY=50,zoom=1,camTarget=null,drag=null,pinch=null;
+let cam=100,camY=50,zoom=.82,camTarget=null,drag=null,pinch=null; // 마을이 가로로 넓어져 처음엔 전체가 보이게
 const TILT=.84; // 이블헌터식 기울어진 카메라: 땅 세로 압축, 캐릭터·건물은 역보정으로 바로 세움
 const touches=new Map();
 // 배율에 맞춰 월드 밖이 보이지 않게 제한
@@ -2375,7 +2381,7 @@ addEventListener('blur',()=>{touches.clear();drag=pinch=null;world.classList.rem
   d.style.left=x+'%';d.style.top=y+'%';d.style.transform=`translate(-50%,-100%) scale(${(sc||1).toFixed(2)},${((sc||1)*1.19).toFixed(2)})`;
   d.style.zIndex=Math.round(y*3);decoEl.appendChild(d);};
  // 사냥터 둘레에 나무 울타리처럼 둘러 경계를 자연스럽게
- const zones=[[2,0,'tree snow','b',64.667,33.333],[0,29.333,'tree','r',33.333,41.334],[66.667,29.333,'tree deep','l',33.333,41.334],[2,66.667,'tree lava','t',96,33.333],[66.667,0,'tree ruler','l',33.333,33.333]];
+ const zones=[[2,0,'tree snow','b',64.667,33.333],[0,29.333,'tree','r',30,41.334],[70,29.333,'tree deep','l',30,41.334],[2,66.667,'tree lava','t',96,33.333],[70,0,'tree ruler','l',30,33.333]];
  for(const [zx,zy,cls,gate,zw,zh] of zones){
   const nx=Math.max(10,Math.round(zw/2.3)),ny=Math.max(10,Math.round(zh/2.3));
   for(let i=0;i<=nx;i++){const t=i/nx,j=()=>(srnd()-.5)*1.2,gap=Math.abs(zx+t*zw-50)<4.5;
@@ -2389,32 +2395,39 @@ addEventListener('blur',()=>{touches.clear();drag=pinch=null;world.classList.rem
  // 마을 둘레 덤불 울타리 (출입문 네 곳은 비움)
  for(let i=0;i<=30;i++){const t=i/30,j=()=> (srnd()-.5)*1.6;
   const gap=v=>Math.abs(v-50)<8;
-  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',31.333+t*37.334+j(),29.4+j(),.55+srnd()*.55);
-  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',31.333+t*37.334+j(),70.6+j(),.55+srnd()*.55);
-  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',31.4+j(),29.333+t*41.334+j(),.55+srnd()*.55);
-  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',68.6+j(),29.333+t*41.334+j(),.55+srnd()*.55);}
+  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',28.667+t*42.667+j(),29.4+j(),.55+srnd()*.55);
+  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',28.667+t*42.667+j(),70.6+j(),.55+srnd()*.55);
+  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',28.8+j(),29.333+t*41.334+j(),.55+srnd()*.55);
+  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',71.2+j(),29.333+t*41.334+j(),.55+srnd()*.55);}
  // 마을 안 꽃·덤불, 바깥 숲 나무
- for(let i=0;i<26;i++)put(srnd()<.6?'flower':'bush',33.5+srnd()*33,32+srnd()*36,.7+srnd()*.6);
+ for(let i=0;i<30;i++)put(srnd()<.6?'flower':'bush',30.5+srnd()*39,32+srnd()*36,.7+srnd()*.6);
+ // 건물 사이 빈틈·길가에 나무와 덤불을 심어 줄지어 선 느낌을 깨뜨림 (월드 % 좌표)
+ for(const [x,y,sc] of [[44.7,41.3,.8],[55.3,41.3,.7],[44,46,.65],[56,45.7,.85],[43.3,50,.7],[44.7,54.7,.8],[55.3,54.7,.7],[69.3,46,.8],[31.3,58.7,.7],[68.7,58.7,.65],[45,62,.75],[55,62,.7]])
+  put(srnd()<.55?'tree':'bush',x+(srnd()-.5),y+(srnd()-.5),sc);
  for(let i=0;i<70;i++){const x=srnd()*100,y=srnd()*100;
-  if(x>30&&x<70&&y>28&&y<72)continue;
+  if(x>27&&x<73&&y>28&&y<72)continue;
   put(srnd()<.72?'tree':(srnd()<.5?'bush':'rock'),x,y,.8+srnd()*.8);}
 }
 
 /* ---------- 마을 구역(길·광장·부지) & 건물 이름표 ---------- */
 const facEls={};
-function box(cls,px,py,w,h){ // 마을 패널 기준 %로 네모 배치
+function box(cls,px,py,w,h,rot){ // 마을 패널 기준 %로 네모 배치 (rot=기울기°)
  const d=document.createElement('div');d.className=cls;
  Object.assign(d.style,{left:(100+px)/3+'%',top:(py+100)/3+'%',width:w/3+'%',height:h/3+'%'});
+ if(rot)d.style.transform=`rotate(${rot}deg)`;
  $('town').appendChild(d);return d;
 }
-box('road',45.5,14,9,69);box('road',0,27.2,100,.8);box('road',0,39.2,100,.8);box('road',0,51.2,100,1);box('road',0,63.5,100,2);
-box('plaza',2,52.2,96,11.3);box('road',-8,52.5,10,9);box('road',98,52.5,10,9);
-// 동서남북 출입문으로 이어지는 길 (헌터 여럿이 차선 나눠 지나갈 폭)
-box('road',45.5,0,9,14);box('road',45.5,83,9,17);
-box('road',45.5,-23,9,23);box('road',45.5,100,9,23);
-box('road',-8,52.5,10,9);box('road',98,52.5,10,9);
-box('road',45.5,76.7,9,23.3);box('road',0,77.8,100,.8);box('plaza',2,91,96,6); // 남쪽 확장 구역 길·작은 광장
-const lotEls={},padEls=SLOTS.map(([px,py])=>{const d=box('pad',px,py,LOT.w,LOT.h);d.textContent='빈 부지';return d;});
+// 구불구불한 가운데 길: 짧은 흙길 조각을 조금씩 기울여 이어 붙임 (격자 도로 없음)
+box('road',44,-23,12,25,-3);box('road',45.5,0,11,16,-5);box('road',40,14,13,20,6);
+box('road',45,32,12,21,-6);box('road',41,61,13,19,5);box('road',46,78,11,24,-4);box('road',44,100,12,23,3);
+// 건물 앞마당으로 갈라지는 짧은 오솔길
+box('road',27,21.5,18,3.2,7);box('road',56,19.5,17,3.2,-8);box('road',30,35,16,3,-6);box('road',57,36.5,15,3,7);
+box('road',24,47.5,17,3.2,5);box('road',58,49,16,3.2,-6);box('road',29,74.5,17,3.2,-7);box('road',57,75.5,16,3.2,6);
+box('road',26,88.5,17,3,6);box('road',56,87.5,17,3,-5);
+// 넓어진 광장 + 동·서 출입문 길
+box('plaza',-11,51.8,122,12);box('road',-26,52.5,17,9,2);box('road',109,52.5,17,9,-2);
+box('plaza',34,90.5,32,6.5); // 남쪽 작은 쉼터
+const lotEls={},padEls=SLOTS.map(([px,py,w,h,rot])=>{const d=box('pad',px,py,w,h,rot);d.textContent='빈 부지';return d;});
 for(const k in FAC){
  const f=FAC[k],[sx,sy,sw]=f.crop,full=sw/1.5,sh=sw*LOT.h*16/9/LOT.w,el=box('lot',0,0,LOT.w,LOT.h);
  el.style.backgroundImage='url(assets-v2/village-bg.webp)';
@@ -2430,25 +2443,27 @@ for(const k in FAC){
 let edit=null; // 배치 모드 중의 임시 배치 {layout,sel}. 완료해야 S에 반영
 function drawLayout(layout){
  for(const k in FAC){
-  const [px,py]=SLOTS[layout[k]],el=lotEls[k],tag=facEls[k];
+  const [px,py,w,h,rot]=SLOTS[layout[k]],el=lotEls[k],tag=facEls[k];
   el.style.left=(100+px)/3+'%';el.style.top=(py+100)/3+'%';
-  tag.style.left=(100+px+LOT.w/2)/3+'%';tag.style.top=(py+LOT.h-.3+100)/3+'%';
-  el.style.transform='scaleY(1.19)';tag.style.transform='translate(-50%,-100%) scaleY(1.19)';
+  el.style.width=w/3+'%';el.style.height=h/3+'%';
+  tag.style.left=(100+px+w/2)/3+'%';tag.style.top=(py+h-.3+100)/3+'%';
+  el.style.transform=`rotate(${rot}deg) scaleY(1.19)`;tag.style.transform='translate(-50%,-100%) scaleY(1.19)';
   el.classList.remove('drag');tag.classList.remove('drag');
   el.classList.toggle('sel',!!edit&&edit.sel===k);
  }
 }
 // 저장된 배치를 헌터 동선에 반영
 function applyLayout(){
- for(const k in FAC){const f=FAC[k],[px,py]=SLOTS[S.layout[k]];
-  f.px=px;f.py=py;f.x=px<50?143:157;f.y=py+LOT.h-1;}
+ for(const k in FAC){const f=FAC[k],[px,py,w,h]=SLOTS[S.layout[k]];
+  f.px=px;f.py=py;f.w=w;f.h=h;
+  f.x=100+px+w/2+(px<50?7:-7);f.y=py+h+.8;} // 출입 지점: 건물 앞마당, 가운데 길 쪽으로
  drawLayout(S.layout);
 }
 const facAt=(layout,i)=>Object.keys(FAC).find(k=>layout[k]===i);
 // 화면 좌표 아래의 부지 번호 (없으면 -1)
 function slotAt(e){
  const w=worldAt(screenPos(e)),x=w.x-100;
- return SLOTS.findIndex(([px,py])=>x>=px&&x<=px+LOT.w&&w.y>=py&&w.y<=py+LOT.h);
+ return SLOTS.findIndex(([px,py,sw,sh])=>x>=px-2&&x<=px+sw+2&&w.y>=py-1&&w.y<=py+sh+1);
 }
 function editMsg(){
  $('editMsg').textContent=edit.sel?`${FAC[edit.sel].name} 선택됨 · 옮길 부지나 바꿀 건물을 누르세요`:'건물을 누른 뒤 옮길 곳을 누르거나, 끌어다 놓으세요';
@@ -2469,7 +2484,7 @@ function editTap(e){
 }
 function startEdit(){
  closeSheet();edit={layout:{...S.layout},sel:null};stage.classList.add('editing');
- goCam(100,50,1);drawLayout(edit.layout);editMsg();
+ goCam(100,50,.8);drawLayout(edit.layout);editMsg(); // 넓어진 마을 전체가 보이게
 }
 function endEdit(commit){
  if(!edit)return;
