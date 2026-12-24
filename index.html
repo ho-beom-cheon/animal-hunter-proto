@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>숲속 동물 헌터 마을</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;display:flex;justify-content:center;min-height:100dvh}
+#stage{position:relative;width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9));overflow:hidden;background:#5d8f3e;box-shadow:0 0 60px #000;container-type:inline-size;touch-action:none;cursor:grab}
+#stage.dragging{cursor:grabbing}
+/* 월드: 왼쪽 사냥터(0~100) · 마을(100~200) · 오른쪽 사냥터(200~300) */
+#world{position:absolute;top:0;left:0;width:300%;height:100%;will-change:transform}
+.panel{position:absolute;top:0;width:33.3334%;height:100%;object-fit:cover;image-rendering:pixelated;pointer-events:none}
+#bgLeft{left:0}
+#bgVillage{left:33.3333%}
+#bgRight{left:66.6666%;filter:brightness(.82) saturate(1.15) hue-rotate(-14deg);transform:scaleX(-1)}
+.gate{position:absolute;top:0;width:2.2cqw;height:100%;transform:translateX(-50%);background:repeating-linear-gradient(rgba(90,60,25,.0) 0 6cqw,rgba(90,60,25,.55) 6cqw 7.4cqw);pointer-events:none}
+.sign{position:absolute;transform:translate(-50%,0);z-index:30;background:linear-gradient(#8a5a2b,#654015);border:.55cqw solid #e8b95c;border-radius:2.4cqw;color:#fff;font-weight:900;font-size:3.1cqw;padding:1.2cqw 2.6cqw;white-space:nowrap;box-shadow:0 3px 8px #0008;pointer-events:none}
+.sign small{display:block;text-align:center;color:#ffe49a;font-size:2.5cqw}
+.fac{position:absolute;transform:translate(-50%,-100%);z-index:70;background:rgba(43,28,10,.78);border:.45cqw solid #e8b95c;border-radius:999px;color:#ffe9b0;font-weight:900;font-size:2.7cqw;padding:.7cqw 2.2cqw;white-space:nowrap;pointer-events:none}
+#sun{position:absolute;inset:0;z-index:40;pointer-events:none;background:radial-gradient(120% 70% at 50% 0%,rgba(255,214,120,.16),transparent 55%),linear-gradient(rgba(60,40,0,0) 80%,rgba(40,26,0,.2))}
+.top{position:absolute;top:0;left:0;right:0;padding:2.4cqw;display:flex;gap:2cqw;align-items:flex-start;z-index:50;pointer-events:none}
+.top>*{pointer-events:auto}
+.lv{background:linear-gradient(#7a4a21,#54300f);border:.7cqw solid #e8b95c;border-radius:3.5cqw;color:#fff;font-weight:900;padding:1.4cqw 2.4cqw;text-align:center;box-shadow:0 3px 8px #0008;font-size:3.6cqw;line-height:1.15;min-width:19cqw}
+.lv small{display:block;font-size:2.7cqw;color:#ffe49a;white-space:nowrap}
+.pill{flex:1;display:flex;align-items:center;gap:1.6cqw;background:rgba(43,28,10,.88);border:.55cqw solid #e8b95c;border-radius:999px;color:#fff;font-weight:900;padding:1.6cqw 2cqw 1.6cqw 3cqw;box-shadow:0 3px 8px #0008;font-size:4cqw}
+.coin{width:4.6cqw;height:4.6cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe98a,#f2b62c 60%,#c9851a);border:.5cqw solid #8a5a10;flex:none}
+.gem{width:4.2cqw;height:4.2cqw;flex:none;background:linear-gradient(135deg,#bdf3ff,#35b6e8 55%,#1668a8);clip-path:polygon(50% 0,100% 35%,50% 100%,0 35%)}
+.pill .plus{margin-left:auto;background:#58b947;border-radius:50%;width:5.6cqw;height:5.6cqw;display:grid;place-items:center;font-size:4cqw}
+.iconbtn{width:10.5cqw;height:10.5cqw;border-radius:50%;border:.7cqw solid #e8b95c;background:rgba(43,28,10,.88);color:#ffe9b0;font-size:4.6cqw;font-weight:900;box-shadow:0 3px 8px #0008;cursor:pointer;font-family:inherit}
+.quest{position:absolute;top:17.5cqw;left:2.4cqw;z-index:50;background:rgba(255,243,214,.94);border:.55cqw solid #9a6a33;border-radius:3cqw;padding:1.6cqw 2.6cqw;font-weight:800;color:#5b3a17;font-size:3.2cqw;box-shadow:0 3px 8px #0006;pointer-events:none}
+.quest .bar{height:1.8cqw;background:#d8c49a;border-radius:99px;margin-top:1.2cqw;overflow:hidden}
+.quest .bar i{display:block;height:100%;width:30%;background:#6fbf4a;transition:width .4s}
+.speed{position:absolute;right:2.4cqw;top:17.5cqw;z-index:50}
+.hint{position:absolute;left:50%;bottom:31cqw;transform:translateX(-50%);z-index:49;background:rgba(20,32,15,.55);color:#fff;border-radius:999px;padding:1.2cqw 3.4cqw;font-size:3cqw;font-weight:800;pointer-events:none;white-space:nowrap;transition:opacity .6s}
+.dots{position:absolute;left:50%;bottom:24.5cqw;transform:translateX(-50%);z-index:55;display:flex;gap:2cqw;pointer-events:none}
+.dots i{width:2.6cqw;height:2.6cqw;border-radius:50%;background:rgba(255,255,255,.45);border:.4cqw solid rgba(0,0,0,.35)}
+.dots i.on{background:#ffe45e}
+.unit{position:absolute;transform:translate(-50%,-100%);cursor:pointer;will-change:left,top}
+.unit .shadow{position:absolute;left:50%;bottom:-1cqw;transform:translateX(-50%);width:80%;height:2.6cqw;border-radius:50%;background:radial-gradient(ellipse,rgba(20,35,8,.5),rgba(20,35,8,0) 70%)}
+.unit .body{position:relative;transition:transform .16s ease-out}
+.unit img{display:block;height:100%;image-rendering:pixelated;filter:sepia(.12) saturate(1.06) brightness(1.02)}
+.unit .bob{animation:bob .42s ease-in-out infinite alternate}
+.unit.idle .bob{animation-duration:1.3s}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-.9cqw)}}
+.tag{position:absolute;left:50%;top:-.6cqw;transform:translate(-50%,-100%);background:rgba(43,28,10,.66);color:#fff;border-radius:999px;padding:.25cqw 1.5cqw;font-size:2.35cqw;font-weight:800;white-space:nowrap}
+.tag b{color:#ffd75e}
+.hp{position:absolute;left:50%;top:-4.9cqw;transform:translateX(-50%);width:8.5cqw;height:1.55cqw;background:rgba(0,0,0,.55);border:.35cqw solid rgba(255,255,255,.75);border-radius:99px;overflow:hidden}
+.hp i{display:block;height:100%;background:#69d84f;transition:width .25s}
+.unit.enemy .hp i{background:#e84c3d}
+.unit.hit img{filter:brightness(2.2) saturate(.4)}
+.unit.dead{transition:opacity .45s;opacity:0;pointer-events:none}
+.bubble{position:absolute;left:50%;top:-8.5cqw;transform:translateX(-50%);background:#fffdf4;border:.45cqw solid #9a6a33;border-radius:2.6cqw;padding:.8cqw 2cqw;font-size:2.8cqw;font-weight:900;color:#5b3a17;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}
+.bubble.show{opacity:1}
+.proj{position:absolute;z-index:45;width:2.2cqw;height:2.2cqw;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+.ring{position:absolute;z-index:44;border:.8cqw solid rgba(255,220,120,.9);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);animation:ring .55s ease-out forwards}
+@keyframes ring{from{width:4cqw;height:2.4cqw;opacity:1}to{width:26cqw;height:13cqw;opacity:0}}
+.bottom{position:absolute;left:0;right:0;bottom:0;z-index:60;padding:2.4cqw 3cqw calc(3.4cqw + env(safe-area-inset-bottom));display:flex;justify-content:space-between;background:linear-gradient(transparent,rgba(16,32,15,.72) 45%)}
+.menu{width:18%;aspect-ratio:1;border-radius:50%;border:.7cqw solid #e8b95c;background:radial-gradient(circle at 35% 30%,#6b4423,#3c240e);color:#ffe9b0;font-size:5.6cqw;cursor:pointer;box-shadow:0 4px 10px #0009;position:relative;font-family:inherit}
+.menu small{position:absolute;left:50%;bottom:-.4cqw;transform:translateX(-50%);font-size:2.8cqw;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}
+.menu.on{background:radial-gradient(circle at 35% 30%,#a9742f,#6b4423);border-color:#ffe98a;box-shadow:0 0 0 1cqw rgba(255,233,138,.35),0 4px 10px #0009}
+#toast{position:absolute;left:50%;bottom:21%;transform:translateX(-50%) translateY(20px);z-index:95;background:#fff8e6;border:.7cqw solid #9a6a33;border-radius:4cqw;padding:3cqw 4cqw;font-weight:900;color:#5b3a17;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 8px 24px #0007;text-align:center;max-width:86%;font-size:3.8cqw}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.pop{position:absolute;z-index:65;font-weight:1000;text-shadow:0 2px 3px #000;animation:pop 1.15s forwards;pointer-events:none;transform:translate(-50%,-100%);font-size:4cqw;color:#ffe45e;white-space:nowrap}
+.pop.dmg{color:#fff;font-size:3.7cqw}
+.pop.crit{color:#ff9d2e;font-size:5cqw}
+.pop.item{color:#b8ffb0;font-size:3.4cqw}
+@keyframes pop{to{transform:translate(-50%,-280%);opacity:0}}
+/* 배정 시트 */
+#sheet{position:absolute;left:3cqw;right:3cqw;bottom:26cqw;z-index:90;background:rgba(255,248,230,.98);border:.7cqw solid #9a6a33;border-radius:5cqw;padding:4cqw;box-shadow:0 10px 30px #000a;color:#5b3a17;display:none;max-height:52%;overflow:auto}
+#sheet.show{display:block}
+#sheet h3{margin:0 0 1cqw;font-size:4.6cqw}
+#sheet .sub{font-size:3.2cqw;font-weight:700;opacity:.85;margin-bottom:3cqw}
+.stat{display:flex;align-items:center;gap:2cqw;font-size:3.1cqw;font-weight:800;margin:1.4cqw 0}
+.stat span{width:13cqw}
+.stat .bar{flex:1;height:2.4cqw;background:#e3d2ab;border-radius:99px;overflow:hidden}
+.stat .bar i{display:block;height:100%}
+.assign{display:flex;gap:2cqw;margin-top:3.5cqw}
+.assign button{flex:1;border:.55cqw solid #9a6a33;background:#fff;border-radius:3cqw;padding:2.6cqw 1cqw;font-family:inherit;font-weight:900;font-size:3.4cqw;color:#5b3a17;cursor:pointer}
+.assign button.on{background:#6fbf4a;color:#fff;border-color:#4c8a2f}
+.row{display:flex;align-items:center;gap:2cqw;padding:2cqw 0;border-bottom:.4cqw solid #e8d9b8}
+.row .nm{flex:1;font-weight:900;font-size:3.5cqw}
+.row .nm small{display:block;font-weight:700;opacity:.75;font-size:2.8cqw}
+.row button{border:.5cqw solid #9a6a33;background:#fff;border-radius:2.4cqw;padding:1.8cqw 2.2cqw;font-family:inherit;font-weight:900;font-size:3cqw;color:#5b3a17;cursor:pointer}
+.row button.on{background:#6fbf4a;color:#fff;border-color:#4c8a2f}
+.close{position:absolute;top:3cqw;right:3cqw;width:9cqw;height:9cqw;border-radius:50%;border:.55cqw solid #9a6a33;background:#fff;font-size:4.4cqw;font-weight:900;color:#5b3a17;cursor:pointer;font-family:inherit}
+</style></head><body>
+<main id="stage">
+<div id="world">
+ <img class="panel" id="bgLeft" src="assets-v2/hunt-bg.webp" alt="왼쪽 숲 사냥터">
+ <img class="panel" id="bgVillage" src="assets-v2/village-bg.webp" alt="숲속 동물 헌터 마을">
+ <img class="panel" id="bgRight" src="assets-v2/hunt-bg.webp" alt="오른쪽 깊은 숲 사냥터">
+ <div class="gate" style="left:33.333%"></div>
+ <div class="gate" style="left:66.666%"></div>
+ <div class="sign" style="left:16.666%;top:15%">🌲 숲 사냥터<small>권장 Lv.1~10 · 헌터 <span id="cntLeft">0</span>마리</small></div>
+ <div class="sign" style="left:50%;top:15%">🏡 동물 헌터 마을<small>여관 · 상점 · 대장간</small></div>
+ <div class="sign" style="left:83.333%;top:15%">🌲 깊은 숲<small>권장 Lv.10~20 · 헌터 <span id="cntRight">0</span>마리</small></div>
+ <div id="facs"></div>
+ <div id="units"></div><div id="fx"></div>
+</div>
+<div id="sun"></div>
+<div class="top">
+ <div class="lv"><span id="placeName">마을</span><small id="placeLv">Lv.12</small></div>
+ <div class="pill"><span class="coin"></span><span id="gold">12,480</span><span class="plus">+</span></div>
+ <div class="pill"><span class="gem"></span><span>320</span><span class="plus">+</span></div>
+ <button class="iconbtn" onclick="toast('새 우편이 도착했어요!')">✉</button>
+</div>
+<div class="quest"><span id="questText">오늘의 사냥 3 / 10</span><div class="bar"><i id="questBar"></i></div></div>
+<button class="iconbtn speed" id="speedBtn" onclick="toggleSpeed()">▶</button>
+<div class="hint" id="hint">← 화면을 끌어서 마을과 사냥터를 둘러보세요 →</div>
+<div class="dots"><i id="dot0"></i><i id="dot1" class="on"></i><i id="dot2"></i></div>
+<div id="sheet"></div>
+<div id="toast"></div>
+<nav class="bottom">
+ <button class="menu" id="menuLeft" onclick="goCam(0)">🌲<small>왼쪽 숲</small></button>
+ <button class="menu on" id="menuVillage" onclick="goCam(100)">⌂<small>마을</small></button>
+ <button class="menu" id="menuRight" onclick="goCam(200)">🌲<small>깊은 숲</small></button>
+ <button class="menu" onclick="openList()">🧭<small>배치</small></button>
+ <button class="menu" onclick="toast('설정')">⚙<small>설정</small></button>
+</nav>
+</main>
+<script>
+const stage=document.getElementById('stage'),world=document.getElementById('world'),
+unitsEl=document.getElementById('units'),fx=document.getElementById('fx'),sheet=document.getElementById('sheet');
+/* ---------- 시설 (마을 패널 100~200 안) ---------- */
+const FAC={
+ shop:{name:'상점',x:182,y:54,icon:'🛒'},
+ forge:{name:'대장간',x:190,y:42,icon:'⚒'},
+ inn:{name:'여관',x:172,y:36,icon:'🛏'},
+ food:{name:'식당',x:116,y:52,icon:'🍰'},
+ hospital:{name:'병원',x:185,y:84,icon:'💊'},
+ plaza:{name:'광장',x:150,y:64,icon:'⛲'}};
+for(const k in FAC){const f=FAC[k],d=document.createElement('div');d.className='fac';
+ d.textContent=f.icon+' '+f.name;d.style.left=(f.x/3)+'%';d.style.top=(f.y-4)+'%';
+ document.getElementById('facs').appendChild(d);}
+/* ---------- 헌터 5종 직업 × 여러 개체 ---------- */
+const species={
+ cat:{job:'도적',h:8,atk:'melee',range:6,skill:'그림자 베기'},
+ dog:{job:'기사',h:7.8,atk:'melee',range:6,skill:'방패 돌진'},
+ hamster:{job:'마법사',h:6,atk:'magic',range:17,skill:'별빛 폭발'},
+ rabbit:{job:'궁수',h:8.2,atk:'arrow',range:18,skill:'다중 사격'},
+ bear:{job:'버서커',h:8.8,atk:'melee',range:6.5,skill:'대지 강타'}};
+const roster=[
+ ['cat','초코',15,'left'],['cat','몽이',11,'right'],['cat','나비',8,'left'],
+ ['dog','바둑',12,'left'],['dog','콩이',14,'right'],['dog','해피',7,'village'],
+ ['hamster','뽀송',9,'left'],['hamster','모찌',13,'right'],
+ ['rabbit','토토',18,'right'],['rabbit','루루',10,'left'],
+ ['bear','곰돌',6,'village'],['bear','밤톨',16,'right']];
+const enemyKinds=[['wolf','늑대',8],['fox','여우',7.3],['boar','멧돼지',7.8],['snake','뱀',6.8]];
+const lootNames=['고기','가죽','열매','뼈','깃털'];
+let gold=12480,kills=3,speed=1;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*1.7);
+function makeUnit(id,name,h,lv,enemy,tint){
+ const el=document.createElement('div');el.className='unit'+(enemy?' enemy':'');
+ el.innerHTML=`<div class="shadow"></div><div class="bubble"></div><div class="tag">${enemy?name:`<b>Lv.${lv}</b> ${name}`}</div><div class="hp"><i></i></div><div class="body"><div class="bob"><img src="assets-v2/${id}.png" alt="${name}" style="height:${h}cqw${tint?`;filter:hue-rotate(${tint}deg) sepia(.12) saturate(1.1)`:''}"></div></div>`;
+ unitsEl.appendChild(el);
+ return {el,body:el.querySelector('.body'),img:el.querySelector('img'),
+  hpBar:el.querySelector('.hp i'),bubbleEl:el.querySelector('.bubble'),
+  id,name,lv,x:150,y:64,tx:150,ty:64,enemy:!!enemy,hp:100,maxHp:100,
+  wait:0,cd:rnd(.2,1),skillCd:rnd(4,10),bubbleT:0};
+}
+const heroes=roster.map(([sp,name,lv,assign],i)=>{
+ const s=species[sp],u=makeUnit(sp,name,s.h,lv,false,i%3?0:24);
+ Object.assign(u,{sp,job:s.job,atk:s.atk,range:s.range,skill:s.skill,assign,
+  state:'wander',queue:[],satiety:rnd(55,100),stamina:rnd(55,100),mood:rnd(60,100),
+  loot:0,speed:rnd(11,14),target:null});
+ /* 처음부터 순환이 보이게 흩어 놓기 */
+ if(i%3===2){const f=[FAC.shop,FAC.inn,FAC.food,FAC.forge][i%4];u.x=f.x+rnd(-4,4);u.y=f.y;u.state='facility';u.fac=Object.keys(FAC).find(k=>FAC[k]===f);u.wait=rnd(.5,2);u.loot=3;}
+ else if(assign==='left'){u.x=rnd(20,80);u.y=rnd(38,78);u.state='hunt';}
+ else if(assign==='right'){u.x=rnd(220,280);u.y=rnd(38,78);u.state='hunt';}
+ else{u.x=rnd(125,175);u.y=rnd(45,75);u.state='wander';}
+ u.tx=u.x;u.ty=u.y;u.maxHp=u.hp=120+lv*14;
+ u.el.addEventListener('pointerup',e=>{if(!dragMoved)openHunter(u);});
+ return u;
+});
+const enemies=[];
+for(const side of ['left','right'])for(let i=0;i<7;i++){
+ const [id,name,h]=enemyKinds[i%4];
+ const u=makeUnit(id,(side==='right'?'그림자 ':'')+name,h,0,true,side==='right'?-30:0);
+ u.side=side;u.x=(side==='left'?rnd(12,88):rnd(212,288));u.y=rnd(34,82);
+ u.tx=u.x;u.ty=u.y;u.speed=rnd(3,5);
+ u.maxHp=u.hp=side==='right'?rnd(320,460):rnd(150,240);
+ u.atkPow=side==='right'?rnd(7,11):rnd(4,7);u.respawn=0;
+ enemies.push(u);
+}
+function place(u){u.el.style.left=(u.x/3)+'%';u.el.style.top=u.y+'%';u.el.style.zIndex=Math.round(u.y);
+ u.hpBar.style.width=clamp(u.hp/u.maxHp*100,0,100)+'%';}
+function bubble(u,text,sec=2.2){u.bubbleEl.textContent=text;u.bubbleEl.classList.add('show');u.bubbleT=sec;}
+function pop(u,text,cls=''){const p=document.createElement('div');p.className='pop '+cls;p.textContent=text;
+ p.style.left=(u.x/3)+'%';p.style.top=(u.y-7)+'%';fx.appendChild(p);setTimeout(()=>p.remove(),1150);}
+function addGold(n,u){gold+=n;document.getElementById('gold').textContent=gold.toLocaleString();
+ if(u)pop(u,(n>0?'+':'')+n+' 골드');}
+let toastTimer;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200);}
+function toggleSpeed(){speed=speed===1?2:1;document.getElementById('speedBtn').textContent=speed===1?'▶':'⏩';
+ toast(speed===2?'2배속!':'1배속');}
+/* ---------- 카메라 드래그 ---------- */
+let cam=100,camTarget=null,dragging=false,dragMoved=false,dragStartX=0,camStart=100;
+const params=new URLSearchParams(location.search);
+if(params.get('cam')==='left')cam=0; if(params.get('cam')==='right')cam=200;
+function applyCam(){const w=stage.clientWidth;world.style.transform=`translateX(${-cam/100*w}px)`;
+ const idx=cam<50?0:cam<150?1:2;
+ ['menuLeft','menuVillage','menuRight'].forEach((id,i)=>document.getElementById(id).classList.toggle('on',i===idx));
+ [0,1,2].forEach(i=>document.getElementById('dot'+i).classList.toggle('on',i===idx));
+ document.getElementById('placeName').textContent=['숲 사냥터','마을','깊은 숲'][idx];
+ document.getElementById('placeLv').textContent=['권장 Lv.1~10','Lv.12','권장 Lv.10~20'][idx];}
+function goCam(c){camTarget=c;document.getElementById('hint').style.opacity=0;}
+stage.addEventListener('pointerdown',e=>{
+ if(e.target.closest('button')||e.target.closest('#sheet'))return;
+ dragging=true;dragMoved=false;dragStartX=e.clientX;camStart=cam;camTarget=null;
+ stage.classList.add('dragging');stage.setPointerCapture(e.pointerId);});
+stage.addEventListener('pointermove',e=>{
+ if(!dragging)return;const dx=e.clientX-dragStartX;
+ if(Math.abs(dx)>7){dragMoved=true;document.getElementById('hint').style.opacity=0;}
+ cam=clamp(camStart-dx/stage.clientWidth*100,0,200);applyCam();});
+const endDrag=()=>{dragging=false;stage.classList.remove('dragging');
+ setTimeout(()=>dragMoved=false,60);};
+stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
+/* ---------- 배정 UI ---------- */
+const assignName={left:'🌲 숲 사냥터',village:'🏡 마을 대기',right:'🌲 깊은 숲'};
+function setAssign(u,a){u.assign=a;u.target=null;
+ if(a==='village'){u.state='wander';bubble(u,'마을에서 쉴게!');}
+ else{u.state='toField';bubble(u,a==='left'?'숲 사냥터로 출발!':'깊은 숲으로 출발!');}
+ updateCounts();}
+function updateCounts(){
+ document.getElementById('cntLeft').textContent=heroes.filter(u=>u.assign==='left').length;
+ document.getElementById('cntRight').textContent=heroes.filter(u=>u.assign==='right').length;}
+function assignBtns(u){return `<div class="assign">${['left','village','right'].map(a=>
+ `<button class="${u.assign===a?'on':''}" onclick="assignFromSheet('${u.name}','${a}')">${assignName[a]}</button>`).join('')}</div>`;}
+window.assignFromSheet=(name,a)=>{const u=heroes.find(h=>h.name===name);setAssign(u,a);
+ toast(`${name} → ${assignName[a]}`);if(sheet.dataset.mode==='list')openList();else openHunter(u);};
+function openHunter(u){sheet.dataset.mode='one';
+ const bar=(label,v,color)=>`<div class="stat"><span>${label}</span><div class="bar"><i style="width:${clamp(v,0,100)}%;background:${color}"></i></div>${Math.round(v)}</div>`;
+ sheet.innerHTML=`<button class="close" onclick="closeSheet()">×</button>
+ <h3>Lv.${u.lv} ${u.name} <small>(${u.id==='cat'?'고양이':u.id==='dog'?'강아지':u.id==='hamster'?'햄스터':u.id==='rabbit'?'토끼':'곰'} ${u.job})</small></h3>
+ <div class="sub">스킬: ${u.skill} · 지금: ${assignName[u.assign]} · 전리품 ${u.loot}개</div>
+ ${bar('체력',u.hp/u.maxHp*100,'#69d84f')}${bar('포만감',u.satiety,'#f2b62c')}
+ ${bar('기분',u.mood,'#ff9ecb')}${bar('스태미나',u.stamina,'#6ec6ff')}
+ <div class="sub" style="margin-top:3cqw">어느 사냥터로 보낼까요?</div>${assignBtns(u)}`;
+ sheet.classList.add('show');}
+function openList(){sheet.dataset.mode='list';
+ sheet.innerHTML=`<button class="close" onclick="closeSheet()">×</button>
+ <h3>헌터 배치</h3><div class="sub">헌터마다 보낼 사냥터를 정해주세요. 배고프거나 지치면 알아서 마을로 돌아와 먹고 쉬고 다시 나갑니다.</div>`+
+ heroes.map(u=>`<div class="row"><div class="nm">Lv.${u.lv} ${u.name}<small>${u.job} · ${assignName[u.assign]}</small></div>
+ ${['left','village','right'].map(a=>`<button class="${u.assign===a?'on':''}" onclick="assignFromSheet('${u.name}','${a}')">${a==='left'?'숲':a==='village'?'마을':'깊은숲'}</button>`).join('')}</div>`).join('');
+ sheet.classList.add('show');}
+window.closeSheet=()=>sheet.classList.remove('show');
+/* ---------- 이동 ---------- */
+function moveToward(u,tx,ty,dt,spd){
+ const dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy*1.7);
+ if(d<1.2)return true;
+ const v=(spd||u.speed)*dt;
+ u.x+=dx/d*v;u.y+=dy*1.7/d*v/1.7;
+ u.img.style.transform=dx<0?'scaleX(-1)':'';
+ u.el.classList.remove('idle');return false;}
+const fieldBounds={left:[10,90],right:[210,290]};
+function needsReturn(u){return u.satiety<28||u.stamina<25||u.hp<u.maxHp*.38||u.loot>=6;}
+function startReturn(u){
+ u.state='return';u.target=null;
+ bubble(u,u.satiety<28?'배고파… 밥 먹고 올게':u.hp<u.maxHp*.38?'아파… 병원 갈게':u.stamina<25?'졸려… 여관 갈게':'전리품 팔러 갈게!');
+ u.queue=[];
+ if(u.loot>0)u.queue.push('shop');
+ if(u.satiety<65)u.queue.push('food');
+ if(u.hp<u.maxHp*.75)u.queue.push('hospital');
+ if(u.stamina<60)u.queue.push('inn');
+ if(Math.random()<.4)u.queue.push('forge');
+ if(!u.queue.length)u.queue.push('plaza');}
+function useFacility(u,key){
+ const f=FAC[key];
+ if(key==='shop'){const earn=u.loot*rnd(35,60)|0;u.loot=0;addGold(earn,u);bubble(u,'전리품 팔았다!');}
+ else if(key==='food'){u.satiety=100;addGold(-30,u);bubble(u,'냠냠 🍰');}
+ else if(key==='inn'){u.stamina=100;u.mood=clamp(u.mood+25,0,100);addGold(-40,u);bubble(u,'쿨쿨… 💤');}
+ else if(key==='hospital'){u.hp=u.maxHp;addGold(-35,u);bubble(u,'다 나았다!');}
+ else if(key==='forge'){addGold(-80,u);bubble(u,'장비 강화! ⚒');pop(u,'공격력 ↑','item');}
+ else bubble(u,'잠깐 쉬자~');}
+/* ---------- 전투 ---------- */
+function hitEnemy(u,target,dmg,crit){
+ if(target.hp<=0)return;
+ target.hp-=dmg;target.el.classList.add('hit');
+ setTimeout(()=>target.el.classList.remove('hit'),130);
+ pop(target,(crit?'치명타 ':'')+Math.round(dmg),crit?'crit':'dmg');
+ u.satiety=clamp(u.satiety-.7,0,100);
+ if(target.hp<=0){target.el.classList.add('dead');target.respawn=rnd(2.5,5);
+  kills++;const shown=Math.min(kills,10);
+  document.getElementById('questText').textContent=`오늘의 사냥 ${shown} / 10`;
+  document.getElementById('questBar').style.width=(shown*10)+'%';
+  u.loot++;pop(target,lootNames[Math.random()*lootNames.length|0]+' 획득!','item');
+  if(u.target===target)u.target=null;}}
+function projectile(u,target,color,cb){
+ const p=document.createElement('div');p.className='proj';
+ p.style.background=color;p.style.left=(u.x/3)+'%';p.style.top=(u.y-5)+'%';fx.appendChild(p);
+ const t0=performance.now();
+ (function step(t){const k=Math.min(1,(t-t0)/280);
+  p.style.left=((u.x+(target.x-u.x)*k)/3)+'%';
+  p.style.top=(u.y-5+(target.y-u.y)*k)+'%';
+  if(k<1)requestAnimationFrame(step);else{p.remove();cb();}})(t0);}
+function useSkill(u,target){
+ bubble(u,u.skill+'!',1.6);
+ const base=(20+u.lv*4);
+ if(u.sp==='hamster'||u.sp==='bear'){ /* 범위 스킬 */
+  const r=document.createElement('div');r.className='ring';
+  r.style.left=(target.x/3)+'%';r.style.top=target.y+'%';fx.appendChild(r);
+  setTimeout(()=>r.remove(),600);
+  enemies.filter(e=>e.side===u.assign&&e.hp>0&&dist(e,target)<20)
+   .forEach(e=>hitEnemy(u,e,base*rnd(1.2,1.7),Math.random()<.25));
+ }else if(u.sp==='rabbit'){ /* 다중 사격 */
+  const ts=enemies.filter(e=>e.side===u.assign&&e.hp>0).slice(0,3);
+  ts.forEach((e,i)=>setTimeout(()=>projectile(u,e,'radial-gradient(circle,#fff3c4,#e8a33d 65%,transparent 72%)',
+   ()=>hitEnemy(u,e,base*rnd(.9,1.3),Math.random()<.3)),i*140));
+ }else{ /* 돌진 스킬 */
+  const dx=(target.x-u.x)*.7,dy=(target.y-u.y)*.7;
+  u.body.style.transform=`translate(${dx}cqw,${dy*1.7}cqw)`;
+  setTimeout(()=>{hitEnemy(u,target,base*rnd(1.6,2.2),true);},160);
+  setTimeout(()=>u.body.style.transform='',340);}}
+function attack(u,target){
+ const crit=Math.random()<.2,dmg=(16+u.lv*3.4)*rnd(.8,1.3)*(crit?1.9:1);
+ if(u.atk==='melee'){
+  const dx=clamp((target.x-u.x)*.45,-4,4),dy=clamp((target.y-u.y)*.45,-3,3);
+  u.body.style.transform=`translate(${dx}cqw,${dy*1.7}cqw)`;
+  setTimeout(()=>hitEnemy(u,target,dmg,crit),150);
+  setTimeout(()=>u.body.style.transform='',300);
+ }else projectile(u,target,u.atk==='magic'
+  ?'radial-gradient(circle,#e9c6ff,#9b4dff 65%,transparent 72%)'
+  :'radial-gradient(circle,#fff3c4,#e8a33d 65%,transparent 72%)',
+  ()=>hitEnemy(u,target,dmg,crit));}
+/* ---------- 메인 루프 ---------- */
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000)*speed;last=now;
+ if(camTarget!==null&&!dragging){cam+=(camTarget-cam)*Math.min(1,dt*4);
+  if(Math.abs(camTarget-cam)<.3){cam=camTarget;camTarget=null;}applyCam();}
+ for(const e of enemies){
+  if(e.hp<=0){e.respawn-=dt;
+   if(e.respawn<=0){const b=fieldBounds[e.side];e.x=rnd(b[0],b[1]);e.y=rnd(34,82);
+    e.hp=e.maxHp;e.el.classList.remove('dead');bubble(e,'크르릉…',1.4);}
+   place(e);continue;}
+  if(Math.hypot(e.tx-e.x,(e.ty-e.y)*1.7)<2||Math.random()<dt*.08){
+   const b=fieldBounds[e.side];e.tx=rnd(b[0],b[1]);e.ty=rnd(34,82);}
+  moveToward(e,e.tx,e.ty,dt,e.speed);place(e);}
+ for(const u of heroes){
+  if(u.bubbleT>0){u.bubbleT-=dt;if(u.bubbleT<=0)u.bubbleEl.classList.remove('show');}
+  u.stamina=clamp(u.stamina-dt*.55,0,100);
+  if(u.state==='hunt'){
+   if(needsReturn(u)){startReturn(u);}
+   else{
+    if(!u.target||u.target.hp<=0){
+     const cands=enemies.filter(e=>e.side===u.assign&&e.hp>0)
+      .sort((a,b)=>dist(u,a)-dist(u,b));
+     u.target=cands[0]||null;}
+    if(u.target){
+     const d=dist(u,u.target);
+     if(d>u.range)moveToward(u,u.target.x,u.target.y,dt);
+     else{u.el.classList.add('idle');
+      u.img.style.transform=u.target.x<u.x?'scaleX(-1)':'';
+      u.cd-=dt;u.skillCd-=dt;
+      if(u.skillCd<=0){useSkill(u,u.target);u.skillCd=rnd(7,12);u.cd=Math.max(u.cd,.7);}
+      else if(u.cd<=0){attack(u,u.target);u.cd=rnd(.9,1.4);
+       if(Math.random()<.55){u.hp-=u.target.atkPow*rnd(.6,1.3);
+        u.mood=clamp(u.mood-1.5,0,100);
+        u.el.classList.add('hit');setTimeout(()=>u.el.classList.remove('hit'),120);}}}
+    }else{const b=fieldBounds[u.assign];
+     if(moveToward(u,u.tx,u.ty,dt)||Math.random()<dt*.1){u.tx=rnd(b[0],b[1]);u.ty=rnd(36,80);}}
+   }
+  }
+  else if(u.state==='toField'){
+   const b=fieldBounds[u.assign];
+   if(moveToward(u,(b[0]+b[1])/2+rnd(-1,1),58,dt)){u.state='hunt';bubble(u,'사냥 시작!');}
+  }
+  else if(u.state==='return'){
+   const key=u.queue[0]||'plaza',f=FAC[key];
+   if(moveToward(u,f.x+rnd(-.5,.5),f.y,dt)){u.state='facility';u.fac=key;u.wait=rnd(1.4,2.2);u.el.classList.add('idle');}
+  }
+  else if(u.state==='facility'){
+   u.wait-=dt;
+   if(u.wait<=0){useFacility(u,u.fac);u.queue.shift();
+    if(u.queue.length)u.state='return';
+    else if(u.assign==='village'){u.state='wander';bubble(u,'마을에서 놀자~');}
+    else{u.state='toField';bubble(u,'다시 사냥 가자!');}}
+  }
+  else{ /* 마을 대기: 건물 사이를 돌아다님 */
+   if(moveToward(u,u.tx,u.ty,dt)){u.el.classList.add('idle');u.wait-=dt;
+    if(u.wait<=0){const pts=Object.values(FAC);const f=pts[Math.random()*pts.length|0];
+     u.tx=f.x+rnd(-7,7);u.ty=f.y+rnd(-3,5);u.wait=rnd(1,3);
+     if(Math.random()<.35)bubble(u,['오늘도 평화롭다~','배고프다','장비 바꾸고 싶다','숲에 가고 싶다'][Math.random()*4|0],1.8);}}
+  }
+  place(u);}
+ requestAnimationFrame(frame);}
+heroes.forEach(place);enemies.forEach(place);updateCounts();applyCam();
+requestAnimationFrame(frame);
+if(params.get('sheet')==='list')openList();
+else if(params.get('sheet')==='one')openHunter(heroes[0]);
+else setTimeout(()=>toast('헌터들이 알아서 사냥하고, 먹고 쉬고, 다시 나갑니다!'),700);
+</script></body></html>
