@@ -268,11 +268,11 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 <button id="saveWarn" data-act="open" data-arg="settings">⚠ 저장 안 됨 · 눌러서 확인</button>
 <nav class="bottom">
  <div class="zones">
-  <button id="z0" data-act="cam" data-arg="150,-50">⬆북 설원</button>
-  <button id="z1" data-act="cam" data-arg="50,50">⬅서 숲</button>
+  <button id="z0" data-act="cam" data-arg="150,-50">설원</button>
+  <button id="z1" data-act="cam" data-arg="50,50">숲</button>
   <button id="z2" data-act="cam" data-arg="150,50">마을</button>
-  <button id="z3" data-act="cam" data-arg="250,50">동 깊은숲➡</button>
-  <button id="z4" data-act="cam" data-arg="150,150">⬇남 용암</button>
+  <button id="z3" data-act="cam" data-arg="250,50">깊은 숲</button>
+  <button id="z4" data-act="cam" data-arg="150,150">용암</button>
  </div>
  <div class="navrow">
   <button class="menu" data-act="village">🏡<small>마을</small></button>
@@ -1033,7 +1033,7 @@ function slowHud(){
  const centers=[[150,-50],[50,50],[150,50],[250,50],[150,150]];
  let idx=0,best=1e9;
  centers.forEach(([cx,cy],i)=>{const d=Math.hypot(cam+50-cx,camY-cy);if(d<best){best=d;idx=i;}});
- $('placeName').textContent=['북쪽 설원 사냥터','서쪽 숲 사냥터','동물 마을','동쪽 깊은 숲','남쪽 용암 사냥터'][idx];
+ $('placeName').textContent=['설원 사냥터','숲 사냥터','동물 마을','깊은 숲','용암 사냥터'][idx];
  $('placeLv').textContent=`마을 Lv.${villageLv()} · ${tierName()}`;
  [0,1,2,3,4].forEach(i=>$('z'+i).classList.toggle('on',i===idx));
  $('listBadge').classList.toggle('show',S.heroes.some(d=>d.lv>=REBIRTH_LV));
@@ -1056,9 +1056,9 @@ let heroTab='inv',previewSkin=null,sheetMode=null,sheetArg=null,sheetHtml='',con
 const btn=(label,act,arg='',cls='')=>`<button class="b ${cls}" data-act="${act}" data-arg="${arg}">${label}</button>`;
 const bar=(label,v,color,text)=>`<div class="stat"><span>${label}</span><div class="bar"><i style="width:${clamp(v,0,100)}%;background:${color}"></i></div><em>${text??Math.round(v)}</em></div>`;
 const gradeChip=g=>`<span class="grade${gradeCls(g)}" style="color:${GRADES[g].color}">${GRADES[g].name}</span>`;
-const PLACE={farleft:'북쪽 설원 사냥터',left:'서쪽 숲 사냥터',village:'마을 대기',right:'동쪽 깊은 숲',farright:'남쪽 용암 사냥터'};
+const PLACE={farleft:'설원 사냥터',left:'숲 사냥터',village:'마을 대기',right:'깊은 숲',farright:'용암 사냥터'};
 const STATE={hunt:'사냥 중',toField:'사냥터로 이동',return:'마을 복귀 중',facility:'시설 이용 중',wander:'마을 산책'};
-const assignBtns=(h,short)=>['farleft','left','village','right','farright'].map(a=>btn(short?{farleft:'북 설원',left:'서 숲',village:'마을',right:'동 깊은',farright:'남 용암'}[a]:PLACE[a],'assign',h.uid+':'+a,h.d.assign===a?'on':'')).join('');
+const assignBtns=(h,short)=>['farleft','left','village','right','farright'].map(a=>btn(short?{farleft:'설원',left:'숲',village:'마을',right:'깊은 숲',farright:'용암'}[a]:PLACE[a],'assign',h.uid+':'+a,h.d.assign===a?'on':'')).join('');
 
 // 직업별 장비 [아이콘, 이름]. 장비 등급은 헌터 등급, 강화는 대장간 수치
 const EQUIP={
@@ -1191,11 +1191,11 @@ const PANELS={
   <div class="btns">${btn(max?'♻ 환생 (+35%)':`♻ Lv.${REBIRTH_LV} 환생`,'rebirth',h.uid,max?'gold':'off')}${btn('따라가기','find',h.uid)}${btn(confirmKey==='fire'+h.uid?'정말 작별?':'작별하기','fire',h.uid)}</div>`];
  },
  list(){
-  const zones=[['farleft','north','⬆ ❄️ 설원','Lv.20~30'],
-   ['left','west','⬅ 🌲 숲','Lv.1~10'],
+  const zones=[['farleft','north','❄️ 설원','Lv.20~30'],
+   ['left','west','🌲 숲','Lv.1~10'],
    ['village','town','🏡 마을','대기·휴식'],
-   ['right','east','🌑 깊은 숲 ➡','Lv.10~20'],
-   ['farright','south','⬇ 🌋 용암','Lv.30~40']];
+   ['right','east','🌑 깊은 숲','Lv.10~20'],
+   ['farright','south','🌋 용암','Lv.30~40']];
   const card=h=>{const d=h.d,g=GRADES[d.grade];
    return `<div class="hcard ${d.sp}${gradeCls(d.grade)}" data-uid="${h.uid}" style="border-color:${g.color}" title="끌어서 이동 · 누르면 상세 정보"><img src="assets-v2/${d.sp}.png" alt="${SPECIES[d.sp].animal}" draggable="false"><b>${d.name}${d.skin?' '+SKINS[d.skin].icon:''}</b><small>Lv.${d.lv}${d.reb?' ♻'+d.reb:''}</small><small style="color:${d.grade===5?'#c0392b':'inherit'}">${g.name}${d.lv>=REBIRTH_LV?' · 환생!':''}</small></div>`;};
   const zone=([key,cls,title,sub])=>{const team=heroes.filter(h=>h.d.assign===key)
@@ -1299,8 +1299,8 @@ const ACT={
  speed:()=>{toggleSpeed();},
  hero:a=>openSheet('hero',+a),
  assign:a=>{const [id,to]=a.split(':'),h=heroes.find(x=>x.uid===+id);if(!h)return;
-  setAssign(h,to);const rec={right:10,farleft:20,farright:30}[to];toast(`${h.d.name} → ${PLACE[to]}`+(rec&&h.d.lv<rec-2&&!h.d.reb?` (권장 Lv.${rec}, 위험해요!)`:''));save();},
- all:a=>{heroes.forEach(h=>setAssign(h,a));toast(`모두 → ${PLACE[a]}`);save();},
+  setAssign(h,to);const rec={right:10,farleft:20,farright:30}[to];toast(`${h.d.name} · ${PLACE[to]}`+(rec&&h.d.lv<rec-2&&!h.d.reb?` (권장 Lv.${rec}, 위험해요!)`:''));save();},
+ all:a=>{heroes.forEach(h=>setAssign(h,a));toast(`모두 · ${PLACE[a]}`);save();},
  rebirth:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;
   if(h.d.lv<REBIRTH_LV)return toast(`Lv.${REBIRTH_LV}부터 환생할 수 있어요`);rebirth(h);},
  find:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;closeSheet();goCam(h.x-50,h.y-5);ring(h.x,h.y,'#fff27a',26);},
@@ -1378,7 +1378,7 @@ function endCardDrag(e,cancel){
  if(h&&to&&to!==h.d.assign){
   setAssign(h,to);
   const rec={right:10,farleft:20,farright:30}[to];
-  toast(`${h.d.name} → ${PLACE[to]}`+(rec&&h.d.lv<rec-2&&!h.d.reb?` (권장 Lv.${rec}, 위험해요!)`:''));
+  toast(`${h.d.name} · ${PLACE[to]}`+(rec&&h.d.lv<rec-2&&!h.d.reb?` (권장 Lv.${rec}, 위험해요!)`:''));
   save();
  }
  renderSheet(true);
