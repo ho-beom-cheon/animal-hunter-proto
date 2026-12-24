@@ -472,6 +472,27 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .portrait{background:radial-gradient(80% 46% at 50% 88%,#9ccb62 0 55%,transparent 72%),linear-gradient(#a8dcff 0 58%,#cdeec0 78%,#86b954)}
 .gearshow{display:flex;justify-content:center;gap:4cqw;margin:0 0 1.6cqw}
 .gearshow img{height:18cqw;max-width:45%;object-fit:contain;image-rendering:pixelated}
+/* ---------- 자연스러움 개선 R1 ---------- */
+/* 길·광장: 베이지 얼룩을 옅고 좁게, 가장자리 더 부드럽게 */
+.road{opacity:.5!important;background:radial-gradient(circle at 50% 40%,rgba(230,201,143,.55) 0 1cqw,transparent 2cqw) 0 0/7cqw 6cqw,linear-gradient(90deg,transparent,rgba(220,188,126,.8) 26% 74%,transparent)!important;box-shadow:none!important}
+.plaza{opacity:.55!important;background:radial-gradient(30cqw 14cqw at 32% 38%,rgba(236,211,160,.75) 0 52%,transparent 74%),radial-gradient(circle at 50% 40%,rgba(232,205,150,.6) 0 1.3cqw,transparent 2.6cqw) 0 0/9cqw 8cqw,rgba(222,192,138,.75)!important;box-shadow:inset 0 0 5cqw rgba(150,110,52,.45)!important}
+.road,.plaza{-webkit-mask-image:radial-gradient(ellipse 58% 58% at 50% 50%,#000 42%,transparent 96%);mask-image:radial-gradient(ellipse 58% 58% at 50% 50%,#000 42%,transparent 96%)}
+/* 미건설 부지: 점선 상자 대신 옅은 흙바닥 흔적만, 라벨은 작게 */
+.lot.unbuilt{background:radial-gradient(ellipse at 50% 55%,rgba(150,116,64,.20),rgba(150,116,64,.05) 62%,transparent 78%)!important;border:none!important;box-shadow:none!important}
+.lot.unbuilt::after{content:'건설';bottom:10%;opacity:.6;font-size:max(2.3cqw,9px)}
+/* 사냥터 이름은 맵에 띄우지 않음(상단 HUD에 이미 표시) */
+.gname{display:none!important}
+/* 동상: 모아이 이모지 대신 돌기둥 느낌, 라벨은 글자만 */
+.statue .body::before{content:'';background:radial-gradient(ellipse 42% 30% at 50% 30%,rgba(255,255,255,.5),transparent 70%),linear-gradient(100deg,transparent 42%,rgba(0,0,0,.22) 43% 46%,transparent 47%),linear-gradient(80deg,transparent 60%,rgba(0,0,0,.18) 61% 64%,transparent 65%)}
+.statue .cap{color:#fff3c4}
+/* 건물 이름표: 그림 아래 겹침 완화 */
+.fac{font-size:max(2.6cqw,10px);padding:.4cqw 1cqw}
+/* 말풍선: 작고 옅게 */
+.bubble{font-size:max(2.5cqw,9.5px);padding:.4cqw 1.4cqw;border-width:.3cqw;box-shadow:0 .6cqw 1.4cqw rgba(0,0,0,.25)}
+/* 마을 바닥 타일 크게(반복 눈에 덜 띄게) */
+.area.town{background-size:118cqw!important}
+/* 장식 흩뿌리기 */
+.deco-item{position:absolute;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;pointer-events:none;line-height:1;filter:drop-shadow(0 .8cqw .8cqw rgba(0,0,0,.35))}
 </style></head><body>
 <main id="stage">
 <div id="shaker"><div id="world">
@@ -1492,7 +1513,7 @@ function setGround(el,p,size){
  el.dataset.want=p;
  const apply=()=>{if(el.dataset.want!==p)return;
   if(size==='hall'){Object.assign(el.style,{backgroundImage:`radial-gradient(70% 55% at 50% 42%,rgba(150,92,220,.28),transparent 70%),url(${PX+p}),linear-gradient(#241238,#180b2a)`,backgroundSize:'cover,72cqw auto,cover',backgroundRepeat:'no-repeat',backgroundPosition:'center,center 30%,center'});}
-  else Object.assign(el.style,{backgroundImage:`radial-gradient(115% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.34)),url(${PX+p}),url(${PX+p})`,backgroundSize:`cover,${size},${size}`,backgroundRepeat:'no-repeat,repeat,repeat',backgroundPosition:'center,44cqw 44cqw,center'});
+  else Object.assign(el.style,{backgroundImage:`radial-gradient(46cqw 30cqw at 24% 28%,rgba(255,255,255,.10),transparent 70%),radial-gradient(52cqw 34cqw at 78% 72%,rgba(0,0,0,.16),transparent 72%),radial-gradient(115% 90% at 50% 45%,transparent 58%,rgba(0,0,0,.30)),url(${PX+p})`,backgroundSize:`cover,cover,cover,${size}`,backgroundRepeat:'no-repeat,no-repeat,no-repeat,repeat',backgroundPosition:'center,center,center,center'});
   el.classList.add('px');};
  pxReady(p)?apply():pxImg(p).addEventListener('load',apply,{once:true});
 }
@@ -1504,10 +1525,10 @@ function syncPixel(){
  for(let s=0;s<4;s++)for(const f of MOB_FRAMES)pxImg(mobPath(`t${t+1}s${s}`,f));
  for(const sp of Object.keys(SPECIES))for(const f of HERO_FRAMES)pxImg(heroPath(sp,f));
  const zone=c=>document.querySelector('.zone.hunt'+c);
- setGround(zone('.snow'),`grounds/farleft-t${t+1}.jpg`,'88cqw');
- setGround(zone(':not(.snow):not(.deep):not(.lava):not(.ruler)'),`grounds/left-t${t+1}.jpg`,'88cqw');
- setGround(zone('.deep'),`grounds/right-t${t+1}.jpg`,'88cqw');
- setGround(zone('.lava'),`grounds/farright-t${t+1}.jpg`,'88cqw');
+ setGround(zone('.snow'),`grounds/farleft-t${t+1}.jpg`,'132cqw');
+ setGround(zone(':not(.snow):not(.deep):not(.lava):not(.ruler)'),`grounds/left-t${t+1}.jpg`,'132cqw');
+ setGround(zone('.deep'),`grounds/right-t${t+1}.jpg`,'132cqw');
+ setGround(zone('.lava'),`grounds/farright-t${t+1}.jpg`,'132cqw');
  setGround(zone('.ruler'),'grounds/raid.png','hall');
 }
 // 건물 그림: 지은 건물만 받음. 회관·여관·대장간은 Lv.10부터 고급 외형
@@ -1778,7 +1799,7 @@ function bubble(u,text,sec=2){
  if(u.el.classList.contains('visitor'))return; // 영입 안내가 밀려 영구 소실되지 않게
  const i=activeBubbles.indexOf(u);if(i>=0)activeBubbles.splice(i,1);
  activeBubbles.push(u);
- while(activeBubbles.length>2){const old=activeBubbles.shift();old.bubbleT=0;old.bubbleEl.classList.remove('show');}
+ while(activeBubbles.length>1){const old=activeBubbles.shift();old.bubbleT=0;old.bubbleEl.classList.remove('show');}
 }
 function tickBubble(u,dt){if(u.bubbleT>0){u.bubbleT-=dt;
  if(u.bubbleT<=0){u.bubbleEl.classList.remove('show');
@@ -3985,7 +4006,24 @@ for(const k in FAC){
  el.dataset.k=k;lotEls[k]=el;
  const d=document.createElement('div');d.className='fac';d.dataset.k=k;$('facs').appendChild(d);facEls[k]=d;
 }
-{const s=document.createElement('div');s.className='sign mini';s.style.left='50%';s.style.top='51%';s.textContent='🏘 마을 광장';$('town').appendChild(s);}
+/* 마을 광장 표지판은 띄우지 않음 */
+/* ---------- 장식 흩뿌리기 (결정적 의사난수, 길·건물 자리 피함) ---------- */
+{let seed=1234567;const sr=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+ const put=(x,y,emoji,size,op)=>{const d=document.createElement('div');d.className='deco-item';d.textContent=emoji;
+  d.style.left=(x/3.6)+'%';d.style.top=((y+100)/3)+'%';d.style.fontSize=size+'cqw';d.style.opacity=op;
+  d.style.zIndex=Math.round(y+100)+5;$('deco').appendChild(d)};
+ const scatter=(xmin,xmax,ymin,ymax,n,emojis,smin,smax,avoid)=>{let placed=0,guard=0;
+  while(placed<n&&guard++<n*30){const x=xmin+sr()*(xmax-xmin),y=ymin+sr()*(ymax-ymin);
+   if(avoid&&avoid(x,y))continue;
+   put(x,y,emojis[sr()*emojis.length|0],smin+sr()*(smax-smin),.75+sr()*.25);placed++}};
+ // 마을 가장자리 나무·꽃 (가운데 길과 건물 줄 피함)
+ scatter(122,238,-6,106,70,['🌲','🌿','🌼','🪨','🌱'],3,5.5,(x,y)=>(x>158&&x<202)||SLOTS.some(([px,py,w,h])=>x>124+px&&x<136+px+w&&y>py-4&&y<py+h+4));
+ // 사냥터 장식
+ scatter(6,234,-94,-14,46,['🌲','🌲','🪨'],3.5,6);            // 설원
+ scatter(6,114,-8,94,44,['🌲','🌿','🪨','🌱'],3.5,6);          // 숲
+ scatter(246,354,-8,94,44,['🌲','🪨','🌿'],3.5,6);              // 깊은 숲
+ scatter(6,354,106,194,40,['🪨','🪨','🔥'],3,5);                 // 용암
+}
 
 /* ---------- 사냥터 동상 (몬스터 수 조절) ---------- */
 const statueEls={};
@@ -4288,7 +4326,7 @@ function init(){
  for(const side of SIDES)for(let i=0;i<MOB_LEVELS[mobLevelOf(side)].n;i++)makeEnemy(side,side==='left'?rollFoe(side):roster(side)[i%MON_SLOTS[side].length],false);
  updateStatues();
  // 첫 화면: 일부는 광장에서 출발해 순환이 바로 보이게
- if(!saved)heroes.forEach((h,i)=>{if(i<3){h.x=168+i*12;h.y=GATE_Y;h.state='toField';h.tx=h.x;bubble(h,['사냥 가자!','출발~','오늘도 화이팅!'][i],3);}
+ if(!saved)heroes.forEach((h,i)=>{if(i<3){h.x=156+i*24;h.y=GATE_Y+(i%2)*4;h.state='toField';h.tx=h.x;if(i===0)bubble(h,'사냥 가자!',3);}
   else{h.x=30+(i-3)*40;h.y=55;h.state='hunt';}});
  hud();speedLabel();applyCam();slowHud();render();
  if(res.status==='corrupt'){setSaveError('저장 데이터 손상: 덮어쓰기를 막았어요');openSheet('corrupt');}
