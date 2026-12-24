@@ -93,9 +93,9 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .unit img{display:block;image-rendering:pixelated}
 .unit .bob{transform-origin:50% 100%;will-change:transform}
 .unit .face{transform-origin:50% 100%}/* 방향 반전(scaleX)에 트랜지션을 걸면 1→-1 사이에서 가로폭이 0까지 접혀 카드 뒤집듯 보임. 즉시 반전 */
-.unit.hit .face{filter:brightness(2.4) saturate(.3)}
-.unit.stun .face{filter:grayscale(.8) brightness(1.3)}
-.tag{position:absolute;left:50%;top:-.4cqw;transform:translate(-50%,-100%);background:rgba(30,20,8,.72);color:#fff;border-radius:99px;padding:.2cqw 1.4cqw;font-size:max(2.5cqw,9px);font-weight:800;white-space:nowrap}
+.unit.hit .face{filter:brightness(1.55) saturate(.75)}
+.unit.stun .face{filter:grayscale(.7) brightness(1.05) contrast(1.1)}
+.tag{position:absolute;left:50%;top:-.4cqw;transform:translate(-50%,-100%);background:rgba(30,20,8,.55);color:#fff;border-radius:99px;padding:.15cqw 1.1cqw;font-size:max(2.3cqw,9px);font-weight:800;white-space:nowrap}
 .tag b{color:#ffd75e}
 .tag i{font-style:normal;color:#8ff0ff}
 .hp{position:absolute;left:50%;top:-4.5cqw;transform:translateX(-50%);width:8.5cqw;height:1.3cqw;background:rgba(0,0,0,.55);border:.25cqw solid rgba(255,255,255,.75);border-radius:99px;overflow:hidden}
@@ -108,8 +108,20 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .named .hp i{background:linear-gradient(90deg,#ffd75e,#ff9d2e)}
 .named .tag{font-size:2.7cqw;color:#ffe9a8;background:rgba(70,40,0,.85);border:.35cqw solid #ffd75e;box-shadow:0 0 2.4cqw #ffd75e99}
 .named .shadow{background:radial-gradient(ellipse,rgba(255,190,40,.65),transparent 70%)}
-.unit.dead{transition:opacity .45s ease-in;opacity:0}
+/* 죽어도 투명해지지 않음: 쓰러진 모습 그대로 보이고 이름표·체력바·말풍선만 숨김 */
+.unit.dead .tag,.unit.dead .hp,.unit.dead .bubble{display:none}
 .visitor .tag{border:.4cqw solid #ffe45e}
+/* 사망한 헌터의 유령: 반투명하고 푸르게 빛나며 둥실 떠서 부활의 샘으로 감 */
+.unit.ghost .body{opacity:.58;filter:saturate(.3) brightness(1.4) hue-rotate(155deg) drop-shadow(0 0 1.8cqw rgba(140,220,255,.95))}
+.unit.ghost .shadow{background:radial-gradient(ellipse,rgba(90,180,255,.45),transparent 70%)}
+.unit.ghost .hp{display:none}
+.unit.ghost .tag{background:rgba(20,50,80,.8);color:#cfeeff;border:.3cqw solid #8fd8ff}
+.unit.ghost .bubble{background:#eaf7ff;border-color:#7fc4e8}
+/* 부활의 샘: 마을 광장 동쪽의 푸른 샘. 유령이 닿으면 잠시 머물다 부활 */
+.spring{position:absolute;pointer-events:none}
+.spring .water{position:absolute;inset:18% 4% 8%;border-radius:50%/58% 62% 38% 42%;background:radial-gradient(ellipse at 50% 42%,#d8f6ff 0 22%,#7fd4f2 48%,#2e8fc4 78%,#1c6a9c);border:.7cqw solid #9a8a72;box-shadow:0 0 3.4cqw rgba(110,210,255,.85),inset 0 0 2.6cqw rgba(255,255,255,.75);animation:springGlow 1.8s ease-in-out infinite alternate}
+.spring .label{position:absolute;left:50%;top:-2.2cqw;transform:translateX(-50%);background:rgba(18,52,80,.85);border:.4cqw solid #8fd8ff;border-radius:99px;color:#dff4ff;font-weight:900;font-size:max(2.9cqw,11px);padding:.7cqw 2.2cqw;white-space:nowrap}
+@keyframes springGlow{from{box-shadow:0 0 2cqw rgba(110,210,255,.55),inset 0 0 2cqw rgba(255,255,255,.6)}to{box-shadow:0 0 4.4cqw rgba(110,210,255,.95),inset 0 0 3.2cqw rgba(255,255,255,.9)}}
 .bubble{position:absolute;left:50%;top:-8cqw;transform:translate(-50%,-30%);background:#fffdf4;border:.4cqw solid #9a6a33;border-radius:2.4cqw;padding:.6cqw 1.8cqw;font-size:max(2.8cqw,10px);font-weight:900;white-space:nowrap;opacity:0;transition:opacity .2s;color:#5b3a17}
 .bubble.show{opacity:1}
 /* 이펙트 */
@@ -482,6 +494,7 @@ const FAC={
  training:{name:'훈련장',icon:'🏋️',crop:[0,900,320],base:200,desc:l=>`헌터 스킬 재사용 대기 -${Math.min(30,(l-1)*2)}%`},
  arena:{name:'아레나',icon:'🏟️',crop:[380,900,320],base:260,desc:l=>`보스·네임드 토벌 골드 +${(l-1)*10}%`}};
 const PLAZA={x:150,y:57},GUILD={x:150,y:81};
+const SPRING={x:168,y:58.5},REVIVE_SEC=4; // 부활의 샘(마을 광장 동쪽). 죽은 헌터는 유령이 되어 여기로 와서 부활
 const LOT={w:44,h:11.2};        // 부지 크기 (마을 %, 화면 %)
 // 부지 8칸 [px,py] (2열 x 4줄). 건물 8채
 const SLOTS=[16,28,40,65.5,79.5].flatMap(py=>[[2,py],[54,py]]); // 마지막 줄 = 마을 확장 구역
@@ -515,19 +528,19 @@ const FOES={
   ['fox','붉은 여우',5,9.6,'hue-rotate(-18deg) saturate(1.5)',1,1.1],['boar','멧돼지',7,10.6,'sepia(.7) saturate(1.6) brightness(1.3)',1.4,.9],
   ['snake','보라 독사',8,9,'hue-rotate(170deg)',.9,1.35],['wolf','굶주린 늑대',10,10.6,'sepia(.8) saturate(1.8)',1.05,1.2]],
  right:[['fox','서리 여우',10,10,'hue-rotate(180deg) brightness(1.15)',.95,1],['wolf','그림자 늑대',12,11,'brightness(.55) sepia(1) hue-rotate(220deg) saturate(2.4)',1.1,1.15],
-  ['snake','맹독 구렁이',13,10.6,'hue-rotate(75deg) saturate(1.6)',1.1,1.2],['boar','강철 멧돼지',15,11.6,'grayscale(1) brightness(1.7)',1.6,.95],
+  ['snake','맹독 구렁이',13,10.6,'hue-rotate(75deg) saturate(1.6)',1.1,1.2],['boar','강철 멧돼지',15,11.6,'grayscale(.85) brightness(1.3) contrast(1.15)',1.6,.95],
   ['fox','그림자 여우',16,10,'brightness(.5) hue-rotate(250deg) saturate(2)',.9,1.3],['wolf','핏빛 늑대',18,11.6,'sepia(1) saturate(4) hue-rotate(-45deg) brightness(.9)',1.15,1.3],
   ['snake','고대 비단뱀',20,13,'sepia(1) saturate(3) brightness(1.1)',1.5,1.15]],
- farleft:[['fox','설원 여우',20,10,'grayscale(.7) brightness(1.7)',1,1.2],['wolf','서리 늑대',22,11,'hue-rotate(190deg) brightness(1.2)',1.15,1.25],
-  ['boar','눈보라 멧돼지',24,12,'grayscale(.8) brightness(1.5)',1.6,1.05],['snake','빙결 구렁이',26,11,'hue-rotate(200deg) saturate(1.6)',1.15,1.4],
-  ['wolf','백야 늑대',28,11.6,'grayscale(1) brightness(1.85)',1.2,1.45],['fox','오로라 여우',30,10.6,'hue-rotate(150deg) saturate(2)',1,1.5]],
+ farleft:[['fox','설원 여우',20,10,'grayscale(.55) brightness(1.28) contrast(1.15)',1,1.2],['wolf','서리 늑대',22,11,'hue-rotate(190deg) brightness(1.2)',1.15,1.25],
+  ['boar','눈보라 멧돼지',24,12,'grayscale(.65) brightness(1.22) contrast(1.15)',1.6,1.05],['snake','빙결 구렁이',26,11,'hue-rotate(200deg) saturate(1.6)',1.15,1.4],
+  ['wolf','백야 늑대',28,11.6,'grayscale(.85) brightness(1.32) contrast(1.18)',1.2,1.45],['fox','오로라 여우',30,10.6,'hue-rotate(150deg) saturate(2)',1,1.5]],
  farright:[['boar','용암 멧돼지',30,12,'sepia(1) saturate(4) hue-rotate(-35deg)',1.7,1.15],['snake','불꽃 구렁이',32,11.6,'sepia(1) saturate(5) hue-rotate(-30deg)',1.2,1.5],
   ['wolf','잿빛 늑대',34,11.6,'grayscale(1) brightness(.7) sepia(1) hue-rotate(-40deg)',1.25,1.5],['fox','화염 여우',36,10.6,'sepia(1) saturate(5) hue-rotate(-25deg) brightness(1.1)',1,1.6],
   ['boar','흑요석 멧돼지',38,13,'brightness(.45) sepia(1) hue-rotate(-30deg) saturate(2)',1.8,1.2],['snake','지옥 비단뱀',40,13.6,'brightness(.55) sepia(1) saturate(5) hue-rotate(-45deg)',1.6,1.35]]};
 const BOSSES={
- farleft:[['wolf','설원의 백랑왕',28,22,'grayscale(1) brightness(1.9)'],['boar','얼음 엄니 마스토돈',29,23,'hue-rotate(180deg) brightness(1.3)']],
+ farleft:[['wolf','설원의 백랑왕',28,22,'grayscale(.85) brightness(1.35) contrast(1.18)'],['boar','얼음 엄니 마스토돈',29,23,'hue-rotate(180deg) brightness(1.3)']],
  farright:[['snake','용암 이무기',38,23,'sepia(1) saturate(5) hue-rotate(-35deg) brightness(.95)'],['wolf','지옥불 늑대왕',39,23,'sepia(1) saturate(6) hue-rotate(-50deg) brightness(.8)']],
- left:[['boar','숲의 폭군 멧돼지',8,20,'sepia(1) saturate(3) hue-rotate(-30deg)'],['wolf','우두머리 흰늑대',9,20,'grayscale(1) brightness(1.6)']],
+ left:[['boar','숲의 폭군 멧돼지',8,20,'sepia(1) saturate(3) hue-rotate(-30deg)'],['wolf','우두머리 흰늑대',9,20,'grayscale(.8) brightness(1.28) contrast(1.15)']],
  right:[['wolf','어둠의 늑대왕',19,22,'brightness(.45) sepia(1) saturate(5) hue-rotate(230deg)'],['snake','천년 이무기',20,22,'hue-rotate(130deg) saturate(2)']]};
 /* 지배자급 보스: 우측 상단 레이드 전용. 사냥터 필드 보스(BOSSES)와 별개로,
    환생 난이도(DIFF)가 오를 때마다 다음 지배자로 교체된다.
@@ -740,7 +753,8 @@ const GAIT={ // stride: 한 걸음 거리, amp: 몸이 뜨는 높이, sway: 좌�
  boar:{stride:4.6,amp:.42,sway:2,squash:.028},snake:{stride:4.2,amp:.05,sway:4.2,squash:.012}};
 let animT=0,animDt=0;
 // 걷기 프레임 미리 불러오기 (프레임 교체 때 깜빡임 방지)
-for(const sp of Object.keys(GAIT))for(let i=0;i<8;i++){const im=new Image();im.src=`assets-v2/walk/${sp}-${i}.png`;}
+const walkPreload=[]; // 참조를 유지해 프레임 교체 때 이미지가 비어 투명해지지 않게
+for(const sp of Object.keys(GAIT))for(const f of [0,1,2,3,4,5,6,7,'idle']){const im=new Image();im.src=`assets-v2/walk/${sp}-${f}.png`;walkPreload.push(im);}
 function animateUnit(u){
  const dt=animDt,g=GAIT[u.sprite]||GAIT.cat,big=u.boss?1.35:u.named?1.15:1;
  // 실제 이동량으로 속도·위상 계산 (순간이동은 제외)
@@ -753,7 +767,7 @@ function animateUnit(u){
  const m=u.moveAmt,ph=u.phase;
  // 발 모션: 종별 8프레임 걷기 시트(assets-v2/walk)를 이동 거리에 맞춰 교체.
  // 멈추면 idle 프레임으로 돌아간다. 아바타 스킨 이미지가 있으면 건드리지 않음
- const fr=m>.06?Math.floor((((ph%(Math.PI*2))+Math.PI*2)%(Math.PI*2))/(Math.PI*2)*8):8;
+ const fr=(u.state==='ghost'||u.state==='revive')?8:m>.06?Math.floor((((ph%(Math.PI*2))+Math.PI*2)%(Math.PI*2))/(Math.PI*2)*8):8; // 유령은 발을 안 움직이고 둥실 떠감
  if(fr!==u.frame){u.frame=fr;const im=u.face.querySelector('img');
   if(im&&!im.getAttribute('src').includes('skins/'))im.src=`assets-v2/walk/${u.sprite}-${fr===8?'idle':fr}.png`;}
  // 이동 방향으로 몸 기울이기 (방향 전환도 서서히)
@@ -786,12 +800,15 @@ function animateUnit(u){
  if(u.spawnT<1){ // 등장: 살짝 튀어오르며 나타남
   u.spawnT=Math.min(1,u.spawnT+dt*2.6);
   const t=u.spawnT,e=1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2); // easeOutBack
-  sx*=Math.max(.01,e);sy*=Math.max(.01,e);
+  const pop=.55+.45*Math.min(e,1.2);sx*=pop;sy*=pop; // 0부터 커지면 투명한 것처럼 보여 최소 크기에서 시작
  }
  if(u.el.classList.contains('dead')){ // 쓰러짐: 옆으로 넘어지며 가라앉음
   u.deadT=Math.min(1,u.deadT+dt*2.4);
   rot+=(u.flip?-1:1)*72*u.deadT*u.deadT;lift-=u.deadT*1.1;sy*=1-u.deadT*.25;
  }else u.deadT=0;
+ if(u.state==='ghost'||u.state==='revive'){ // 유령: 땅에서 떠서 천천히 오르내림
+  lift+=1.15+Math.sin(animT*2.4+u.seed)*.38;rot+=Math.sin(animT*1.6+u.seed)*2.2;
+ }
  u.bob.style.transform=`translate(${ox.toFixed(2)}cqw,${(-lift).toFixed(2)}cqw) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
  // 그림자는 몸이 뜰수록 작고 옅어짐
  const sh=1-clamp(lift*.16,0,.4);
@@ -800,7 +817,7 @@ function animateUnit(u){
 }
 function place(u){
  u.el.style.left=(u.x/3)+'%';u.el.style.top=((u.y+100)/3)+'%';u.el.style.zIndex=Math.round(u.y+100);
- if(u.maxHp)u.hpBar.style.width=clamp(u.hp/u.maxHp*100,0,100)+'%';
+ if(u.maxHp){u.hpBar.style.width=clamp(u.hp/u.maxHp*100,0,100)+'%';u.hpBox.style.display=((u.boss||u.named||u.hp<u.maxHp*.999)&&!u.el.classList.contains('visitor'))?'':'none';}
  animateUnit(u);
 }
 function moveToward(u,tx,ty,dt,spd){
@@ -852,6 +869,7 @@ function separateHeroes(dt){
  for(let i=0;i<heroes.length;i++)for(let j=i+1;j<heroes.length;j++){
   const a=heroes[i],b=heroes[j];
   if(a.state==='expedition'||b.state==='expedition')continue;
+  if(a.state==='ghost'||a.state==='revive'||b.state==='ghost'||b.state==='revive')continue; // 유령은 통과함
   if(a.state==='facility'&&b.state==='facility')continue;
   if(transit(a.state)&&transit(b.state))continue; // 이동 중인 헌터끼리 밀어내면 출입문 길목에서 서로 막아 정체됨
   let dx=b.x-a.x,dy=(b.y-a.y)*1.7,d=Math.hypot(dx,dy);
@@ -936,7 +954,7 @@ function newHeroData(sp,grade,lv=1){
 }
 function updateTag(h){
  const d=h.d,g=GRADES[d.grade];
- h.tagEl.innerHTML=`${isProtected(d)?'🔰':''}<b>Lv.${d.lv}</b> <span class="${d.grade===5?'g5t':''}" style="color:${g.color}">${g.name}·${d.name}</span>${d.reb?` <i>♻${d.reb}</i>`:''}`;
+ h.tagEl.innerHTML=`<span class="${d.grade===5?'g5t':''}" style="color:${g.color}">${d.name}</span>`; // 머리 위엔 이름만, Lv·등급·환생은 목록·스테이터스 창에서
 }
 function spawnHero(d,x,y){
  const u=makeUnit(d.sp,SPECIES[d.sp].h,'',"hero");
@@ -1007,13 +1025,13 @@ function setupEnemy(e,def,isBoss,namedName,ruler=false){
  e.atk=3.6*(1+(lv-1)*.22)*am*(1+t*.45)*(ruler?1.7:isBoss?1.5:e.named?1.45:1);
  e.skill=(e.boss||e.named)?FOE_SKILLS[sprite]:null;
  e.skillCd=e.skill?rnd(4.5,7.5)*(e.boss?.8:1):0;e.casting=0;e.buffT=0;e.evadeT=0;e.enraged=false;
- e.el.classList.toggle('named',e.named);
- e.tagEl.textContent=`${ruler?'🔱 지배자 ':isBoss?'👑 ':e.named?'⭐ ':''}Lv.${e.lv} ${e.name}${e.skill?' '+e.skill.icon:''}`;
+ e.el.classList.toggle('named',e.named);e.el.classList.remove('dead','hit');e.deadT=0;e.hitT=0;
+ e.tagEl.textContent=`${ruler?'🔱 ':isBoss?'👑 ':e.named?'⭐ ':''}${e.name}`; // 머리 위엔 이름만, Lv·스킬은 도움말·게시판에서
  applyEnemyLook(e,def);
 }
 function applyEnemyLook(e,def){
  const img=e.face.firstElementChild;
- e.sprite=def[0];img.src=`assets-v2/${def[0]}.png`;
+ e.sprite=def[0];e.frame=-1;img.src=`assets-v2/walk/${def[0]}-idle.png`; // 큰 원본을 거치면 로딩 중 투명하게 비칠 수 있어 걷기 프레임으로 바로
  img.style.height=(def[3]*(e.named?1.45:1))+'cqw';
  img.style.filter=((def[4]||'')+(e.named?' drop-shadow(0 0 1.6cqw rgba(255,205,60,.95))':'')).trim()||'none';
 }
@@ -1491,7 +1509,7 @@ function updateEnemy(e,dt){
   if(e.respawn<=0){const f=FIELD[e.side],def=rollFoe(e.side);
    setupEnemy(e,def,false);
    e.flip=false;e.face.style.transform='';
-   e.x=e.tx=rnd(f.xmin,f.xmax);e.y=e.ty=rnd(f.ymin,f.ymax);e.stun=0;e.spawnT=0;e.px=e.x;e.py=e.y;e.el.classList.remove('dead','stun');}
+   e.x=e.tx=rnd(f.xmin,f.xmax);e.y=e.ty=rnd(f.ymin,f.ymax);e.stun=0;e.spawnT=0;e.deadT=0;e.hitT=0;e.frame=-1;e.px=e.x;e.py=e.y;e.el.classList.remove('dead','stun','hit');}
   return;
  }
  if(e.stun>0){e.stun-=dt;setWalk(e,false);if(e.stun<=0)e.el.classList.remove('stun');return;}
