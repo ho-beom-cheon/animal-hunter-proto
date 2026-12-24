@@ -647,7 +647,7 @@ let rulerUnit=null,rulerT=0,bPatchT=0; // 지배자급 보스 (우측 상단 전
 const RAID_MIN_RATE=.03; // 보스·네임드 레이드 인정 최소 데미지: 최대 체력의 3% 이상 누적
 const namedT={farleft:rnd(25,45),left:rnd(18,35),right:rnd(25,45),farright:rnd(30,50)}; // 네임드 랜덤 등장 타이머
 
-const newState=()=>({gold:500,gems:100,kills:0,quest:{n:0,goal:10,done:0},speed:1,speed2:false,auto:false,
+const newState=()=>({gold:500,gems:100,kills:0,quest:{n:0,goal:10,done:0},speed:1,speed2:false,noAds:false,skinPack:false,auto:false,
  b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1,weapon:1,board:1,training:1,arena:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,mob:1,visitor:null,skins:[],items:{},jobsDone:0,expedition:null,expDone:0,expLast:'',rulerCd:0,rulerKills:0,bhp:{},t:Date.now()});
 
 /* ---------- 계산식 ---------- */
@@ -927,7 +927,7 @@ function addGold(n,u){S.gold+=n;hud();} // 아이템·돈 습득 팝업은 띄�
 function addGems(n){S.gems+=n;hud();}
 /* 왼쪽 알림은 중요한 것만: 보스·네임드 출현/토벌, 환생·마을 레벨업·영입,
    그리고 골드 부족 같은 경고. 재료 판매·배치·속도 전환 같은 일상 습득/조작 안내는 띄우지 않는다. */
-const TOAST_IMPORTANT=/토벌|출현|환생 가능|환생|난이도 상승|마을 Lv|영입|스킨 획득|부족|정원|⚠|손상|위험해요|떠나요|결제 기능은 준비 중|실패|복사할 수 없는|중단|마지막 헌터|방문 중인 헌터가 없어요|2배속 팩|헌터를 눌러보고/;
+const TOAST_IMPORTANT=/토벌|출현|환생 가능|환생|난이도 상승|마을 Lv|영입|스킨 획득|부족|정원|⚠|손상|위험해요|떠나요|결제 완료|구매 완료|실패|복사할 수 없는|중단|마지막 헌터|방문 중인 헌터가 없어요|2배속 팩|헌터를 눌러보고/;
 function toast(msg,important){if(!important&&!TOAST_IMPORTANT.test(msg))return;
  const box=$('toast');const n=document.createElement('div');n.className='note';n.textContent=msg;box.appendChild(n);
  while(box.children.length>4)box.firstChild.remove();
@@ -1705,10 +1705,33 @@ function slowHud(){
 /* ---------- 배속: 1배속 기본, 2배속은 유료 팩(1,500원 영구), 그 이상 배속 없음 ---------- */
 const canDouble=()=>!!S.speed2;
 function toggleSpeed(){
- if(!canDouble())return toast('🔒 2배속 팩 구매 시 이용 가능 (상점 · 준비 중)');
+ if(!canDouble())return toast('🔒 2배속 팩 구매 시 이용 가능 (상점)');
  S.speed=S.speed===2?1:2;speedLabel();save();toast(S.speed===2?'2배속!':'1배속');
 }
 function speedLabel(){$('speedBtn').textContent=canDouble()?S.speed+'×':'🔒';}
+
+/* ---------- 임시 결제: 실제 결제 연동 전까지 사용자가 직접 눌러 구매할 수 있는 임시 결제창.
+   실제 돈은 나가지 않고, 구매 즉시 지급·저장된다. 나중에 실제 결제(PG/스토어)로 교체할 자리 ---------- */
+const PACKS={
+ speed:{icon:'⏩',name:'2배속 팩',price:'1,500원',desc:'2배속 영구 이용',owned:()=>canDouble()},
+ skin:{icon:'🎨',name:'스킨 팩',price:'1,500원',desc:'아바타 스킨 전체 지급',owned:()=>!!S.skinPack},
+ starter:{icon:'🎁',name:'캐릭터/재화 팩',price:'1,500원',desc:'RARE 이상 헌터 + 골드 5,000 · 보석 100',owned:()=>false},
+ noads:{icon:'🚫',name:'광고 제거 팩',price:'9,900원',desc:'모든 광고 영구 제거',owned:()=>!!S.noAds}};
+function grantPack(k){
+ if(k==='speed'){S.speed2=true;S.speed=2;speedLabel();}
+ else if(k==='skin'){S.skinPack=true;for(const id in SKINS)if(!S.skins.includes(id))S.skins.push(id);}
+ else if(k==='noads'){S.noAds=true;}
+ else if(k==='starter'){
+  S.gold+=5000;S.gems+=100;
+  if(S.heroes.length<heroCap()){
+   const sp=pick(Object.keys(SPECIES)),d=newHeroData(sp,rollGrade(true));
+   S.heroes.push(d);const h=spawnHero(d,150,57);
+   ring(h.x,h.y,GRADES[d.grade].color,34);bubble(h,'잘 부탁해!');
+   toast(`🎁 ${GRADES[d.grade].name} ${d.name} 영입!`,true);
+  }else{S.gold+=3000;toast('🎁 정원이 가득 차서 헌터 대신 골드 3,000을 더 받았어요',true);}
+ }
+ hud();save();
+}
 
 /* ---------- 패널 ---------- */
 let heroTab='stat',previewSkin=null,hideSkin=false,sheetMode=null,sheetArg=null,sheetHtml='',confirmKey=null,pressing=false,offlineInfo=null;
@@ -1927,14 +1950,23 @@ const PANELS={
    (l>=20?btn('MAX','none','','off'):btn(`<span class="coin"></span> ${fmt(c)}<br>업그레이드`,'up',k,S.gold>=c?'gold':'off'))+'</div>';}).join('')];
  },
  shop(){
-  const v=visitor,packs=[['🎁 캐릭터/재화 팩','RARE 이상 헌터 + 골드 · 보석','1,500원'],['🚫 광고 제거 팩','모든 광고 영구 제거','9,900원']];
+  const v=visitor;
+  const packRow=k=>{const p=PACKS[k],own=p.owned();
+   return `<div class="row"><div class="nm">${p.icon} ${p.name}<small>${own?'구매 완료 · 영구 이용':p.desc}</small></div>${own?(k==='speed'?btn(S.speed===2?'사용 중':'켜기','speed'):btn('보유 중','none','','off')):btn(p.price,'pay',k,'gold')}</div>`;};
   return ['상점',
   `<div class="row"><div class="nm">🧳 방문 헌터<small>${v?`${GRADES[v.d.grade].name} ${SPECIES[v.d.sp].job} 대기 중`:`다음 방문까지 ${Math.ceil(visitorT)}초`}<br>${oddsText(ODDS.visit)}</small></div>${v?btn('만나기','visitor','','gold'):btn('바로 초대<br><span class="coin"></span> 150','invite','gold')}</div>
-  <div class="row"><div class="nm">💎 특별 초대장<small>RARE 이상 확정 헌터가 방문<br>${oddsText(ODDS.special)}</small></div>${btn(confirmKey==='invite'?'교체할까요?<br><span class="gem"></span> 100':'<span class="gem"></span> 100','invite','gem',S.gems>=100?'gold':'off')}</div>
-  <div class="row"><div class="nm">⏩ 2배속 팩<small>${canDouble()?'구매 완료 · 영구 이용':'유료 팩 · 영구 이용 · 준비 중'}</small></div>${canDouble()?btn(S.speed===2?'사용 중':'켜기','speed'):btn('1,500원','soon')}</div>`+
-  `<div class="row"><div class="nm">👕 스킨 옷장<small>골드 · 보석으로 구매 · 보유 ${S.skins.length}/${Object.keys(SKINS).length}종</small></div>${btn('열기','wardrobe','','gold')}</div>
-  <div class="row"><div class="nm">🎨 스킨 팩<small>아바타 스킨 묶음 · 준비 중</small></div>${btn('1,500원','soon')}</div>`+
-  packs.map(p=>`<div class="row"><div class="nm">${p[0]}<small>${p[1]} · 준비 중</small></div>${btn(p[2],'soon')}</div>`).join('')];
+  <div class="row"><div class="nm">💎 특별 초대장<small>RARE 이상 확정 헌터가 방문<br>${oddsText(ODDS.special)}</small></div>${btn(confirmKey==='invite'?'교체할까요?<br><span class="gem"></span> 100':'<span class="gem"></span> 100','invite','gem',S.gems>=100?'gold':'off')}</div>`
+  +packRow('speed')
+  +`<div class="row"><div class="nm">👕 스킨 옷장<small>골드 · 보석으로 구매 · 보유 ${S.skins.length}/${Object.keys(SKINS).length}종</small></div>${btn('열기','wardrobe','','gold')}</div>`
+  +packRow('skin')+packRow('starter')+packRow('noads')];
+ },
+ pay(){
+  const p=PACKS[sheetArg];if(!p||p.owned())return null;
+  return ['임시 결제',
+  `<div class="sub" style="text-align:center;font-size:5cqw">${p.icon} <b>${p.name}</b></div>
+  <div class="sub" style="text-align:center">${p.desc}<br><b style="font-size:6cqw">${p.price}</b></div>
+  <div class="sub" style="text-align:center">임시 결제예요. 실제 돈은 나가지 않아요.</div>
+  <div class="btns">${btn('임시로 결제하기','payDone',sheetArg,'gold')}${btn('취소','open','shop')}</div>`];
  },
  visitor(){
   if(!visitor)return null;
@@ -2011,7 +2043,7 @@ const PANELS={
   +sec('🏘️ 건물',`<p>건물을 누르면 그 건물 전용 창이 열리고, 판매·이용 정보와 업그레이드만 보여요. 거래소(전리품 시세·재료 판매), 식당(배고픔 회복), 병원(치료), 여관(에너지 회복·헌터 정원), 주점(기분·경험치), 무기상점(공격력), 대장간(장비 강화), 게시판(의뢰), 훈련장(스킬 쿨타임), 아레나(토벌 골드)가 있어요.</p>
    <p>건물 배치는 직접 바꿀 수 있어요. 건물에는 내구도가 있어서 손상되면 효율이 떨어지고, 파괴되면 이용할 수 없어요. 목재와 골드로 수리할 수 있고, 업그레이드하면 내구도도 일부 복구돼요.</p>`)
   +sec('♻ 환생과 전직',`<p>헌터는 최대 5회까지 환생할 수 있어요. 환생할 때마다 액티브 → 패시브 → 액티브 → 패시브 → 궁극기 순으로 스킬이 하나씩 생겨요. 환생이 끝나면 직업 전직이 가능해지고, 그 뒤는 강화와 아이템의 영역이에요. 환생은 주민 목록에서 헌터를 눌러 스테이터스 창에서 직접 해요.</p>`)
-  +sec('💰 상점과 속도',`<p>상점에서는 방문 헌터 초대, 특별 초대장, 스킨을 살 수 있어요. 2배속은 유료 팩으로 영구 이용하고, 3배속은 없어요. 자리를 비우면 최대 8시간까지 오프라인 보상이 쌓이고, 자동 저장은 5초마다 돼요.</p>`)
+  +sec('💰 상점과 속도',`<p>상점에서는 방문 헌터 초대, 특별 초대장, 스킨을 살 수 있어요. 2배속은 유료 팩으로 영구 이용하고, 3배속은 없어요. 지금은 임시 결제라 상점에서 팩을 누르고 임시로 결제하기를 누르면 실제 돈 없이 바로 지급돼요. 자리를 비우면 최대 8시간까지 오프라인 보상이 쌓이고, 자동 저장은 5초마다 돼요.</p>`)
   +`<div class="btns">${btn('설정으로 돌아가기','open','settings')}</div>`];
  },
  corrupt(){
@@ -2116,7 +2148,9 @@ const ACT={
   else if(expSel.size>=3)toast('원정대는 최대 3명까지예요');
   else expSel.add(name);},
  expStart:()=>{startExpedition();},
- soon:()=>toast('결제 기능은 준비 중이에요'),
+ pay:k=>{if(PACKS[k]&&!PACKS[k].owned())openSheet('pay',k);},
+ payDone:k=>{const p=PACKS[k];if(!p||p.owned())return;grantPack(k);
+  toast(`✅ ${p.name} 결제 완료!`,true);openSheet('shop');},
  auto:()=>{S.auto=!S.auto;save();},
  mob:a=>{S.mob=+a;applyMobLevel();save();},
  save:()=>{toast(save()?'저장했어요':'⚠ 저장에 실패했어요');},
@@ -2400,7 +2434,7 @@ function parseSave(text){
    &&s.expedition.members.length&&s.expedition.members.every(n=>s.heroes.some(h=>h.name===n))))s.expedition=null;
  if(!num(s.expDone))s.expDone=0;if(typeof s.expLast!=='string')s.expLast='';
  if(!num(s.rulerCd))s.rulerCd=0;if(!num(s.rulerKills))s.rulerKills=0;
- s.speed2=raw.speed2===true;s.speed=s.speed2&&s.speed===2?2:1; // 2배속은 유료 팩 보유 시에만
+ s.speed2=raw.speed2===true;s.noAds=raw.noAds===true;s.skinPack=raw.skinPack===true;s.speed=s.speed2&&s.speed===2?2:1; // 2배속은 유료 팩 보유 시에만
  s.bhp={};for(const k in FAC){const v=raw.bhp&&raw.bhp[k];
   s.bhp[k]=num(v)?clamp(v,0,maxBhp(k,s.b[k])):maxBhp(k,s.b[k]);}
   s.layout=fixLayout(s.layout);
