@@ -698,10 +698,13 @@ function moveToward(u,tx,ty,dt,spd){
 }
 // 마을에서는 가운데 길, 사냥터를 오갈 때는 그 방향 출입문을 지나감.
 // 헌터마다 차선(lane)이 달라 같은 길목·출입문 한 점에 전원이 겹쳐 걸리지 않음
-function gatePoint(side,idx,lane){
- const [gx,gy]=GATES[side][idx];
+function gatePoint(side,idx,lane,dir){ // dir: 1=마을→사냥터, -1=사냥터→마을. 우측통행 차선이라 마주 오는 헌터와 안 부딪힘
+ const [gx,gy]=GATES[side][idx],off=3.6*(dir||1);
  if(side==='ruler')return idx?[gx+lane,gy]:[gx,gy+lane*.3];
- return (side==='farleft'||side==='farright')?[gx+lane,gy]:[gx,gy+lane*.55];
+ if(side==='farright')return [gx+lane*1.6-off,gy]; // 남행(출발)은 서쪽, 북행(귀환)은 동쪽
+ if(side==='farleft')return [gx+lane*1.6+off,gy]; // 북행(출발)은 동쪽, 남행(귀환)은 서쪽
+ if(side==='left')return [gx,gy+lane*.55-off*.55]; // 서행(출발)은 북쪽, 동행(귀환)은 남쪽
+ return [gx,gy+lane*.55+off*.55]; // 동행(출발)은 남쪽, 서행(귀환)은 북쪽
 }
 function waypoint(u,tx,ty){
  const here=regionOf(u.x,u.y),there=regionOf(tx,ty),lane=u.lane||0;
@@ -721,21 +724,22 @@ function waypoint(u,tx,ty){
   if(here==='village'&&Math.abs(u.y-ty)>3)return Math.abs(u.x-(150+lane))>6?[150+lane,u.y]:[150+lane,ty];
   return [tx,ty];
  }
- if(here!=='village'){ // 사냥터 → 마을: 자기 방향 문으로 (차선별로 나눠 통과)
-  const out=gatePoint(here,0,lane);
-  return Math.hypot(u.x-out[0],(u.y-out[1])*1.7)>5?out:gatePoint(here,1,lane);
+ if(here!=='village'){ // 사냥터 → 마을: 마을쪽 문 지점으로 바로. 문 밖 지점을 거치게 하면 이미 지난 헌터가 되돌아가 길목에서 엉킴
+  return gatePoint(here,1,lane,-1);
  }
  // 마을 → 사냥터: 광장을 거쳐 그 방향 문으로
- const out=gatePoint(there,0,lane),cx=150+lane,cy=GATE_Y+lane*.55;
+ const out=gatePoint(there,0,lane,1),cx=150+lane,cy=GATE_Y+lane*.55;
  if(Math.hypot(u.x-cx,(u.y-cy)*1.7)>7&&(cx-u.x)*(out[0]-u.x)+(cy-u.y)*(out[1]-u.y)>0)return [cx,cy];
  return out;
 }
 // 겹친 헌터끼리 서로 밀어내 한 점에 쌓이지 않게 함 (시설 이용 중이면 건드리지 않음)
 function separateHeroes(dt){
+ const transit=s=>s==='toField'||s==='return';
  for(let i=0;i<heroes.length;i++)for(let j=i+1;j<heroes.length;j++){
   const a=heroes[i],b=heroes[j];
   if(a.state==='expedition'||b.state==='expedition')continue;
   if(a.state==='facility'&&b.state==='facility')continue;
+  if(transit(a.state)&&transit(b.state))continue; // 이동 중인 헌터끼리 밀어내면 출입문 길목에서 서로 막아 정체됨
   let dx=b.x-a.x,dy=(b.y-a.y)*1.7,d=Math.hypot(dx,dy);
   if(d>=6)continue;
   if(d<.01){const ang=(a.uid*2.4+b.uid)%6.283;dx=Math.cos(ang);dy=Math.sin(ang);d=1;}
