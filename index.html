@@ -226,10 +226,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
  <div class="wall" style="left:66.667%;top:33.333%;height:17%"></div><div class="wall" style="left:66.667%;top:54.333%;height:12.334%"></div>
  <div class="wallh" style="left:33.333%;top:33.333%;width:13.667%"></div><div class="wallh" style="left:53%;top:33.333%;width:13.667%"></div>
  <div class="wallh" style="left:33.333%;top:66.667%;width:13.667%"></div><div class="wallh" style="left:53%;top:66.667%;width:13.667%"></div>
- <div class="sign" style="left:50%;top:5.167%">⬆ ❄️ 북쪽 설원 사냥터<small>권장 Lv.20~30 · 헌터 <span id="cntFarLeft">0</span></small><small id="bossFarLeft"></small></div>
- <div class="sign" style="left:16.667%;top:38.5%">⬅ 🌲 서쪽 숲 사냥터<small>권장 Lv.1~10 · 헌터 <span id="cntLeft">0</span></small><small id="bossLeft"></small></div>
- <div class="sign" style="left:83.333%;top:38.5%">🌑 동쪽 깊은 숲 ➡<small>권장 Lv.10~20 · 헌터 <span id="cntRight">0</span></small><small id="bossRight"></small></div>
- <div class="sign" style="left:50%;top:71.833%">⬇ 🌋 남쪽 용암 사냥터<small>권장 Lv.30~40 · 헌터 <span id="cntFarRight">0</span></small><small id="bossFarRight"></small></div>
+ <!-- 사냥터 정보 표지판(이름·권장 레벨·헌터 수·보스 안내)은 표시하지 않음 -->
  <div id="facs"></div><div id="units"></div><div id="fx"></div>
 </div></div>
 <div id="sun"></div>
@@ -612,7 +609,7 @@ function rebirth(h){
 function removeHero(h){
  h.el.remove();heroes.splice(heroes.indexOf(h),1);S.heroes.splice(S.heroes.indexOf(h.d),1);
  for(const e of enemies)if(e.aggro===h)e.aggro=null;
- counts();save();
+ save();
 }
 function setAssign(h,a){
  h.d.assign=a;h.target=null;
@@ -620,15 +617,7 @@ function setAssign(h,a){
   if(a==='village'){h.state='wander';h.wait=0;h.tx=rnd(135,165);h.ty=rnd(53,62);bubble(h,'마을에서 쉴게!');}
   else{h.state='toField';bubble(h,PLACE[a]+'으로 출발!');}
  }
- counts();
 }
-function counts(){
- $('cntFarLeft').textContent=S.heroes.filter(d=>d.assign==='farleft').length;
- $('cntLeft').textContent=S.heroes.filter(d=>d.assign==='left').length;
- $('cntRight').textContent=S.heroes.filter(d=>d.assign==='right').length;
- $('cntFarRight').textContent=S.heroes.filter(d=>d.assign==='farright').length;
-}
-
 /* ---------- 적 ---------- */
 // 배정된 헌터 수준에 맞는 적 위주로 등장 (못 잡는 강적이 쌓이지 않게)
 function rollFoe(side){
@@ -953,7 +942,7 @@ function recruit(){
  if(S.gold<cost)return toast(`골드가 부족해요 (${fmt(cost)} 필요)`);
  S.gold-=cost;if(S.heroes.some(h=>h.name===d.name))d.name=freshName(d.sp);S.heroes.push(d);
  const h=spawnHero(d,visitor.x,visitor.y);ring(h.x,h.y,GRADES[d.grade].color,30);bubble(h,'잘 부탁해!');
- dismissVisitor();counts();hud();closeSheet();toast(`${GRADES[d.grade].name} ${d.name} 영입!`);save();
+ dismissVisitor();hud();closeSheet();toast(`${GRADES[d.grade].name} ${d.name} 영입!`);save();
 }
 
 /* ---------- 메인 업데이트 ---------- */
@@ -1003,15 +992,6 @@ function slowHud(){
  $('placeName').textContent=['북쪽 설원 사냥터','서쪽 숲 사냥터','동물 마을','동쪽 깊은 숲','남쪽 용암 사냥터'][idx];
  $('placeLv').textContent=`마을 Lv.${villageLv()} · ${tierName()}`;
  [0,1,2,3,4].forEach(i=>$('z'+i).classList.toggle('on',i===idx));
- for(const [side,id] of [['farleft','bossFarLeft'],['left','bossLeft'],['right','bossRight'],['farright','bossFarRight']]){
-  const b=boss[side],nm=enemies.find(e=>e.side===side&&e.named&&e.hp>0),el=$(id);
-  // 보스·네임드 안내는 계속 띄우지 않고, 실제로 나왔을 때와 출현 10초 전 경고 때만 표시
-  const parts=[];
-  if(b.u)parts.push('👑 보스 출현 중!');
-  else if(b.t<=10)parts.push(`👑 보스 곧 출현 ${Math.max(0,Math.ceil(b.t))}초`);
-  if(nm)parts.push(`⭐ ${nm.name}`);
-  el.textContent=parts.join(' · ');
-  el.style.display=parts.length?'block':'none';}
  $('listBadge').classList.toggle('show',S.heroes.some(d=>d.lv>=REBIRTH_LV));
  for(const k in FAC){
   const el=facEls[k],txt=`${FAC[k].icon} ${FAC[k].name} ${S.b[k]}`+(S.b[k]<20&&S.gold>=upCost(k)?'▲':'');
@@ -1566,7 +1546,7 @@ function init(){
  // 첫 화면: 일부는 광장에서 출발해 순환이 바로 보이게
  if(!saved)heroes.forEach((h,i)=>{if(i<3){h.x=138+i*12;h.y=GATE_Y;h.state='toField';h.tx=h.x;bubble(h,['사냥 가자!','출발~','오늘도 화이팅!'][i],3);}
   else{h.x=30+(i-3)*35;h.y=55;h.state='hunt';}});
- counts();hud();speedLabel();applyCam();slowHud();render();
+ hud();speedLabel();applyCam();slowHud();render();
  if(res.status==='corrupt'){setSaveError('저장 데이터 손상: 덮어쓰기를 막았어요');openSheet('corrupt');}
  else if(res.status==='unavailable')setSaveError('이 브라우저에서는 저장할 수 없어요');
  else if(saved){offlineReward();if(res.status==='restored'){save();toast('저장이 손상되어 백업본으로 복구했어요');}}
