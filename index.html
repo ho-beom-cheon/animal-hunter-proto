@@ -17,6 +17,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .area.wild.deep{background:radial-gradient(circle at 50% 35%,#4a4a78 0 3cqw,#33335c 3.2cqw 4.6cqw,transparent 4.8cqw) 0 0/11cqw 10cqw,#1d1f3a}
 .area.wild.snow{background:radial-gradient(circle at 50% 35%,#eaf6ff 0 3cqw,#cfe8f7 3.2cqw 4.6cqw,transparent 4.8cqw) 0 0/11cqw 10cqw,#9fc6dd}
 .area.wild.lava{background:radial-gradient(circle at 50% 35%,#ff7a3c 0 3cqw,#c63c14 3.2cqw 4.6cqw,transparent 4.8cqw) 0 0/11cqw 10cqw,#3a1408}
+.area.wild.ruler{background:radial-gradient(circle at 50% 35%,#6b2a8a 0 3cqw,#42195c 3.2cqw 4.6cqw,transparent 4.8cqw) 0 0/11cqw 10cqw,#1c0f2e}
 .area.town{background:repeating-conic-gradient(#6fa348 0 25%,#699c43 0 50%) 0 0/8cqw 8cqw}
 .zone{position:absolute;pointer-events:none;border:1cqw solid #8a5a2b;box-shadow:0 0 0 .6cqw #4a2e12,0 2cqw 4cqw #0008}
 /* 울타리 말뚝 */
@@ -25,6 +26,8 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .zone.hunt.snow{background:linear-gradient(rgba(90,140,180,.3) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(90,140,180,.3) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#eef7ff 0 25%,#dceefb 0 50%) 0 0/22.5cqw 22.5cqw}
 .zone.hunt.lava{background:linear-gradient(rgba(60,10,0,.4) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(60,10,0,.4) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#8a3a20 0 25%,#74301a 0 50%) 0 0/22.5cqw 22.5cqw}
 .zone.hunt.deep{background:linear-gradient(rgba(10,10,40,.35) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(10,10,40,.35) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#5d7a78 0 25%,#526d70 0 50%) 0 0/22.5cqw 22.5cqw}
+/* 우측 상단 보스 전용 사냥터: 지배자급 보스만 있는 어두운 구역 */
+.zone.hunt.ruler{border-color:#c05aff;box-shadow:0 0 0 .6cqw #2a0f45,0 0 5cqw #c05aff88,0 2cqw 4cqw #0008;background:linear-gradient(rgba(60,10,90,.45) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(60,10,90,.45) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#4a3566 0 25%,#3d2a57 0 50%) 0 0/22.5cqw 22.5cqw}
 .road{position:absolute;pointer-events:none;background:repeating-conic-gradient(#d9b475 0 25%,#cfa866 0 50%) 0 0/6cqw 6cqw}
 .plaza{position:absolute;pointer-events:none;border:.8cqw solid #9a7a4a;background:repeating-conic-gradient(#e2c58c 0 25%,#d6b679 0 50%) 0 0/10cqw 10cqw}
 .lot{position:absolute;border:.9cqw solid #8a5a2b;box-shadow:0 0 0 .5cqw #4a2e12,0 1.4cqw 2.4cqw #0007;background-repeat:no-repeat;background-color:#7fb24c;cursor:pointer}
@@ -125,7 +128,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 /* 하단 */
 .bottom{position:absolute;left:0;right:0;bottom:0;z-index:60;padding:4cqw 2.4cqw calc(2cqw + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(16,32,15,.8) 40%)}
 .zones{display:flex;justify-content:center;gap:1.6cqw;margin-bottom:2cqw}
-.zones button{border:.45cqw solid #e8b95c;background:rgba(43,28,10,.88);color:#ffe9b0;border-radius:99px;height:11cqw;flex:1;min-width:0;padding:0 .4cqw;font-family:inherit;font-weight:900;font-size:3cqw;cursor:pointer;white-space:nowrap}
+.zones button{border:.45cqw solid #e8b95c;background:rgba(43,28,10,.88);color:#ffe9b0;border-radius:99px;height:11cqw;flex:1;min-width:0;padding:0 .2cqw;font-family:inherit;font-weight:900;font-size:2.7cqw;cursor:pointer;white-space:nowrap}
 .zones button.on{background:#e8b95c;color:#3c240e}
 .navrow{display:flex;gap:1.6cqw}
 .menu{flex:1;height:13cqw;border-radius:3cqw;border:.55cqw solid #e8b95c;background:linear-gradient(#6b4423,#3c240e);color:#ffe9b0;font-size:4.6cqw;line-height:1.1;cursor:pointer;box-shadow:0 3px 8px #0009;font-family:inherit;padding:0;position:relative}
@@ -265,10 +268,12 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
  <div class="area town" style="left:29.333%;top:29.333%;width:41.334%;height:41.334%"></div>
  <div class="area wild deep" style="left:66.667%;top:33.333%;width:33.333%;height:33.334%"></div>
  <div class="area wild lava" style="left:33.333%;top:66.667%;width:33.334%;height:33.333%"></div>
+ <div class="area wild ruler" style="left:66.667%;top:0;width:33.333%;height:33.333%"></div>
  <div class="zone hunt snow" style="left:34.167%;top:2.333%"></div>
  <div class="zone hunt" style="left:.167%;top:38.833%"></div>
  <div class="zone hunt deep" style="left:68.167%;top:38.833%"></div>
  <div class="zone hunt lava" style="left:34.167%;top:71.667%"></div>
+ <div class="zone hunt ruler" style="left:68.167%;top:2.333%"></div>
  <div id="town"></div>
  <div class="wall" style="left:29.333%;top:29.333%;height:20.667%"></div><div class="wall" style="left:29.333%;top:54.333%;height:16.333%"></div>
  <div class="wall" style="left:70.667%;top:29.333%;height:20.667%"></div><div class="wall" style="left:70.667%;top:54.333%;height:16.333%"></div>
@@ -299,6 +304,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
   <button id="z2" data-act="cam" data-arg="150,50">마을</button>
   <button id="z3" data-act="cam" data-arg="250,50">깊은 숲</button>
   <button id="z4" data-act="cam" data-arg="150,150">용암</button>
+  <button id="z5" data-act="cam" data-arg="250,-50">🔱 지배자</button>
  </div>
  <div class="navrow">
   <button class="menu" data-act="village">🏡<small>마을</small></button>
@@ -387,8 +393,9 @@ const SIDES=Object.keys(FIELD);
 const inVillage=(x,y)=>x>88&&x<212&&y>-12&&y<112; // 확장된 마을 경계
 // 사냥터별 마을 출입문 [사냥터쪽, 마을쪽]
 const GATES={farleft:[[150,-16],[150,-8]],left:[[84,GATE_Y],[92,GATE_Y]],
- right:[[216,GATE_Y],[208,GATE_Y]],farright:[[150,116],[150,108]]};
-const regionOf=(x,y)=>inVillage(x,y)?'village':y<=-12?'farleft':y>=112?'farright':x<=88?'left':'right';
+ right:[[216,GATE_Y],[208,GATE_Y]],farright:[[150,116],[150,108]],
+ ruler:[[206,-16],[150,-8]]}; // 지배자 전용 사냥터: 북쪽 문 밖 통로(y=-16)를 거쳐 우측 상단으로
+const regionOf=(x,y)=>inVillage(x,y)?'village':y<=-12?(x>212?'ruler':'farleft'):y>=112?'farright':x<=88?'left':'right';
 /* 적 종류: [스프라이트, 이름, 레벨, 크기, 색 필터, 체력배수, 공격배수] */
 const FOES={
  left:[['fox','새끼 여우',1,7.5,'brightness(1.15)',.8,.8],['snake','풀뱀',2,7.8,'',.9,.9],['wolf','회색 늑대',4,10,'',1,1],
@@ -419,7 +426,7 @@ const RULERS=[
  {def:['fox','환영의 지배자 미라쥬',42,28,'brightness(.55) hue-rotate(275deg) saturate(2.6)',2.1,1.45],title:'그림자 속에 숨은 아홉 꼬리'},
  {def:['wolf','지옥의 지배자 헬바르크',52,30,'sepia(1) saturate(6) hue-rotate(-48deg) brightness(.72)',2.3,1.55],title:'불타는 대지의 폭군'},
  {def:['snake','종말의 지배자 아포피스',62,31,'brightness(.5) sepia(1) saturate(4) hue-rotate(255deg)',2.6,1.7],title:'세상을 삼키는 검은 태양'}];
-const RULER_FIELD={xmin:116,xmax:184,ymin:42,ymax:72,lv:'지배자'}; // 마을 광장 강림 구역
+const RULER_FIELD={xmin:214,xmax:293,ymin:-90,ymax:-18,lv:'지배자'}; // 우측 상단 보스 전용 사냥터 (지배자만 있음)
 const fieldOf=side=>side==='ruler'?RULER_FIELD:FIELD[side];
 const rulerIndex=()=>Math.min(tier(),RULERS.length-1); // 난이도가 오르면 지배자 교체 (악몽 이후는 최종 지배자 강화)
 const rulerDef=()=>RULERS[rulerIndex()];
@@ -510,7 +517,7 @@ let S;                 // 저장되는 데이터
 let heroes=[],enemies=[],timers=[],projs=[],visitor=null;
 let visitorT=8,uidSeq=1,noSave=false;
 const boss={farleft:{t:70,u:null,n:0},left:{t:50,u:null,n:0},right:{t:80,u:null,n:0},farright:{t:90,u:null,n:0}}; // 필드 보스 (사냥터별, 기존 그대로)
-let rulerUnit=null,rulerT=0,bPatchT=0; // 지배자급 보스 (우측 상단 레이드 전용, 마을 광장 강림)
+let rulerUnit=null,rulerT=0,bPatchT=0; // 지배자급 보스 (우측 상단 전용 사냥터에만 출현)
 const RAID_MIN_RATE=.03; // 보스·네임드 레이드 인정 최소 데미지: 최대 체력의 3% 이상 누적
 const namedT={farleft:rnd(25,45),left:rnd(18,35),right:rnd(25,45),farright:rnd(30,50)}; // 네임드 랜덤 등장 타이머
 
@@ -565,18 +572,6 @@ function damageBuilding(k,amt){
  if(after<=.2&&before>.2)toast(`🏚 ${FAC[k].name} 파괴! 수리해야 이용할 수 있어요`,true);
  else if(after<=.5&&before>.5)toast(`⚠ ${FAC[k].name} 내구도 위험 (${Math.ceil(after*100)}%)`,true);
  save();}
-// 지배자 스킬 범위 안 건물 피해
-function damageBuildingsNear(x,y,r,rate){
- for(const k in FAC){const c=facCenter(k);
-  if(Math.hypot(c.x-x,(c.y-y)*1.7)<r)damageBuilding(k,maxBhp(k)*rate*(1+tier()*.08));}}
-// 지배자가 주기적으로 건물 하나를 노려 강타 (예고 링 뒤 타격)
-function smashBuilding(e){
- const cands=Object.keys(FAC).filter(k=>bhpRatio(k)>.2);
- if(!cands.length)return;
- const k=pick(cands),c=facCenter(k);
- bubble(e,'건물을 부숴주마!',1.8);ring(c.x,c.y,'#ff5a48',52);
- after(.85,()=>{if(e.hp>0&&e===rulerUnit){lunge(e,(c.x<e.x?-1:1)*4,0,.25);
-  damageBuilding(k,maxBhp(k)*.07*(1+tier()*.08)*(e.enraged?1.4:1));}});}
 const villageLv=()=>1+Math.floor((Object.values(S.b).reduce((a,b)=>a+b,0)-8)/3);
 const heroCap=()=>Math.min(22,9+villageLv()); // 마을 확장으로 정원 +2
 const totalReb=()=>S.heroes.reduce((a,h)=>a+h.reb,0);
@@ -705,10 +700,23 @@ function moveToward(u,tx,ty,dt,spd){
 // 헌터마다 차선(lane)이 달라 같은 길목·출입문 한 점에 전원이 겹쳐 걸리지 않음
 function gatePoint(side,idx,lane){
  const [gx,gy]=GATES[side][idx];
+ if(side==='ruler')return idx?[gx+lane,gy]:[gx,gy+lane*.3];
  return (side==='farleft'||side==='farright')?[gx+lane,gy]:[gx,gy+lane*.55];
 }
 function waypoint(u,tx,ty){
  const here=regionOf(u.x,u.y),there=regionOf(tx,ty),lane=u.lane||0;
+ if(there==='ruler'&&here!=='ruler'){ // 전용 사냥터로: 북쪽 문 밖 통로를 거쳐 우측 상단으로
+  if(here==='farleft')return u.x<200?[206,-16+lane*.3]:[tx,ty]; // 설원 남쪽 통로에서 동쪽으로
+  if(here==='right')return u.y>-16?[clamp(u.x,220,286),-16+lane*.3]:[tx,ty]; // 깊은 숲에서 북쪽으로
+  if(here==='village'){ // 가운데 길 -> 북쪽 문 -> 통로
+   if(Math.abs(u.x-(150+lane))>6)return [150+lane,Math.min(u.y,GATE_Y)];
+   return u.y>-14?[150+lane,-16]:[206,-16+lane*.3];}
+  // 숲·용암에서는 자기 문으로 마을에 먼저 들어간 뒤 아래 마을 경로를 탐
+ }
+ if(here==='ruler'&&there!=='ruler'){ // 전용 사냥터에서 나가기: 서쪽 통로로 빠져나감
+  if(u.x>208)return [206,-16+lane*.3];
+  return [150+lane,-16]; // 이후 설원 지역 판정으로 북쪽 문을 통해 마을로
+ }
  if(here===there){
   if(here==='village'&&Math.abs(u.y-ty)>3)return Math.abs(u.x-(150+lane))>6?[150+lane,u.y]:[150+lane,ty];
   return [tx,ty];
@@ -874,7 +882,7 @@ function setupEnemy(e,def,isBoss,namedName,ruler=false){
  e.maxHp=e.hp=Math.round(45*(1+(lv-1)*.42)*hm*(1+t*.7)*(ruler?16:isBoss?14:e.named?7:1));
  e.atk=3.6*(1+(lv-1)*.22)*am*(1+t*.45)*(ruler?1.7:isBoss?1.5:e.named?1.45:1);
  e.skill=(e.boss||e.named)?FOE_SKILLS[sprite]:null;
- e.skillCd=e.skill?rnd(4.5,7.5)*(e.boss?.8:1):0;e.casting=0;e.buffT=0;e.evadeT=0;e.enraged=false;e.slamCd=8;
+ e.skillCd=e.skill?rnd(4.5,7.5)*(e.boss?.8:1):0;e.casting=0;e.buffT=0;e.evadeT=0;e.enraged=false;
  e.el.classList.toggle('named',e.named);
  e.tagEl.textContent=`${ruler?'🔱 지배자 ':isBoss?'👑 ':e.named?'⭐ ':''}Lv.${e.lv} ${e.name}${e.skill?' '+e.skill.icon:''}`;
  applyEnemyLook(e,def);
@@ -903,15 +911,15 @@ function makeEnemy(side,def,isBoss){
  e.cd=rnd(1,2);e.stun=0;e.aggro=null;e.respawn=0;e.speed=rnd(3,5);
  setupEnemy(e,def,isBoss);place(e);enemies.push(e);return e;
 }
-/* 지배자 레이드: 필드 보스와 별개로 마을 광장에 강림. 전원이 모여 싸우고,
-   제한 시간 안에 못 잡으면 물러난다. 처치 후 재도전 대기시간이 있다. */
+/* 지배자 레이드: 필드 보스와 별개로 우측 상단 보스 전용 사냥터에만 출현.
+   헌터 전원이 그곳으로 이동해 싸우고, 제한 시간 안에 못 잡으면 물러난다. */
 const RULER_TIME=120,RULER_CD_KILL=180,RULER_CD_FAIL=60;
 const rulerCdLeft=()=>Math.max(0,((S.rulerCd||0)-Date.now())/1000);
 function endRaidHeroes(msg){
  for(const h of heroes)if(h.state==='raid'){h.state=h.d.assign==='village'?'wander':'toField';h.target=null;if(msg)bubble(h,msg,2.6);}
 }
 function startRulerRaid(){
- if(rulerUnit&&rulerUnit.hp>0){ // 이미 강림 중이면 전원 재집합
+ if(rulerUnit&&rulerUnit.hp>0){ // 이미 전용 사냥터에 있으면 전원 재집합
   heroes.forEach(h=>{if(h.state!=='expedition'){h.state='raid';h.target=rulerUnit;h.queue=[];}});
   goCam(rulerUnit.x-50,rulerUnit.y);ring(rulerUnit.x,rulerUnit.y,'#ff5a4a',44);
   toast(`🔱 ${rulerUnit.name} 레이드 전원 집합!`,true);return;
@@ -919,15 +927,15 @@ function startRulerRaid(){
  const cd=rulerCdLeft();
  if(cd>0)return toast(`🔱 지배자 재도전까지 ${Math.ceil(cd)}초`);
  const r=rulerDef(),e=makeUnit(r.def[0],r.def[3],r.def[4],'enemy boss');
- e.side='ruler';e.x=e.tx=PLAZA.x;e.y=e.ty=PLAZA.y-2;e.px=e.x;e.py=e.y;
+ e.side='ruler';e.x=e.tx=(RULER_FIELD.xmin+RULER_FIELD.xmax)/2;e.y=e.ty=(RULER_FIELD.ymin+RULER_FIELD.ymax)/2;e.px=e.x;e.py=e.y;
  e.cd=rnd(1,2);e.stun=0;e.aggro=null;e.respawn=0;e.speed=3.2;
  setupEnemy(e,r.def,false,null,true);place(e);enemies.push(e);
  rulerUnit=e;rulerT=RULER_TIME;
  ring(e.x,e.y-4,'#c05aff',64);ring(e.x,e.y-4,'#ffd75e',44);shake(e.x,2.2,e.y);
  bubble(e,`🔱 ${r.title}`,3);
- heroes.forEach(h=>{if(h.state!=='expedition'){h.state='raid';h.target=e;h.queue=[];bubble(h,'지배자다! 전원 집합!',2.4);}});
+ heroes.forEach(h=>{if(h.state!=='expedition'){h.state='raid';h.target=e;h.queue=[];bubble(h,'지배자 사냥터로 출발!',2.4);}});
  goCam(e.x-50,e.y);
- toast(`🔱 지배자 ${e.name} 강림! (${tierName()} 난이도)`,true);
+ toast(`🔱 지배자 ${e.name} 출현! (보스 전용 사냥터 · ${tierName()} 난이도)`,true);
  save();
 }
 function rulerTimeout(){
@@ -1079,7 +1087,6 @@ function useEnemySkill(e,h){
   const target=((h.state==='hunt'&&h.d.assign===e.side)||(e.ruler&&h.state==='raid'))?h:heroesNear(e,sk.range*1.4)[0];
   if(!target)return;
   const sp=e.def[0];
-  if(e.ruler&&sp!=='snake')damageBuildingsNear(e.x,e.y,radius+18,.035*(e.enraged?1.4:1)); // 지배자 스킬은 건물도 부순다
   if(sp==='wolf'){
    ring(e.x,e.y,sk.color,52);shake(e.x,1.4,e.y);lunge(e,0,-3,.25);
    for(const o of heroesNear(e,radius))hurtHero(e,o,mul);
@@ -1094,7 +1101,6 @@ function useEnemySkill(e,h){
   }else if(sp==='snake'){
    shoot(e,target,'magic',()=>{
     if(e.hp<=0)return;
-    if(e.ruler)damageBuildingsNear(target.x,target.y,radius+18,.035*(e.enraged?1.4:1));
     ring(target.x,target.y,sk.color,30);
     for(const o of heroes.filter(x=>((x.state==='hunt'&&x.d.assign===e.side)||(e.ruler&&x.state==='raid'))&&dist(target,x)<radius)){
      hurtHero(e,o,mul);o.poisonT=e.boss?6:4;o.poisonTick=1;o.poisonSrc=e;pop(o,'☠️ 독!','hurt');
@@ -1219,7 +1225,7 @@ function updateHero(h,dt){
   d.sat=clamp(d.sat-dt*.3,0,100);d.sta=clamp(d.sta-dt*.35,0,100);
   h.target=e;const sp=SPECIES[d.sp];
   h.cd-=dt;h.skillCd-=dt;
-  if(dist(h,e)>sp.range+5){moveToward(h,e.x,e.y,dt,walk*.95);}
+  if(dist(h,e)>sp.range+5){travel(h,e.x,e.y,dt,walk*1.35);}
   else{setWalk(h,false);setFacing(h,e.x-h.x);
    if(!e.aggro)e.aggro=h;
    if(h.skillCd<=0){useSkill(h,e);h.skillCd=h.skillMax=rnd(...SKILL_CD)*(1-Math.min(.3,bBonus('training')*.02));h.cd=Math.max(h.cd,.8);}
@@ -1311,8 +1317,6 @@ function updateEnemy(e,dt){
   bubble(e,(e.ruler?'🔱':'👑')+' 광폭화!',2);ring(e.x,e.y,'#ff5a4a',56);shake(e.x,1.8,e.y);
  }
  if(e.casting>0){e.casting-=dt;setWalk(e,false);return;} // 스킬 시전 중 이동·공격 정지
- if(e.ruler){e.slamCd=(e.slamCd??8)-dt; // 지배자는 주기적으로 건물을 노린다
-  if(e.slamCd<=0){e.slamCd=rnd(12,16)*(e.enraged?.7:1);smashBuilding(e);}}
  if(e.aggro){
   const h=e.aggro;e.cd-=dt;
   if(e.skill)e.skillCd-=dt;
@@ -1329,6 +1333,7 @@ function updateEnemy(e,dt){
   const f=fieldOf(e.side);e.tx=rnd(f.xmin,f.xmax);e.ty=rnd(f.ymin,f.ymax);
   e.pauseT=rnd(.7,2.4);
  }
+ if(e.ruler){const f=RULER_FIELD;e.x=clamp(e.x,f.xmin,f.xmax);e.y=clamp(e.y,f.ymin,f.ymax);} // 전용 사냥터 밖으로 안 나감
 }
 
 /* ---------- 방문 헌터(영입) ---------- */
@@ -1469,16 +1474,16 @@ function slowHud(){
  const expBtn=$('expBtn');
  if(expBtn){expBtn.classList.toggle('live',!!S.expedition);
   $('expSub').textContent=S.expedition?`${EXPEDITIONS[S.expedition.dest].icon} 귀환까지 ${fmtTime(expLeft())}`:'원정 보내기';}
- const centers=[[150,-50],[50,50],[150,50],[250,50],[150,150]];
+ const centers=[[150,-50],[50,50],[150,50],[250,50],[150,150],[250,-50]];
  let idx=0,best=1e9;
  centers.forEach(([cx,cy],i)=>{const d=Math.hypot(cam+50-cx,camY-cy);if(d<best){best=d;idx=i;}});
- $('placeName').textContent=['설원 사냥터','숲 사냥터','동물 마을','깊은 숲','용암 사냥터'][idx];
+ $('placeName').textContent=['설원 사냥터','숲 사냥터','동물 마을','깊은 숲','용암 사냥터','🔱 지배자 사냥터'][idx];
  $('placeLv').textContent=`마을 Lv.${villageLv()} · ${tierName()}`;
- [0,1,2,3,4].forEach(i=>$('z'+i).classList.toggle('on',i===idx));
+ [0,1,2,3,4,5].forEach(i=>$('z'+i).classList.toggle('on',i===idx));
  $('listBadge').classList.toggle('show',S.heroes.some(d=>d.lv>=REBIRTH_LV));
  const rcd=rulerCdLeft();
  $('raidBtn').classList.toggle('live',!!(rulerUnit&&rulerUnit.hp>0));
- $('raidSub').textContent=rulerUnit&&rulerUnit.hp>0?`🔱 강림 중! 체력 ${Math.max(0,Math.ceil(rulerUnit.hp/rulerUnit.maxHp*100))}% · ${Math.ceil(rulerT)}초`
+ $('raidSub').textContent=rulerUnit&&rulerUnit.hp>0?`🔱 전용 사냥터 출현 중! 체력 ${Math.max(0,Math.ceil(rulerUnit.hp/rulerUnit.maxHp*100))}% · ${Math.ceil(rulerT)}초`
   :rcd>0?`재도전까지 ${fmtTime(rcd)}`:`${tierName()} · ${rulerDef().def[1]}`;
  for(const k in FAC){
   const el=facEls[k],r=bhpRatio(k),pct=Math.ceil(r*100);
@@ -1503,7 +1508,7 @@ let heroTab='inv',previewSkin=null,sheetMode=null,sheetArg=null,sheetHtml='',con
 const btn=(label,act,arg='',cls='')=>`<button class="b ${cls}" data-act="${act}" data-arg="${arg}">${label}</button>`;
 const bar=(label,v,color,text)=>`<div class="stat"><span>${label}</span><div class="bar"><i style="width:${clamp(v,0,100)}%;background:${color}"></i></div><em>${text??Math.round(v)}</em></div>`;
 const gradeChip=g=>`<span class="grade${gradeCls(g)}" style="color:${GRADES[g].color}">${GRADES[g].name}</span>`;
-const PLACE={farleft:'설원 사냥터',left:'숲 사냥터',village:'마을 대기',right:'깊은 숲',farright:'용암 사냥터'};
+const PLACE={farleft:'설원 사냥터',left:'숲 사냥터',village:'마을 대기',right:'깊은 숲',farright:'용암 사냥터',ruler:'🔱 지배자 사냥터'};
 const STATE={hunt:'사냥 중',raid:'🔱 지배자 레이드 중',toField:'사냥터로 이동',return:'마을 복귀 중',facility:'시설 이용 중',wander:'마을 산책',expedition:'🧭 원정 중'};
 const assignBtns=(h,short)=>['farleft','left','village','right','farright'].map(a=>btn(short?{farleft:'설원',left:'숲',village:'마을',right:'깊은 숲',farright:'용암'}[a]:PLACE[a],'assign',h.uid+':'+a,h.d.assign===a?'on':'')).join('');
 
@@ -1636,7 +1641,7 @@ const FAC_BODY={
   const rows=SIDES.map(side=>{const b=boss[side],nm=enemies.find(e=>e.side===side&&e.named&&e.hp>0);
    return `<div class="row"><div class="nm">${PLACE[side]}<small>${b.u?'👑 보스 출현 중!':'보스까지 '+Math.max(0,Math.ceil(b.t))+'초'}${nm?' · ⭐ 네임드 '+nm.name:''}</small></div></div>`;}).join('');
   return `<div class="money">${cell('토벌 골드 보너스','+'+(l-1)*10+'%')}${cell('아레나 단계',l+'단계')}${cell('완료한 의뢰',(S.jobsDone||0)+'회')}</div>
-  <div class="sub" style="margin-top:2cqw">마을 확장 구역에 새로 지은 아레나예요. 보스·네임드를 토벌하면 골드를 더 받아요. 우측 상단 지배자 레이드에서 지배자급 보스에 도전할 수 있어요. (사냥터 필드 보스는 기존 그대로 출현해요)</div>
+  <div class="sub" style="margin-top:2cqw">마을 확장 구역에 새로 지은 아레나예요. 보스·네임드를 토벌하면 골드를 더 받아요. 우측 상단 보스 전용 사냥터에서 지배자급 보스에 도전할 수 있어요. (사냥터 필드 보스는 기존 그대로 출현해요)</div>
   <div style="margin-top:2cqw">🏟️ 사냥터 강적 현황</div>${rows}`;
  }};
 
@@ -1716,10 +1721,10 @@ const PANELS={
    return `<div class="row" style="${cur?'outline:2px solid #c05aff;border-radius:10px':locked?'opacity:.55':''}"><div class="nm">${cur?'🔱':locked?'🔒':'✔'} ${DIFF[i]} 난이도 · ${x.def[1]}<small>${x.title} · Lv.${x.def[2]} · 스킬 ${FOE_SKILLS[x.def[0]].icon}${FOE_SKILLS[x.def[0]].name}${cur?' · 지금 지배자':locked?` · ${DIFF[i]} 난이도부터 교체`:''}</small></div></div>`;
   }).join('');
   const next=idx<RULERS.length-1?`<br>다음 난이도 <b>${DIFF[idx+1]}</b>부터는 <b>${RULERS[idx+1].def[1]}</b>(으)로 교체돼요.`:'<br>최종 지배자예요. 악몽 난이도가 오를수록 더 강해져요.';
-  const status=live?`<b>${rulerUnit.name}</b> 강림 중! 체력 ${Math.max(0,Math.ceil(rulerUnit.hp/rulerUnit.maxHp*100))}% · 남은 시간 ${Math.ceil(rulerT)}초`
+  const status=live?`<b>${rulerUnit.name}</b> 전용 사냥터에 출현 중! 체력 ${Math.max(0,Math.ceil(rulerUnit.hp/rulerUnit.maxHp*100))}% · 남은 시간 ${Math.ceil(rulerT)}초`
    :cd>0?`재도전까지 <b>${fmtTime(cd)}</b> 남았어요.`:`지금 도전할 수 있어요!`;
   return ['🔱 지배자 레이드',
-  `<div class="sub">사냥터 <b>필드 보스</b>와 별개로, 마을 광장에 <b>지배자급 보스</b>가 강림해요. 헌터 전원이 모여 ${RULER_TIME}초 안에 토벌해야 해요.<br>지금 난이도 <b>${tierName()}</b>의 지배자는 <b>${r.def[1]}</b> (${r.title})예요.${next}<br>보상: 골드 + 보석·재료·강화템 11~15개 · 최대 체력의 ${Math.round(RAID_MIN_RATE*100)}% 이상 데미지를 넣은 헌터만 레이드 인정 · 토벌 ${S.rulerKills||0}회<br>⚠ 지배자는 스킬과 건물 강타로 <b>마을 건물 내구도</b>도 부숴요. 빨리 잡을수록 마을 피해가 적어요.<br>${status}</div>
+  `<div class="sub">사냥터 <b>필드 보스</b>와 별개로, 우측 상단 <b>보스 전용 사냥터</b>에만 <b>지배자급 보스</b>가 출현해요. 마을에는 나타나지 않아요. 헌터 전원이 전용 사냥터로 이동해 ${RULER_TIME}초 안에 토벌해야 해요.<br>지금 난이도 <b>${tierName()}</b>의 지배자는 <b>${r.def[1]}</b> (${r.title})예요.${next}<br>보상: 골드 + 보석·재료·강화템 11~15개 · 최대 체력의 ${Math.round(RAID_MIN_RATE*100)}% 이상 데미지를 넣은 헌터만 레이드 인정 · 토벌 ${S.rulerKills||0}회<br>${status}</div>
   <div class="btns">${btn(live?'⚔️ 전원 집합':cd>0?`🔒 재도전까지 ${fmtTime(cd)}`:'🔱 지배자 도전!','rulerGo','',live||cd<=0?'gold':'off')}</div>
   <div style="margin-top:2cqw">난이도별 지배자</div>${ladder}`];
  },
@@ -1791,7 +1796,7 @@ const ACT={
   hud();save();toast(`재료를 팔아 ${fmt(total)} G 벌었어요!`);},
  cam:a=>{const [x,y]=a.split(',').map(Number);goZone(x,y);},
  village:()=>{closeSheet();goZone(150,50);},
- field:()=>{closeSheet();const zs=[[150,-50],[50,50],[250,50],[150,150]];
+ field:()=>{closeSheet();const zs=[[150,-50],[50,50],[250,50],[150,150],[250,-50]];
   let i=0,best=1e9;zs.forEach(([x,y],j)=>{const d=Math.hypot(cam+50-x,camY-y);if(d<best){best=d;i=j;}});
   const [x,y]=zs[(i+1)%zs.length];goZone(x,y);},
  tab:a=>{heroTab=a;previewSkin=null;confirmKey=null;},
