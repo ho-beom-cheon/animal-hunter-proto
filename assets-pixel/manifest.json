@@ -1,0 +1,7 @@
+{
+ "hunters": "hunters/{sp}-{0..14}.png 전직노드, hunters/{sp}-{idle,walk1-4,atk1-3,skill1-2}.png 기본형 모션",
+ "monsters": "monsters/t{tier1-8}s{slot0-3}-{move1-4,atk1-2,skill1-2}.png; slot0=늑대계열,1=여우계열,2=멧돼지계열,3=뱀계열; 종: {1: ['wolf', 'fox', 'boar', 'snake'], 2: ['leopard', 'eagle', 'bison', 'crocodile'], 3: ['tiger', 'lion', 'bear', 'rhino'], 4: ['sabertooth', 'hyena', 'hippo', 'komodo'], 5: ['trex', 'pteranodon', 'mammoth', 'ankylosaurus'], 6: ['cerberus', 'griffin', 'minotaur', 'hydra'], 7: ['fenrir', 'leviathan', 'behemoth', 'jormungandr'], 8: ['manticore', 'chimera', 'dragon', 'basilisk']}",
+ "buildings": "buildings/{fac}.png, 고급 hall-adv/inn-adv/forge-adv, armor/accessory는 장비상점 진열용",
+ "grounds": "grounds/{left,right,farleft,farright}-t{1-8}.jpg, grounds/raid.jpg",
+ "effects": "effects/*.gif (v2 20종)"
+}
