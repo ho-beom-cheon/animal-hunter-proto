@@ -13,11 +13,11 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 #world.dragging{cursor:grabbing}
 /* 구역: 이블헌터식 기울어진 카메라 — 땅은 유기적인 덩어리, 각진 타일·격자 없음 */
 .area{position:absolute;pointer-events:none}
-.area.wild{background:repeating-conic-gradient(#21461f 0 25%,#244a22 0 50%) 0 0/3cqw 3cqw}
-.area.wild.deep{background:repeating-conic-gradient(#1d1f3a 0 25%,#212442 0 50%) 0 0/3cqw 3cqw}
-.area.wild.snow{background:repeating-conic-gradient(#9fc6dd 0 25%,#a8cce1 0 50%) 0 0/3cqw 3cqw}
-.area.wild.lava{background:repeating-conic-gradient(#3a1408 0 25%,#42180a 0 50%) 0 0/3cqw 3cqw}
-.area.wild.ruler{background:repeating-conic-gradient(#1c0f2e 0 25%,#211236 0 50%) 0 0/3cqw 3cqw}
+.area.wild{background:radial-gradient(90cqw 60cqw at 30% 30%,#2c5a28,#1e4020 75%)}
+.area.wild.deep{background:radial-gradient(90cqw 60cqw at 30% 30%,#2a2e52,#1b1e38 75%)}
+.area.wild.snow{background:radial-gradient(120cqw 70cqw at 40% 40%,#cfe6f4,#9fc6dd 80%)}
+.area.wild.lava{background:radial-gradient(120cqw 70cqw at 40% 40%,#5a2410,#331206 80%)}
+.area.wild.ruler{background:radial-gradient(90cqw 70cqw at 50% 40%,#2e1a4c,#180b2a 80%)}
 .area.town{border-radius:5% 6% 6% 7%/4% 5% 5% 6%;background:radial-gradient(46cqw 30cqw at 22% 20%,#7ab354 0 55%,transparent 74%),radial-gradient(52cqw 34cqw at 80% 76%,#649c40 0 55%,transparent 74%),radial-gradient(30cqw 20cqw at 70% 26%,#84ba5c 0 50%,transparent 72%),radial-gradient(circle at 50% 40%,#7fb95a 0 1.5cqw,transparent 2.8cqw) 0 0/12cqw 10cqw,#6fa348;box-shadow:inset 0 0 9cqw rgba(46,84,26,.55),0 1.6cqw 5cqw rgba(10,30,6,.45)}
 .zone{position:absolute;pointer-events:none;border:none}
 .zone.hunt{width:33.333%;height:33.333%;border-radius:6% 8% 7% 9%/5% 7% 8% 6%;background:radial-gradient(34cqw 22cqw at 26% 30%,#93c65e 0 52%,transparent 72%),radial-gradient(38cqw 24cqw at 76% 72%,#74a848 0 52%,transparent 72%),radial-gradient(circle at 50% 40%,#8fbf5c 0 1.4cqw,transparent 2.6cqw) 0 0/11cqw 9cqw,#7fb24c;box-shadow:inset 0 0 8cqw rgba(40,80,24,.6),inset 0 -3cqw 5cqw rgba(30,64,18,.45),0 1.6cqw 5cqw rgba(10,30,6,.5)}
@@ -54,8 +54,8 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 @keyframes rflame{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.14) translateY(-.6cqw)}}
 .road{position:absolute;pointer-events:none;border-radius:99px;opacity:.78;background:radial-gradient(circle at 50% 40%,#e6c98f 0 1.2cqw,transparent 2.4cqw) 0 0/8cqw 7cqw,linear-gradient(90deg,transparent,#dcbc7e 18% 82%,transparent);box-shadow:inset 0 0 2.4cqw rgba(146,104,48,.55)}
 /* 레이드 길: 마을 북쪽 문에서 동쪽으로, 전당 서쪽 입구까지 이어지는 돌길 (헌터는 이 길로만 오감) */
-.raid-road{position:absolute;pointer-events:none;border-radius:2.2cqw;background:repeating-linear-gradient(90deg,rgba(255,213,106,.14) 0 .5cqw,transparent .5cqw 7cqw),repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 .45cqw,transparent .45cqw 5.5cqw),linear-gradient(180deg,#4c3a68,#35254e 55%,#281a3e);box-shadow:inset 0 .65cqw 0 rgba(255,213,106,.8),inset 0 -.65cqw 0 rgba(255,213,106,.8),inset .65cqw 0 0 rgba(255,213,106,.35),inset -.65cqw 0 0 rgba(255,213,106,.35),0 1cqw 2.2cqw rgba(0,0,0,.5)}
-.raid-road.v{background:repeating-linear-gradient(0deg,rgba(255,213,106,.14) 0 .5cqw,transparent .5cqw 7cqw),repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 .45cqw,transparent .45cqw 5.5cqw),linear-gradient(90deg,#4c3a68,#35254e 55%,#281a3e);box-shadow:inset .65cqw 0 0 rgba(255,213,106,.8),inset -.65cqw 0 0 rgba(255,213,106,.8),0 1cqw 2.2cqw rgba(0,0,0,.5)}
+.raid-road{position:absolute;pointer-events:none;border-radius:99px;opacity:.92;background:radial-gradient(circle at 50% 40%,rgba(230,201,143,.5) 0 1cqw,transparent 2.2cqw) 0 0/7cqw 6cqw,linear-gradient(180deg,transparent,#8a6f4d 22% 78%,transparent);box-shadow:0 0 3cqw rgba(60,40,10,.45)}
+.raid-road.v{background:radial-gradient(circle at 50% 40%,rgba(230,201,143,.5) 0 1cqw,transparent 2.2cqw) 0 0/6cqw 7cqw,linear-gradient(90deg,transparent,#8a6f4d 22% 78%,transparent)}
 /* 전당 서쪽 입구 기둥 + 화로 */
 .raid-gate{position:absolute;pointer-events:none;width:3.4cqw;height:9cqw;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;border-radius:1cqw;background:repeating-linear-gradient(90deg,#241638 0 22%,#4c3870 22% 48%,#6a5296 48% 66%,#2c1c48 66%);border:.45cqw solid #c9973f;box-shadow:0 1.2cqw 2cqw rgba(0,0,0,.6);z-index:60}
 .raid-gate::before{content:'🔥';position:absolute;left:50%;top:-4.6cqw;transform:translateX(-50%);font-size:4.6cqw;filter:drop-shadow(0 0 1.8cqw rgba(255,150,50,.95));animation:rflame 1.1s ease-in-out infinite alternate}
@@ -102,10 +102,10 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .hud2 .cnt{position:absolute;right:-1cqw;top:-1.2cqw;min-width:4.6cqw;padding:0 1cqw;border-radius:99px;border:.4cqw solid #fff;background:#ff4b3a;color:#fff;font-style:normal;font-size:max(2.6cqw,10px);line-height:1.5;display:none}
 .hud2 .cnt.show{display:block}
 /* 새로 온 동료 창 · 난이도 등급 선택 줄 */
-.ncard{display:flex;gap:2cqw;align-items:center;border:.5cqw solid;border-radius:2.4cqw;background:#fffdf4;padding:1.6cqw;margin-bottom:1.6cqw}
+.ncard{display:flex;flex-wrap:wrap;gap:1.6cqw 2cqw;align-items:center;border:.5cqw solid;border-radius:2.4cqw;background:#fffdf4;padding:1.8cqw;margin-bottom:1.6cqw}
 .ncard .pic{flex:0 0 14cqw;height:16cqw;display:grid;place-items:center;overflow:hidden}
 .ncard .info{flex:1;min-width:0;font-size:max(3cqw,11px);font-weight:800;line-height:1.5}
-.ncard .btns{flex:none;flex-direction:column;margin:0;width:22cqw}
+.ncard .btns{flex:1 1 100%;flex-direction:row;margin:0}.ncard .info .statgrid{margin:.8cqw 0}.ncard .info .statgrid div{padding:.3cqw 1cqw}
 .tierrow{display:grid;grid-template-columns:repeat(4,1fr);gap:.9cqw;margin:0 0 2cqw}
 .tierrow .b{min-width:0;min-height:9cqw;padding:.4cqw;font-size:max(2.9cqw,11px);white-space:nowrap}
 .hud2 .dot{position:absolute;top:-.9cqw;width:3cqw;height:3cqw;border-radius:50%;border:.4cqw solid #fff;display:none}
@@ -212,7 +212,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .badge{position:absolute;right:-.6cqw;top:-.8cqw;width:3.4cqw;height:3.4cqw;border-radius:50%;background:#ff4b3a;border:.4cqw solid #fff;display:none}
 .badge.show{display:block}
 /* 습득·안내 알림: 좌측 상단(메뉴 버튼 아래)에 쌓여서 표시 */
-#toast{position:absolute;left:2cqw;top:calc(26cqw + var(--sat));z-index:200;display:flex;flex-direction:column;align-items:flex-start;gap:1.4cqw;pointer-events:none;max-width:72%}
+#toast{position:absolute;left:2cqw;top:calc(26cqw + var(--sat));z-index:80;transition:opacity .2s;display:flex;flex-direction:column;align-items:flex-start;gap:1.4cqw;pointer-events:none;max-width:72%}
 #toast .note{background:#fff8e6;border:.6cqw solid #9a6a33;border-radius:3cqw;padding:1.8cqw 3cqw;font-weight:900;box-shadow:0 8px 24px #0007;text-align:left;font-size:max(3.1cqw,12px);line-height:1.35;opacity:0;transform:translateX(-3cqw);transition:opacity .25s,transform .25s}
 #toast .note.show{opacity:1;transform:none}
 /* 패널 */
@@ -430,7 +430,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .fac{color:#fff3c4}
 .sign small{text-shadow:inherit}
 /* 빈 부지와 새 건물 */
-.lot.unbuilt{background:rgba(120,90,40,.22)!important;border:.6cqw dashed #e8d9a8!important;box-shadow:none}
+.lot.unbuilt{background:rgba(120,90,40,.10)!important;border:.35cqw dashed rgba(232,217,168,.45)!important;box-shadow:none}
 .lot.unbuilt>*{display:none}
 .lot.halllot{background:linear-gradient(#b5563c 0 46%,#f2dfae 46% 100%);border:.7cqw solid #6b3a1e;box-shadow:inset 0 -2.4cqw 0 #c9ac74,inset 2.4cqw 0 0 rgba(255,255,255,.18)}
 .lot.advlot{background:linear-gradient(#5a5f8e 0 34%,#d9dbe8 34% 100%);border:.7cqw solid #33365a;box-shadow:inset 0 -2.4cqw 0 #9fa3c0,inset 2.4cqw 0 0 rgba(255,255,255,.2)}
@@ -462,7 +462,14 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .lot.haspx{background:none!important;border-color:transparent!important;box-shadow:none!important}
 .lot.haspx>:not(img){display:none}
 #stage.editing .lot.haspx.sel{box-shadow:0 0 0 1.1cqw #ffe45e,0 0 4cqw #ffe45e!important}
-.lot.unbuilt::after{content:'🔨 건설';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff3c4;font-weight:900;font-size:max(2.9cqw,11px);text-shadow:0 0 3px #000}
+.lot.unbuilt::after{content:'🔨 건설';position:absolute;left:50%;bottom:6%;transform:translateX(-50%);color:rgba(255,243,196,.85);font-weight:900;font-size:max(2.6cqw,10px);text-shadow:0 0 3px #000;white-space:nowrap}
+.zone.hunt,.area.town{-webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent),linear-gradient(0deg,transparent,#000 13%,#000 87%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent),linear-gradient(0deg,transparent,#000 13%,#000 87%,transparent);mask-composite:intersect}
+.zone.hunt{box-shadow:inset 0 0 14cqw rgba(0,0,0,.38);background-color:#6f9e46}
+.zone.hunt.snow{background-color:#dfeef7}.zone.hunt.lava{background-color:#3a1c10}.zone.hunt.deep{background-color:#44565a}.zone.hunt.ruler{background-color:#1c0f2e}
+.area.town{background:url(assets-pixel/grounds/left-t1.jpg) center/72cqw repeat,#6fa348;image-rendering:pixelated;box-shadow:inset 0 0 14cqw rgba(46,84,26,.5)}
+#stage:has(#sheet.show) #toast{opacity:0;visibility:hidden}
+.road,.plaza{-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 55%,transparent 98%);opacity:.88}
+.portrait{background:radial-gradient(80% 46% at 50% 88%,#9ccb62 0 55%,transparent 72%),linear-gradient(#a8dcff 0 58%,#cdeec0 78%,#86b954)}
 .gearshow{display:flex;justify-content:center;gap:4cqw;margin:0 0 1.6cqw}
 .gearshow img{height:18cqw;max-width:45%;object-fit:contain;image-rendering:pixelated}
 </style></head><body>
@@ -1484,7 +1491,9 @@ function pxFx(name,x,y,w,life=900){
 function setGround(el,p,size){
  el.dataset.want=p;
  const apply=()=>{if(el.dataset.want!==p)return;
-  Object.assign(el.style,{backgroundImage:`url(${PX+p})`,backgroundSize:size,backgroundRepeat:size==='cover'?'no-repeat':'repeat',backgroundPosition:'center'});el.classList.add('px');};
+  if(size==='hall'){Object.assign(el.style,{backgroundImage:`radial-gradient(70% 55% at 50% 42%,rgba(150,92,220,.28),transparent 70%),url(${PX+p}),linear-gradient(#241238,#180b2a)`,backgroundSize:'cover,72cqw auto,cover',backgroundRepeat:'no-repeat',backgroundPosition:'center,center 30%,center'});}
+  else Object.assign(el.style,{backgroundImage:`radial-gradient(115% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.34)),url(${PX+p}),url(${PX+p})`,backgroundSize:`cover,${size},${size}`,backgroundRepeat:'no-repeat,repeat,repeat',backgroundPosition:'center,44cqw 44cqw,center'});
+  el.classList.add('px');};
  pxReady(p)?apply():pxImg(p).addEventListener('load',apply,{once:true});
 }
 // 난이도 등급이 바뀌면 이전 등급 그림을 놓고 현재 등급만 프리로드
@@ -1495,11 +1504,11 @@ function syncPixel(){
  for(let s=0;s<4;s++)for(const f of MOB_FRAMES)pxImg(mobPath(`t${t+1}s${s}`,f));
  for(const sp of Object.keys(SPECIES))for(const f of HERO_FRAMES)pxImg(heroPath(sp,f));
  const zone=c=>document.querySelector('.zone.hunt'+c);
- setGround(zone('.snow'),`grounds/farleft-t${t+1}.jpg`,'80cqw');
- setGround(zone(':not(.snow):not(.deep):not(.lava):not(.ruler)'),`grounds/left-t${t+1}.jpg`,'80cqw');
- setGround(zone('.deep'),`grounds/right-t${t+1}.jpg`,'80cqw');
- setGround(zone('.lava'),`grounds/farright-t${t+1}.jpg`,'80cqw');
- setGround(zone('.ruler'),'grounds/raid.jpg','cover');
+ setGround(zone('.snow'),`grounds/farleft-t${t+1}.jpg`,'88cqw');
+ setGround(zone(':not(.snow):not(.deep):not(.lava):not(.ruler)'),`grounds/left-t${t+1}.jpg`,'88cqw');
+ setGround(zone('.deep'),`grounds/right-t${t+1}.jpg`,'88cqw');
+ setGround(zone('.lava'),`grounds/farright-t${t+1}.jpg`,'88cqw');
+ setGround(zone('.ruler'),'grounds/raid.png','hall');
 }
 // 건물 그림: 지은 건물만 받음. 회관·여관·대장간은 Lv.10부터 고급 외형
 const BLD_ADV_LV=10;
@@ -1567,16 +1576,16 @@ function setWalk(u,w){if(u.walking!==w){u.walking=w;u.el.classList.toggle('walk'
    종마다 걸음걸이가 다르다: 토끼는 통통 뛰고, 햄스터는 종종걸음,
    곰·보스는 무겁게, 뱀은 꿈틀거리며 기어간다. */
 const GAIT={ // stride: 한 걸음 거리, amp: 몸이 뜨는 높이, sway: 좌우 흔들림(도), squash: 눌림
- cat:{stride:5.2,amp:.34,sway:1.5,squash:.018},dog:{stride:5.4,amp:.36,sway:1.6,squash:.02},
- hamster:{stride:3.1,amp:.26,sway:1.2,squash:.026},rabbit:{stride:6.8,amp:.95,sway:1.1,squash:.05},
- bear:{stride:6.2,amp:.3,sway:1.9,squash:.03},
- wolf:{stride:6,amp:.4,sway:1.4,squash:.02},fox:{stride:5.2,amp:.38,sway:1.5,squash:.02},
- boar:{stride:4.6,amp:.42,sway:2,squash:.028},snake:{stride:4.2,amp:.05,sway:4.2,squash:.012}};
+ cat:{stride:7.4,amp:.2,sway:1.1,squash:.012},dog:{stride:7.6,amp:.21,sway:1.2,squash:.013},
+ hamster:{stride:4.6,amp:.16,sway:.9,squash:.016},rabbit:{stride:8.6,amp:.55,sway:.8,squash:.03},
+ bear:{stride:8.4,amp:.18,sway:1.4,squash:.02},
+ wolf:{stride:8.2,amp:.24,sway:1,squash:.013},fox:{stride:7.4,amp:.22,sway:1.1,squash:.013},
+ boar:{stride:6.6,amp:.25,squash:.018,sway:1.5},snake:{stride:6,amp:.04,sway:3.2,squash:.008}};
 let animT=0,animDt=0;
 function animateUnit(u){
  const dt=animDt,gk=u.gait||u.sprite,g=GAIT[gk]||GAIT.cat,big=u.boss?1.35:u.named?1.15:1;
  // 실제 이동량으로 속도·위상 계산 (순간이동은 제외)
- let dx=u.x-u.px,dy=(u.y-u.py)*1.7,dist=Math.hypot(dx,dy);
+ let dx=u.x-u.px,dy=(u.y-u.py)*1.25,dist=Math.hypot(dx,dy);
  if(dist>6){dx=0;dy=0;dist=0;}
  u.px=u.x;u.py=u.y;
  const speed=dt>0?dist/dt:0,target=clamp(speed/14,0,1);
@@ -1736,15 +1745,15 @@ function separateHeroes(dt){
   if(a.state==='expedition'||b.state==='expedition')continue;
   if(a.state==='ghost'||a.state==='revive'||b.state==='ghost'||b.state==='revive')continue; // 유령은 통과함
   if(a.state==='facility'&&b.state==='facility')continue;
-  if(!fighting(a)&&!fighting(b))continue; // 이동 중인 헌터끼리 밀어내면 출입문 길목에서 서로 막아 정체됨
+  const bothFight=fighting(a)&&fighting(b);
   let dx=b.x-a.x,dy=(b.y-a.y)*1.7,d=Math.hypot(dx,dy);
-  if(d>=6)continue;
+  if(d>=(bothFight?6:4.6))continue;
   if(d<.01){const ang=(a.uid*2.4+b.uid)%6.283;dx=Math.cos(ang);dy=Math.sin(ang);d=1;}
-  const push=Math.min((6-d)/2,dt*22),ux=dx/d,uy=dy/d/1.7;
-  for(const [h,sign] of [[a,-1],[b,1]])if(fighting(h)){
-   const f=fieldOf(h.state==='raid'?'ruler':h.d.assign);
-   h.x=clamp(h.x+sign*ux*push,f.xmin,f.xmax);
-   h.y=clamp(h.y+sign*uy*push,f.ymin,f.ymax);
+  const push=Math.min(((bothFight?6:4.6)-d)/2,dt*(bothFight?22:9)),ux=dx/d,uy=dy/d/1.7;
+  for(const [h,sign] of [[a,-1],[b,1]]){
+   if(fighting(h)){const f=fieldOf(h.state==='raid'?'ruler':h.d.assign);
+    h.x=clamp(h.x+sign*ux*push,f.xmin,f.xmax);h.y=clamp(h.y+sign*uy*push,f.ymin,f.ymax);}
+   else{h.x+=sign*ux*push;h.y+=sign*uy*push;}
   }
  }
 }
@@ -1943,7 +1952,7 @@ function applyEnemyLook(e,def){
  const img=e.face.firstElementChild,tier=Math.min(e.tier,7),slot=e.ruler?RULER_SLOT[tier]:BEAST_SLOTS.indexOf(def[0]);
  e.species=e.ruler?TIER_BEASTS[tier][slot][0]:def[7];e.el.dataset.species=e.species;
  e.sprite=def[0];e.gait=def[0]==='snake'&&!SERPENTS[e.species]?'boar':def[0];
- e.mobKey=`t${tier+1}s${slot}`;e.act=null;e.frame=-1;e.imgH=def[3]*(e.named?1.45:1)*(e.ruler?1.15:1.35);
+ e.mobKey=`t${tier+1}s${slot}`;e.act=null;e.frame=-1;e.imgH=def[3]*(e.ruler?.8:e.boss?.74:e.named?1.08:.9);
  e.el.style.setProperty('--head',(e.imgH*.12).toFixed(1)+'cqw'); // 무기 든 큰 프레임이 이름표를 덮지 않게 띄움
  const first=mobPath(e.mobKey,'move1');
  img.className='px';
