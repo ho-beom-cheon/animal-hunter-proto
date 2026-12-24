@@ -203,27 +203,31 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .tabbody.skintab>*{flex:none}
 .skintab .btns .b{flex:1}
 
-/* 헌터 배치: 동서남북 사냥터 + 가운데 마을 십자 지도, 카드 드래그로 이동 */
+/* 헌터 배치: 사냥터 + 가운데 마을 십자 지도, 카드 드래그로 이동.
+   한 칸에 많이 보이게 카드는 작게(3열×여러 줄), 글씨·색은 진하게 */
+#sheet.full.assignsheet{background:#f6e7c8;border-color:#7a4a21}
 #sheet.full #sbody.assignbody{overflow:hidden}
-.assignmap{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.15fr 1fr;grid-template-rows:1fr 1.25fr 1fr;gap:1.4cqw}
-.azone{border:.55cqw solid #9a6a33;border-radius:2.6cqw;padding:1.2cqw;display:flex;flex-direction:column;min-height:0;min-width:0;transition:box-shadow .15s,border-color .15s}
-.azone.north{grid-column:2;grid-row:1;background:linear-gradient(#dff2ff,#a9d2ea)}
-.azone.west{grid-column:1;grid-row:2;background:linear-gradient(#cdeeb4,#8fc46a)}
-.azone.town{grid-column:2;grid-row:2;background:linear-gradient(#fff3cf,#f3d894)}
-.azone.east{grid-column:3;grid-row:2;background:linear-gradient(#cfc8f2,#8f86c9)}
-.azone.south{grid-column:2;grid-row:3;background:linear-gradient(#ffd9b0,#f09a5c)}
-.azone.over{border-color:#ffe45e;box-shadow:0 0 0 .8cqw #ffe45e,0 0 4cqw #ffb300}
-.azone .ahead{display:flex;align-items:center;justify-content:space-between;gap:.6cqw;font-weight:900;font-size:max(3cqw,11px);line-height:1.25;white-space:nowrap}
-.azone .ahead small{display:block;font-size:max(2.7cqw,10px);font-weight:800;opacity:.8}
-.azone .allbtn{flex:none;border:.4cqw solid #9a6a33;background:#fff8e6;border-radius:99px;min-height:7.5cqw;padding:.3cqw 1.2cqw;font-family:inherit;font-weight:900;font-size:max(2.8cqw,11px);color:#5b3a17;cursor:pointer}
-.acards{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;display:flex;flex-wrap:wrap;gap:1.2cqw;align-content:flex-start;padding-top:1.2cqw}
-.aempty{width:100%;text-align:center;font-weight:800;font-size:max(2.9cqw,11px);opacity:.65;padding:2cqw 0}
-.hcard{width:calc(50% - .6cqw);min-width:0;border:.5cqw solid;border-radius:2cqw;background:#fffdf4;padding:.8cqw .4cqw .6cqw;text-align:center;cursor:grab;touch-action:none;box-shadow:0 2px 6px #0003}
-.azone.town .hcard,.azone.north .hcard,.azone.south .hcard{width:calc(33.333% - .8cqw)}
-.hcard img{display:block;margin:0 auto;height:9.5cqw;max-width:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
-.hcard.hamster img{height:7.6cqw;margin-top:1.9cqw}
-.hcard b{display:block;font-size:max(3cqw,11px);line-height:1.25;white-space:nowrap;overflow:hidden}
-.hcard small{display:block;font-size:max(2.35cqw,9px);font-weight:800;opacity:.8;line-height:1.3;white-space:nowrap;letter-spacing:-.03em;overflow:hidden}
+#sbody.assignbody .sub{color:#4a2f12;opacity:1;font-size:max(3.3cqw,12px)}
+.assignmap{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.15fr 1fr;grid-template-rows:.92fr 1.42fr .92fr;gap:1.2cqw}
+.azone{border:.65cqw solid #7a4a21;border-radius:2.6cqw;padding:1cqw;display:flex;flex-direction:column;min-height:0;min-width:0;transition:box-shadow .15s,border-color .15s;color:#3d2708}
+.azone.north{grid-column:2;grid-row:1;background:linear-gradient(#b9def5,#6fa8cf)}
+.azone.west{grid-column:1;grid-row:2;background:linear-gradient(#a5dc82,#5da03e)}
+.azone.town{grid-column:2;grid-row:2;background:linear-gradient(#ffe6a8,#eab95e)}
+.azone.east{grid-column:3;grid-row:2;background:linear-gradient(#b3a6e8,#6f5fc0)}
+.azone.south{grid-column:2;grid-row:3;background:linear-gradient(#ffb877,#e06f2e)}
+.azone.over{border-color:#ffe45e;box-shadow:0 0 0 .9cqw #ffe45e,0 0 4cqw #ffb300}
+.azone .ahead{display:flex;align-items:center;justify-content:space-between;gap:.4cqw;font-weight:900;font-size:max(3.4cqw,13px);line-height:1.2;white-space:nowrap;color:#33200a}
+.azone .ahead small{display:block;font-size:max(3cqw,11px);font-weight:900;color:#4a2f12}
+.azone .allbtn{flex:none;border:.5cqw solid #7a4a21;background:#fffdf4;border-radius:99px;min-height:7.5cqw;padding:.3cqw 1.1cqw;font-family:inherit;font-weight:900;font-size:max(3.1cqw,12px);color:#4a2f12;cursor:pointer;box-shadow:0 2px 5px #0004}
+.acards{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#7a4a21 transparent;touch-action:pan-y;display:grid;grid-template-columns:repeat(3,1fr);gap:.9cqw;align-content:start;padding-top:1cqw}
+.aempty{grid-column:1/-1;text-align:center;font-weight:900;font-size:max(3.2cqw,12px);color:#4a2f12;padding:2.4cqw 0;line-height:1.5}
+.hcard{min-width:0;border:.55cqw solid;border-radius:1.8cqw;background:#fffdf4;padding:.5cqw .2cqw .4cqw;text-align:center;cursor:grab;touch-action:none;box-shadow:0 2px 6px #0005;color:#3d2708}
+.hcard img{display:block;margin:0 auto;height:6.8cqw;max-width:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.hcard.hamster img{height:5.5cqw;margin-top:1.3cqw}
+.azone.north .hcard img,.azone.south .hcard img{height:4.9cqw}
+.azone.north .hcard.hamster img,.azone.south .hcard.hamster img{height:4.1cqw;margin-top:.8cqw}
+.hcard b{display:block;font-size:max(3.1cqw,12px);line-height:1.2;white-space:nowrap;overflow:hidden}
+.hcard small{display:block;font-size:max(1.78cqw,7px);font-weight:900;line-height:1.25;white-space:nowrap;letter-spacing:-.13em;overflow:hidden}
 .hcard.dragsrc{opacity:.35}
 #dragGhost{position:absolute;z-index:300;pointer-events:none;transform:translate(-50%,-60%) rotate(-3deg) scale(1.06);box-shadow:0 10px 24px #0008}
 /* 저장 실패 경고 */
@@ -1197,12 +1201,12 @@ const PANELS={
    ['right','east','🌑 깊은 숲','Lv.10~20'],
    ['farright','south','🌋 용암','Lv.30~40']];
   const card=h=>{const d=h.d,g=GRADES[d.grade];
-   return `<div class="hcard ${d.sp}${gradeCls(d.grade)}" data-uid="${h.uid}" style="border-color:${g.color}" title="끌어서 이동 · 누르면 상세 정보"><img src="assets-v2/${d.sp}.png" alt="${SPECIES[d.sp].animal}" draggable="false"><b>${d.name}${d.skin?' '+SKINS[d.skin].icon:''}</b><small>Lv.${d.lv}${d.reb?' ♻'+d.reb:''}</small><small style="color:${d.grade===5?'#c0392b':'inherit'}">${g.name}${d.lv>=REBIRTH_LV?' · 환생!':''}</small></div>`;};
+   return `<div class="hcard ${d.sp}${gradeCls(d.grade)}" data-uid="${h.uid}" style="border-color:${g.color}" title="끌어서 이동 · 누르면 상세 정보"><img src="assets-v2/${d.sp}.png" alt="${SPECIES[d.sp].animal}" draggable="false"><b>${d.name}${d.skin?' '+SKINS[d.skin].icon:''}</b><small>Lv.${d.lv}${d.reb?' ♻'+d.reb:''}</small><small style="color:${d.grade===5?'#c0392b':'inherit'}">${g.name}${d.lv>=REBIRTH_LV?' ♻':''}</small></div>`;};
   const zone=([key,cls,title,sub])=>{const team=heroes.filter(h=>h.d.assign===key)
     .sort((a,b)=>b.d.grade-a.d.grade||b.d.lv-a.d.lv);
    return `<section class="azone ${cls}" data-zone="${key}"><div class="ahead"><span>${title}<small>${sub} · ${team.length}명</small></span><button class="allbtn" data-act="all" data-arg="${key}">모두</button></div><div class="acards">${team.map(card).join('')||'<div class="aempty">여기로 카드를<br>끌어다 놓으세요</div>'}</div></section>`;};
   return [`헌터 배치 (${heroes.length}/${heroCap()})`,
-  `<div class="sub" style="margin:0">캐릭터 카드를 끌어서 사냥터·마을로 옮기세요. 카드를 그냥 누르면 상세 정보가 열려요.</div><div class="assignmap">${zones.map(zone).join('')}</div>`];
+  `<div class="sub" style="margin:0">카드를 끌어서 옮기세요. 누르면 상세 정보가 열려요.</div><div class="assignmap">${zones.map(zone).join('')}</div>`];
  },
  facility(){
   const k=sheetArg,f=FAC[k];if(!f)return null;
@@ -1255,7 +1259,7 @@ const PANELS={
   return ['다녀오셨어요!',`<div class="sub">${o.time} 동안 헌터들이 벌어왔어요${o.capped?' (최대 8시간)':''}.</div><div class="btns">${btn(`<span class="coin"></span> ${fmt(o.gold)} 확인`,'close','','gold')}</div>`];
  }};
 
-function openSheet(mode,arg){sheetMode=mode;sheetArg=arg;sheetHtml='';confirmKey=null;previewSkin=null;sheet.classList.add('show');sheet.classList.toggle('full',mode==='hero'||mode==='list');renderSheet(true);}
+function openSheet(mode,arg){sheetMode=mode;sheetArg=arg;sheetHtml='';confirmKey=null;previewSkin=null;sheet.classList.add('show');sheet.classList.toggle('full',mode==='hero'||mode==='list');sheet.classList.toggle('assignsheet',mode==='list');renderSheet(true);}
 function closeSheet(){sheetMode=null;sheet.classList.remove('show');}
 function renderSheet(reset){
  if(!sheetMode||(pressing&&!reset))return; // 누르는 중에는 다시 그리지 않음
