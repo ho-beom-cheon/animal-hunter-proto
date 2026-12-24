@@ -11,32 +11,41 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 #shaker{position:absolute;inset:0}
 #world{position:absolute;top:0;left:0;width:300%;height:300%;transform-origin:0 0;touch-action:none;cursor:grab}
 #world.dragging{cursor:grabbing}
-/* 구역: 마을과 사냥터 모두 네모난 타일 필드 */
+/* 구역: 이블헌터식 기울어진 카메라 — 땅은 유기적인 덩어리, 각진 타일·격자 없음 */
 .area{position:absolute;pointer-events:none}
-.area.wild{background:radial-gradient(circle at 50% 35%,#3f7a35 0 3cqw,#2c5a28 3.2cqw 4.6cqw,transparent 4.8cqw) 0 0/11cqw 10cqw,#1f4220}
-.area.wild.deep{background:radial-gradient(circle at 50% 35%,#4a4a78 0 3cqw,#33335c 3.2cqw 4.6cqw,transparent 4.8cqw) 0 0/11cqw 10cqw,#1d1f3a}
-.area.wild.snow{background:radial-gradient(circle at 50% 35%,#eaf6ff 0 3cqw,#cfe8f7 3.2cqw 4.6cqw,transparent 4.8cqw) 0 0/11cqw 10cqw,#9fc6dd}
-.area.wild.lava{background:radial-gradient(circle at 50% 35%,#ff7a3c 0 3cqw,#c63c14 3.2cqw 4.6cqw,transparent 4.8cqw) 0 0/11cqw 10cqw,#3a1408}
-.area.wild.ruler{background:radial-gradient(circle at 50% 35%,#6b2a8a 0 3cqw,#42195c 3.2cqw 4.6cqw,transparent 4.8cqw) 0 0/11cqw 10cqw,#1c0f2e}
-.area.town{background:repeating-conic-gradient(#6fa348 0 25%,#699c43 0 50%) 0 0/8cqw 8cqw}
-.zone{position:absolute;pointer-events:none;border:1cqw solid #8a5a2b;box-shadow:0 0 0 .6cqw #4a2e12,0 2cqw 4cqw #0008}
-/* 울타리 말뚝 */
-.zone::after{content:'';position:absolute;inset:-2.2cqw;border:2.2cqw solid transparent;border-image:repeating-linear-gradient(45deg,#d9a662 0 1.6cqw,#6b4320 1.6cqw 3.2cqw) 8;-webkit-mask:repeating-linear-gradient(90deg,#000 0 2cqw,#000a 2cqw 4cqw)}
-.zone.hunt{width:31.667%;height:26%;background:linear-gradient(rgba(40,70,20,.28) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(40,70,20,.28) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#86b954 0 25%,#7aae4a 0 50%) 0 0/22.5cqw 22.5cqw}
-.zone.hunt.snow{background:linear-gradient(rgba(90,140,180,.3) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(90,140,180,.3) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#eef7ff 0 25%,#dceefb 0 50%) 0 0/22.5cqw 22.5cqw}
-.zone.hunt.lava{background:linear-gradient(rgba(60,10,0,.4) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(60,10,0,.4) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#8a3a20 0 25%,#74301a 0 50%) 0 0/22.5cqw 22.5cqw}
-.zone.hunt.deep{background:linear-gradient(rgba(10,10,40,.35) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(10,10,40,.35) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#5d7a78 0 25%,#526d70 0 50%) 0 0/22.5cqw 22.5cqw}
+.area.wild{background:radial-gradient(38cqw 26cqw at 18% 22%,#2e5c2a 0 55%,transparent 72%),radial-gradient(44cqw 30cqw at 82% 68%,#274f24 0 55%,transparent 72%),radial-gradient(30cqw 22cqw at 62% 14%,#356832 0 50%,transparent 70%),radial-gradient(circle at 50% 38%,#3d7031 0 2.6cqw,#2c5a28 3.4cqw,transparent 4.6cqw) 0 0/13cqw 11cqw,radial-gradient(circle at 50% 40%,#477c38 0 1.8cqw,transparent 3cqw) 6cqw 5cqw/17cqw 14cqw,#1f4220}
+.area.wild.deep{background:radial-gradient(38cqw 26cqw at 20% 24%,#3a3a66 0 55%,transparent 72%),radial-gradient(44cqw 30cqw at 80% 70%,#2c2c50 0 55%,transparent 72%),radial-gradient(circle at 50% 38%,#45457a 0 2.6cqw,#33335c 3.4cqw,transparent 4.6cqw) 0 0/13cqw 11cqw,#1d1f3a}
+.area.wild.snow{background:radial-gradient(38cqw 26cqw at 18% 22%,#dceefb 0 55%,transparent 72%),radial-gradient(44cqw 30cqw at 82% 68%,#c3dff2 0 55%,transparent 72%),radial-gradient(circle at 50% 38%,#f4fbff 0 2.6cqw,#d9edfa 3.4cqw,transparent 4.6cqw) 0 0/13cqw 11cqw,#9fc6dd}
+.area.wild.lava{background:radial-gradient(38cqw 26cqw at 18% 22%,#5a2410 0 55%,transparent 72%),radial-gradient(44cqw 30cqw at 82% 68%,#471a0a 0 55%,transparent 72%),radial-gradient(circle at 50% 38%,#ff8a4c 0 1.6cqw,#c63c14 2.6cqw,transparent 4cqw) 0 0/13cqw 11cqw,#3a1408}
+.area.wild.ruler{background:radial-gradient(38cqw 26cqw at 18% 22%,#3c2058 0 55%,transparent 72%),radial-gradient(44cqw 30cqw at 82% 68%,#2c1544 0 55%,transparent 72%),radial-gradient(circle at 50% 38%,#6b2a8a 0 2.2cqw,#42195c 3.2cqw,transparent 4.4cqw) 0 0/13cqw 11cqw,#1c0f2e}
+.area.town{border-radius:9% 11% 10% 12%/7% 8% 9% 8%;background:radial-gradient(46cqw 30cqw at 22% 20%,#7ab354 0 55%,transparent 74%),radial-gradient(52cqw 34cqw at 80% 76%,#649c40 0 55%,transparent 74%),radial-gradient(30cqw 20cqw at 70% 26%,#84ba5c 0 50%,transparent 72%),radial-gradient(circle at 50% 40%,#7fb95a 0 1.5cqw,transparent 2.8cqw) 0 0/12cqw 10cqw,#6fa348;box-shadow:inset 0 0 9cqw rgba(46,84,26,.55),0 1.6cqw 5cqw rgba(10,30,6,.45)}
+.zone{position:absolute;pointer-events:none;border:none}
+.zone.hunt{width:31.667%;height:26%;border-radius:44% 56% 52% 48%/38% 44% 56% 62%;background:radial-gradient(34cqw 22cqw at 26% 30%,#93c65e 0 52%,transparent 72%),radial-gradient(38cqw 24cqw at 76% 72%,#74a848 0 52%,transparent 72%),radial-gradient(circle at 50% 40%,#8fbf5c 0 1.4cqw,transparent 2.6cqw) 0 0/11cqw 9cqw,#7fb24c;box-shadow:inset 0 0 8cqw rgba(40,80,24,.6),inset 0 -3cqw 5cqw rgba(30,64,18,.45),0 1.6cqw 5cqw rgba(10,30,6,.5)}
+.zone.hunt.snow{border-radius:54% 46% 48% 52%/44% 38% 62% 56%;background:radial-gradient(34cqw 22cqw at 26% 30%,#ffffff 0 52%,transparent 72%),radial-gradient(38cqw 24cqw at 76% 72%,#d4eaf8 0 52%,transparent 72%),radial-gradient(circle at 50% 40%,#ffffff 0 1.4cqw,transparent 2.6cqw) 0 0/11cqw 9cqw,#e6f3fc;box-shadow:inset 0 0 8cqw rgba(110,160,200,.55),inset 0 -3cqw 5cqw rgba(120,170,210,.4),0 1.6cqw 5cqw rgba(20,50,80,.4)}
+.zone.hunt.lava{border-radius:48% 52% 58% 42%/40% 52% 48% 60%;background:radial-gradient(34cqw 22cqw at 26% 30%,#9a4626 0 52%,transparent 72%),radial-gradient(38cqw 24cqw at 76% 72%,#6e2c16 0 52%,transparent 72%),radial-gradient(circle at 50% 40%,#ff9a55 0 1.1cqw,transparent 2.4cqw) 0 0/11cqw 9cqw,#7c341c;box-shadow:inset 0 0 8cqw rgba(40,8,0,.65),inset 0 0 4cqw rgba(255,110,40,.35),0 1.6cqw 5cqw rgba(0,0,0,.55)}
+.zone.hunt.deep{border-radius:52% 48% 44% 56%/46% 40% 60% 54%;background:radial-gradient(34cqw 22cqw at 26% 30%,#6d8a86 0 52%,transparent 72%),radial-gradient(38cqw 24cqw at 76% 72%,#4c6468 0 52%,transparent 72%),radial-gradient(circle at 50% 40%,#7d9a94 0 1.4cqw,transparent 2.6cqw) 0 0/11cqw 9cqw,#5d7a78;box-shadow:inset 0 0 8cqw rgba(10,16,44,.6),inset 0 -3cqw 5cqw rgba(8,12,36,.45),0 1.6cqw 5cqw rgba(4,6,24,.55)}
 /* 우측 상단 보스 전용 사냥터: 지배자급 보스만 있는 어두운 구역 */
-.zone.hunt.ruler{border-color:#c05aff;box-shadow:0 0 0 .6cqw #2a0f45,0 0 5cqw #c05aff88,0 2cqw 4cqw #0008;background:linear-gradient(rgba(60,10,90,.45) .35cqw,transparent .35cqw) 0 0/100% 11.25cqw,linear-gradient(90deg,rgba(60,10,90,.45) .35cqw,transparent .35cqw) 0 0/11.25cqw 100%,repeating-conic-gradient(#4a3566 0 25%,#3d2a57 0 50%) 0 0/22.5cqw 22.5cqw}
-.road{position:absolute;pointer-events:none;background:repeating-conic-gradient(#d9b475 0 25%,#cfa866 0 50%) 0 0/6cqw 6cqw}
-.plaza{position:absolute;pointer-events:none;border:.8cqw solid #9a7a4a;background:repeating-conic-gradient(#e2c58c 0 25%,#d6b679 0 50%) 0 0/10cqw 10cqw}
-.lot{position:absolute;border:.9cqw solid #8a5a2b;box-shadow:0 0 0 .5cqw #4a2e12,0 1.4cqw 2.4cqw #0007;background-repeat:no-repeat;background-color:#7fb24c;cursor:pointer}
-.wall{position:absolute;width:2.2cqw;transform:translateX(-50%);background:repeating-linear-gradient(#8a5a2b 0 3.4cqw,#5a3815 3.4cqw 4.4cqw);border-left:.4cqw solid #e0b06a;pointer-events:none}
-.wallh{position:absolute;height:2.2cqw;transform:translateY(-50%);background:repeating-linear-gradient(90deg,#8a5a2b 0 3.4cqw,#5a3815 3.4cqw 4.4cqw);border-top:.4cqw solid #e0b06a;pointer-events:none}
+.zone.hunt.ruler{border-radius:46% 54% 50% 50%/42% 48% 52% 58%;background:radial-gradient(34cqw 22cqw at 26% 30%,#5a4080 0 52%,transparent 72%),radial-gradient(38cqw 24cqw at 76% 72%,#3a2658 0 52%,transparent 72%),radial-gradient(circle at 50% 40%,#8a5ac0 0 1.2cqw,transparent 2.6cqw) 0 0/11cqw 9cqw,#463061;box-shadow:inset 0 0 8cqw rgba(16,4,36,.7),0 0 5cqw rgba(192,90,255,.45),0 1.6cqw 5cqw rgba(0,0,0,.55)}
+.road{position:absolute;pointer-events:none;border-radius:99px;opacity:.78;background:radial-gradient(circle at 50% 40%,#e6c98f 0 1.2cqw,transparent 2.4cqw) 0 0/8cqw 7cqw,linear-gradient(90deg,transparent,#dcbc7e 18% 82%,transparent);box-shadow:inset 0 0 2.4cqw rgba(146,104,48,.55)}
+.plaza{position:absolute;pointer-events:none;border:none;border-radius:50%/58% 62% 38% 42%;background:radial-gradient(30cqw 14cqw at 32% 38%,#ecd3a0 0 52%,transparent 74%),radial-gradient(circle at 50% 40%,#e8cd96 0 1.6cqw,transparent 3cqw) 0 0/9cqw 8cqw,#dec08a;box-shadow:inset 0 0 4cqw rgba(150,110,52,.6),0 1cqw 3cqw rgba(60,40,10,.35)}
+.lot{position:absolute;border:none;border-radius:16% 20% 14% 18%/22% 26% 18% 24%;box-shadow:0 2.2cqw 3.4cqw rgba(20,36,8,.55),inset 0 -2cqw 3cqw rgba(30,50,14,.35);background-repeat:no-repeat;background-color:#7fb24c;cursor:pointer;transform-origin:50% 100%}
+.wall,.wallh{display:none}
+/* 나무·바위·덤불 장식 (깊이감) */
+.deco{position:absolute;pointer-events:none;transform:translate(-50%,-100%)}
+.deco.tree{width:9cqw;height:13cqw}
+.deco.tree::before{content:'';position:absolute;left:50%;bottom:0;width:1.7cqw;height:4.6cqw;transform:translateX(-50%);background:linear-gradient(90deg,#5a3815,#8a5a2b,#4a2c10);border-radius:99px}
+.deco.tree::after{content:'';position:absolute;left:50%;bottom:2.8cqw;width:9cqw;height:9.6cqw;transform:translateX(-50%);border-radius:52% 48% 56% 44%/58% 62% 38% 42%;background:radial-gradient(circle at 34% 28%,#5da344 0 26%,transparent 52%),radial-gradient(circle at 68% 36%,#478236 0 30%,transparent 56%),radial-gradient(circle at 50% 62%,#35682a 0 42%,#274f20 78%);box-shadow:0 1.8cqw 2.6cqw rgba(12,32,6,.5)}
+.deco.tree.snow::after{background:radial-gradient(circle at 34% 26%,#ffffff 0 24%,transparent 50%),radial-gradient(circle at 68% 36%,#cfe8f7 0 28%,transparent 54%),radial-gradient(circle at 50% 62%,#7fb2cc 0 42%,#5d92b4 78%)}
+.deco.tree.deep::after{background:radial-gradient(circle at 34% 28%,#5d7aa8 0 26%,transparent 52%),radial-gradient(circle at 68% 36%,#42588a 0 30%,transparent 56%),radial-gradient(circle at 50% 62%,#2e4066 0 42%,#1f2c4a 78%)}
+.deco.tree.lava::after{background:radial-gradient(circle at 34% 28%,#8a4a3a 0 24%,transparent 50%),radial-gradient(circle at 68% 36%,#5c2c20 0 28%,transparent 54%),radial-gradient(circle at 50% 62%,#3a1c14 0 42%,#241008 78%)}
+.deco.tree.ruler::after{background:radial-gradient(circle at 34% 28%,#7a4aa8 0 24%,transparent 50%),radial-gradient(circle at 68% 36%,#54307c 0 28%,transparent 54%),radial-gradient(circle at 50% 62%,#38204f 0 42%,#241236 78%)}
+.deco.bush{width:6.4cqw;height:4.2cqw;border-radius:52% 48% 56% 44%/66% 72% 28% 34%;background:radial-gradient(circle at 32% 30%,#6cb04e 0 28%,transparent 54%),radial-gradient(circle at 50% 64%,#437a32 0 46%,#2f5c24 80%);box-shadow:0 1cqw 1.8cqw rgba(12,32,6,.45)}
+.deco.rock{width:5.6cqw;height:4cqw;border-radius:44% 56% 50% 50%/72% 80% 20% 28%;background:radial-gradient(circle at 34% 28%,#c9c9c2 0 26%,transparent 52%),linear-gradient(#9a9a92,#6e6e66);box-shadow:0 1cqw 1.8cqw rgba(0,0,0,.4)}
+.deco.flower{width:3.4cqw;height:2.6cqw;border-radius:50%;background:radial-gradient(circle at 30% 40%,#ffd7e8 0 .7cqw,transparent 1cqw),radial-gradient(circle at 68% 30%,#fff3a8 0 .7cqw,transparent 1cqw),radial-gradient(circle at 52% 70%,#ffb7d5 0 .7cqw,transparent 1cqw)}
 .sign{position:absolute;transform:translateX(-50%);z-index:30;background:linear-gradient(#8a5a2b,#654015);border:.55cqw solid #e8b95c;border-radius:1.2cqw;color:#fff;font-weight:900;font-size:3.3cqw;padding:.8cqw 2.6cqw;white-space:nowrap;box-shadow:0 3px 8px #0008;text-align:center;pointer-events:none}
 .sign small{display:block;color:#ffe49a;font-size:max(2.8cqw,11px)}
 .sign.mini{font-size:max(2.9cqw,11px);padding:.3cqw 2cqw;z-index:20}
-.fac{position:absolute;transform:translate(-50%,-100%);z-index:90;background:rgba(43,28,10,.82);border:.4cqw solid #e8b95c;border-radius:99px;color:#ffe9b0;font-weight:900;font-size:max(2.9cqw,11px);padding:1.2cqw 2.6cqw;white-space:nowrap;cursor:pointer}
+.fac{position:absolute;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;z-index:90;background:rgba(43,28,10,.82);border:.4cqw solid #e8b95c;border-radius:99px;color:#ffe9b0;font-weight:900;font-size:max(2.9cqw,11px);padding:1.2cqw 2.6cqw;white-space:nowrap;cursor:pointer}
 /* 이름표는 작게 보이되 누르는 영역은 약 11cqw */
 .fac::before{content:'';position:absolute;left:-1.5cqw;right:-1.5cqw;top:50%;height:11.5cqw;transform:translateY(-50%)}
 .fac b{color:#8ff07a;margin-left:.8cqw}
@@ -51,7 +60,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .lot.broken::after{content:'🔥💨'}
 .lot.hit{animation:bshake .35s}
 @keyframes bshake{25%{transform:translateX(-.8cqw)}55%{transform:translateX(.8cqw)}80%{transform:translateX(-.4cqw)}}
-#sun{position:absolute;inset:0;z-index:40;pointer-events:none;background:radial-gradient(120% 70% at 50% 0%,rgba(255,214,120,.16),transparent 55%),linear-gradient(rgba(60,40,0,0) 80%,rgba(40,26,0,.2))}
+#sun{position:absolute;inset:0;z-index:40;pointer-events:none;background:linear-gradient(rgba(24,36,64,.22),transparent 34%),radial-gradient(120% 70% at 50% 0%,rgba(255,214,120,.16),transparent 55%),linear-gradient(rgba(60,40,0,0) 78%,rgba(40,26,0,.24))}
 /* 상단 재화 */
 .top{position:absolute;top:0;left:0;right:0;padding:calc(2cqw + var(--sat)) 2cqw 2cqw;display:flex;gap:1.6cqw;align-items:center;z-index:50}
 .lv{background:linear-gradient(#7a4a21,#54300f);border:.6cqw solid #e8b95c;border-radius:3cqw;color:#fff;font-weight:900;padding:.8cqw 1.6cqw;text-align:center;font-size:3.4cqw;line-height:1.2;min-width:21cqw;box-shadow:0 3px 8px #0008;white-space:nowrap}
@@ -78,7 +87,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 @keyframes raidPulse{from{box-shadow:0 0 0 0 rgba(255,90,60,.0),0 3px 8px #0008}to{box-shadow:0 0 0 1.6cqw rgba(255,90,60,.45),0 3px 8px #0008}}
 /* 카메라 확대/축소: 핀치·스크롤로만 (버튼 없음) */
 /* 유닛 */
-.unit{position:absolute;transform:translate(-50%,-100%);will-change:left,top;pointer-events:none}
+.unit{position:absolute;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;will-change:left,top;pointer-events:none}
 .unit .shadow{position:absolute;left:50%;bottom:-1cqw;transform:translateX(-50%);width:85%;height:2.6cqw;border-radius:50%;background:radial-gradient(ellipse,rgba(20,35,8,.55),transparent 70%)}
 .unit .body{position:relative;will-change:transform}
 .unit img{display:block;image-rendering:pixelated}
@@ -279,7 +288,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
  <div class="wallh" style="left:29.333%;top:29.333%;width:16.667%"></div><div class="wallh" style="left:54%;top:29.333%;width:16.667%"></div>
  <div class="wallh" style="left:29.333%;top:70.667%;width:16.667%"></div><div class="wallh" style="left:54%;top:70.667%;width:16.667%"></div>
  <!-- 사냥터 정보 표지판(이름·권장 레벨·헌터 수·보스 안내)은 표시하지 않음 -->
- <div id="facs"></div><div id="units"></div><div id="fx"></div>
+ <div id="deco"></div><div id="facs"></div><div id="units"></div><div id="fx"></div>
 </div></div>
 <div id="sun"></div>
 <div class="top">
@@ -1897,13 +1906,14 @@ addEventListener('pointercancel',()=>pressing=false);
 // cam: 화면 가운데의 월드 x - 50 (배율 1일 때 왼쪽 끝), camY: 가운데 y(%), zoom: 배율
 const ZOOM_MIN=.65,ZOOM_MAX=2.5; // 넓어진 맵 전체 보기용 축소
 let cam=100,camY=50,zoom=1,camTarget=null,drag=null,pinch=null;
+const TILT=.84; // 이블헌터식 기울어진 카메라: 땅 세로 압축, 캐릭터·건물은 역보정으로 바로 세움
 const touches=new Map();
 // 배율에 맞춰 월드 밖이 보이지 않게 제한
 const camFit=(x,y,z)=>({x:clamp(x,50/z-50,250-50/z),y:clamp(y,-100+50/z,200-50/z),z});
 function setCam(x,y,z){const c=camFit(x,y,z);cam=c.x;camY=c.y;zoom=c.z;applyCam();}
 function applyCam(){
  const w=stage.clientWidth,h=stage.clientHeight;
- world.style.transform=`translate(${w/2-(cam+50)/100*w*zoom}px,${h/2-(camY+100)/100*h*zoom}px) scale(${zoom})`;
+ world.style.transform=`translate(${w/2-(cam+50)/100*w*zoom}px,${h/2-(camY+100)/100*h*zoom*TILT}px) scale(${zoom},${zoom*TILT})`;
 }
 function goCam(x,y=camY,z=zoom){camTarget=camFit(x,y,z);}
 // 구역 이동(중심 좌표): 배율은 유지, 이미 그 구역 가운데면 한 번 더 눌러 원래 크기로
@@ -1913,7 +1923,7 @@ function goZone(x,y){
 }
 // 화면 좌표(가운데 기준 비율) ↔ 월드 좌표
 function screenPos(e){const r=stage.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width-.5,y:(e.clientY-r.top)/r.height-.5};}
-const worldAt=p=>({x:cam+50+p.x*100/zoom,y:camY+p.y*100/zoom});
+const worldAt=p=>({x:cam+50+p.x*100/zoom,y:camY+p.y*100/(zoom*TILT)});
 // 월드 지점 w 가 화면 위치 p 에 오도록 배율 z 적용
 function zoomTo(w,p,z){z=clamp(z,ZOOM_MIN,ZOOM_MAX);setCam(w.x-p.x*100/z-50,w.y-p.y*100/z,z);slowHud();}
 const pinchInfo=()=>{const [a,b]=[...touches.values()];
@@ -1937,8 +1947,8 @@ world.addEventListener('pointermove',e=>{
  if(Math.abs(dx)>8||Math.abs(dy)>12)drag.moved=true;
  if(drag.moved&&drag.bld){ // 건물 끌기 (화면은 고정)
   for(const el of [lotEls[drag.bld],facEls[drag.bld]]){el.classList.add('drag');
-   el.style.transform=`translate(${dx/zoom}px,${dy/zoom}px)`+(el===facEls[drag.bld]?' translate(-50%,-100%)':'');}
- }else if(drag.moved){setCam(drag.cam-dx/stage.clientWidth*100/zoom,drag.camY-dy/stage.clientHeight*100/zoom,zoom);slowHud();}
+   el.style.transform=`translate(${dx/zoom}px,${dy/(zoom*TILT)}px)`+(el===facEls[drag.bld]?' translate(-50%,-100%) scaleY(1.19)':' scaleY(1.19)');}
+ }else if(drag.moved){setCam(drag.cam-dx/stage.clientWidth*100/zoom,drag.camY-dy/stage.clientHeight*100/(zoom*TILT),zoom);slowHud();}
 });
 world.addEventListener('wheel',e=>{
  e.preventDefault();camTarget=null;
@@ -1980,6 +1990,34 @@ addEventListener('resize',applyCam);
 // 앱 전환 등으로 손가락 떼기를 놓친 경우 초기화
 addEventListener('blur',()=>{touches.clear();drag=pinch=null;world.classList.remove('dragging');if(edit)drawLayout(edit.layout);});
 
+
+/* ---------- 맵 장식: 나무·덤불·바위·꽃 (각진 경계 대신 자연 경계) ---------- */
+{let seed=20261224;const srnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+ const decoEl=$('deco');
+ const put=(cls,x,y,sc)=>{const d=document.createElement('div');d.className='deco '+cls;
+  d.style.left=x+'%';d.style.top=y+'%';d.style.transform=`translate(-50%,-100%) scale(${(sc||1).toFixed(2)},${((sc||1)*1.19).toFixed(2)})`;
+  d.style.zIndex=Math.round(y*3);decoEl.appendChild(d);};
+ // 사냥터 둘레에 나무 울타리처럼 둘러 경계를 자연스럽게
+ const zones=[[34.167,2.333,'tree snow'],[.167,38.833,'tree'],[68.167,38.833,'tree deep'],[34.167,71.667,'tree lava'],[68.167,2.333,'tree ruler']];
+ for(const [zx,zy,cls] of zones){
+  for(let i=0;i<26;i++){const a=i/26*Math.PI*2+srnd()*.16;
+   put(cls,zx+15.833+Math.cos(a)*(15.2+srnd()*1.6),zy+13+Math.sin(a)*(12.4+srnd()*1.4),.75+srnd()*.65);}
+  for(let i=0;i<9;i++)put(srnd()<.5?'bush':'rock',zx+3+srnd()*25.6,zy+3.4+srnd()*19.2,.7+srnd()*.7);
+ }
+ // 마을 둘레 덤불 울타리 (출입문 네 곳은 비움)
+ for(let i=0;i<=30;i++){const t=i/30,j=()=> (srnd()-.5)*1.6;
+  const gap=v=>Math.abs(v-50)<8;
+  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',29.333+t*41.334+j(),29.4+j(),.55+srnd()*.55);
+  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',29.333+t*41.334+j(),70.6+j(),.55+srnd()*.55);
+  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',29.4+j(),29.333+t*41.334+j(),.55+srnd()*.55);
+  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',70.6+j(),29.333+t*41.334+j(),.55+srnd()*.55);}
+ // 마을 안 꽃·덤불, 바깥 숲 나무
+ for(let i=0;i<26;i++)put(srnd()<.6?'flower':'bush',32+srnd()*36,32+srnd()*36,.7+srnd()*.6);
+ for(let i=0;i<70;i++){const x=srnd()*100,y=srnd()*100;
+  if(x>27&&x<73&&y>27&&y<73)continue;
+  put(srnd()<.72?'tree':(srnd()<.5?'bush':'rock'),x,y,.8+srnd()*.8);}
+}
+
 /* ---------- 마을 구역(길·광장·부지) & 건물 이름표 ---------- */
 const facEls={};
 function box(cls,px,py,w,h){ // 마을 패널 기준 %로 네모 배치
@@ -2012,7 +2050,7 @@ function drawLayout(layout){
   const [px,py]=SLOTS[layout[k]],el=lotEls[k],tag=facEls[k];
   el.style.left=(100+px)/3+'%';el.style.top=(py+100)/3+'%';
   tag.style.left=(100+px+LOT.w/2)/3+'%';tag.style.top=(py+LOT.h-.3+100)/3+'%';
-  el.style.transform='';tag.style.transform='translate(-50%,-100%)';
+  el.style.transform='scaleY(1.19)';tag.style.transform='translate(-50%,-100%) scaleY(1.19)';
   el.classList.remove('drag');tag.classList.remove('drag');
   el.classList.toggle('sel',!!edit&&edit.sel===k);
  }
