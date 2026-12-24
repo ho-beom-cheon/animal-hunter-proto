@@ -154,7 +154,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 #stage.editing .lot.drag{z-index:95;opacity:.85}
 #stage.editing .fac.drag{z-index:96}
 #stage.editing #units,#stage.editing #fx{opacity:.2}
-#stage.editing .top,#stage.editing .quest,#stage.editing #speedBtn,#stage.editing .bottom{display:none}
+#stage.editing .top,#stage.editing .quest,#stage.editing #speedBtn,#stage.editing #raidBtn,#stage.editing .bottom{display:none}
 #editBar{position:absolute;left:2.4cqw;right:2.4cqw;bottom:calc(2cqw + var(--sab));z-index:70;display:none;background:rgba(255,248,230,.98);border:.6cqw solid #9a6a33;border-radius:4cqw;padding:2cqw 3cqw;text-align:center;box-shadow:0 10px 30px #000a}
 #editBar .sub{margin:0}
 #stage.editing #editBar{display:block}
@@ -269,6 +269,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 </div>
 <div class="quest"><span id="questText"></span><div class="bar"><i id="questBar"></i></div></div>
 <button class="iconbtn" id="speedBtn" data-act="speed">1×</button>
+<button id="raidBtn" data-act="open" data-arg="raid" aria-label="보스 레이드">👑 보스레이드<small id="raidSub">현황 보기</small></button>
 <div id="sheet"></div>
 <div id="editBar"><div class="sub" id="editMsg"></div><div class="btns"><button class="b" data-act="editCancel">취소</button><button class="b" data-act="editDefault">기본 배치</button><button class="b gold" data-act="editDone">완료</button></div></div>
 <div id="toast"></div>
@@ -1167,6 +1168,9 @@ function slowHud(){
  $('placeLv').textContent=`마을 Lv.${villageLv()} · ${tierName()}`;
  [0,1,2,3,4].forEach(i=>$('z'+i).classList.toggle('on',i===idx));
  $('listBadge').classList.toggle('show',S.heroes.some(d=>d.lv>=REBIRTH_LV));
+ const liveBoss=SIDES.filter(s=>boss[s].u),nextBoss=Math.min(...SIDES.map(s=>boss[s].t));
+ $('raidBtn').classList.toggle('live',liveBoss.length>0);
+ $('raidSub').textContent=liveBoss.length?`👑 ${liveBoss.map(s=>PLACE[s].replace(' 사냥터','')).join('·')} 출현 중!`:`다음 보스 ${Math.max(0,Math.ceil(nextBoss))}초`;
  for(const k in FAC){
   const el=facEls[k],txt=`${FAC[k].icon} ${FAC[k].name} ${S.b[k]}`+(S.b[k]<20&&S.gold>=upCost(k)?'▲':'');
   if(el.textContent!==txt)el.textContent=txt;
@@ -1369,6 +1373,18 @@ const PANELS={
   `<div class="sub">${gradeChip(d.grade)}<b>${d.name}</b> · ${sp.animal} ${sp.job}<br>공격력 ${fmt(atkOf(d))} · 체력 ${fmt(maxHpOf(d))} · 등급 보정 ×${GRADES[d.grade].mult}<br>스킬 <b>${sp.skill}</b>: ${sp.desc}<br>정원 ${heroes.length}/${heroCap()} · ${S.visitor.paid?'초대 손님: 결정할 때까지 기다려요':Math.ceil(S.visitor.life)+'초 뒤 떠남'}</div>
   <div class="btns">${btn(`영입 <span class="coin"></span> ${fmt(c)}`,'recruit','',S.gold>=c?'gold':'off')}${btn(confirmKey==='dismiss'?'정말 돌려보낼까요?':'돌려보내기','dismiss')}</div>`];
  },
+ raid(){
+  const rows=[...SIDES].sort((a,b)=>(boss[b].u?1:0)-(boss[a].u?1:0)||boss[a].t-boss[b].t).map(side=>{
+   const b=boss[side],nm=enemies.find(e=>e.side===side&&e.named&&e.hp>0);
+   const next=BOSSES[side][b.n%2],team=heroes.filter(h=>h.d.assign===side).length;
+   const status=b.u?`👑 <b>${b.u.name}</b> Lv.${b.u.lv} 출현 중! · 체력 ${Math.max(0,Math.ceil(b.u.hp/b.u.maxHp*100))}%`
+    :`다음 보스 <b>${next[1]}</b> Lv.${next[2]} · ${Math.max(0,Math.ceil(b.t))}초 뒤 출현`;
+   return `<div class="row"><div class="nm">${PLACE[side]} <small style="display:inline">권장 Lv.${FIELD[side].lv} · 배치 ${team}명</small><small>${status}${nm?`<br>⭐ 네임드 ${nm.name}도 출현 중!`:''}</small></div>`+
+    btn(b.u?'⚔️ 레이드 시작':'전원 집합','raidGo',side,b.u?'gold':'')+'</div>';
+  }).join('');
+  return ['👑 보스 레이드',
+  `<div class="sub">사냥터마다 보스가 주기적으로 출현해요. <b>레이드 시작</b>을 누르면 헌터 전원이 그 사냥터로 집합하고 화면이 보스에게 이동해요.<br>보상: 골드 + 보석·재료·강화템 7~10개 · 최대 체력의 ${Math.round(RAID_MIN_RATE*100)}% 이상 데미지를 넣은 헌터만 레이드 인정</div>${rows}`];
+ },
  settings(){
   return ['설정',
   `<div class="sub">${saveError?`<b style="color:#c0392b">⚠ ${saveError}</b><br>`:'자동 저장 중 (5초마다, 직전 백업 보관)<br>'}처치 ${fmt(S.kills)}마리<br>자리를 비우면 최대 8시간까지 오프라인 보상이 쌓여요.</div>
@@ -1433,6 +1449,12 @@ const ACT={
  assign:a=>{const [id,to]=a.split(':'),h=heroes.find(x=>x.uid===+id);if(!h)return;
   setAssign(h,to);const rec={right:10,farleft:20,farright:30}[to];toast(`${h.d.name} · ${PLACE[to]}`+(rec&&h.d.lv<rec-2&&!h.d.reb?` (권장 Lv.${rec}, 위험해요!)`:''));save();},
  all:a=>{heroes.forEach(h=>setAssign(h,a));toast(`모두 · ${PLACE[a]}`);save();},
+ raidGo:side=>{if(!SIDES.includes(side))return;
+  heroes.forEach(h=>setAssign(h,side));closeSheet();save();
+  const b=boss[side].u,f=FIELD[side];
+  goCam((b?b.x:(f.xmin+f.xmax)/2)-50,b?b.y:(f.ymin+f.ymax)/2);
+  if(b){ring(b.x,b.y,'#ff5a4a',40);toast(`👑 ${b.name} 레이드 시작! 전원 집합`,true);}
+  else toast(`${PLACE[side]}에 전원 집합 · 보스까지 ${Math.max(0,Math.ceil(boss[side].t))}초`);},
  rebirth:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;
   if(h.d.lv<REBIRTH_LV)return toast(`Lv.${REBIRTH_LV}부터 환생할 수 있어요`);rebirth(h);},
  find:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;closeSheet();goCam(h.x-50,h.y-5);ring(h.x,h.y,'#fff27a',26);},
