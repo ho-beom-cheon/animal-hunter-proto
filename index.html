@@ -529,7 +529,7 @@ let rulerUnit=null,rulerT=0,bPatchT=0; // 지배자급 보스 (우측 상단 전
 const RAID_MIN_RATE=.03; // 보스·네임드 레이드 인정 최소 데미지: 최대 체력의 3% 이상 누적
 const namedT={farleft:rnd(25,45),left:rnd(18,35),right:rnd(25,45),farright:rnd(30,50)}; // 네임드 랜덤 등장 타이머
 
-const newState=()=>({gold:500,gems:100,kills:0,quest:{n:0,goal:10,done:0},speed:1,auto:false,
+const newState=()=>({gold:500,gems:100,kills:0,quest:{n:0,goal:10,done:0},speed:1,speed2:false,auto:false,
  b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1,weapon:1,board:1,training:1,arena:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,mob:1,visitor:null,skins:[],items:{},jobsDone:0,expedition:null,expDone:0,expLast:'',rulerCd:0,rulerKills:0,bhp:{},t:Date.now()});
 
 /* ---------- 계산식 ---------- */
@@ -802,7 +802,7 @@ function addGold(n,u){S.gold+=n;hud();} // 아이템·돈 습득 팝업은 띄�
 function addGems(n){S.gems+=n;hud();}
 /* 왼쪽 알림은 중요한 것만: 보스·네임드 출현/토벌, 환생·마을 레벨업·영입,
    그리고 골드 부족 같은 경고. 재료 판매·배치·속도 전환 같은 일상 습득/조작 안내는 띄우지 않는다. */
-const TOAST_IMPORTANT=/토벌|출현|환생 가능|환생|난이도 상승|마을 Lv|영입|스킨 획득|부족|정원|⚠|손상|위험해요|떠나요|결제 기능은 준비 중|실패|복사할 수 없는|중단|마지막 헌터|방문 중인 헌터가 없어요|2배속: 마을|헌터를 눌러보고/;
+const TOAST_IMPORTANT=/토벌|출현|환생 가능|환생|난이도 상승|마을 Lv|영입|스킨 획득|부족|정원|⚠|손상|위험해요|떠나요|결제 기능은 준비 중|실패|복사할 수 없는|중단|마지막 헌터|방문 중인 헌터가 없어요|2배속 팩|헌터를 눌러보고/;
 function toast(msg,important){if(!important&&!TOAST_IMPORTANT.test(msg))return;
  const box=$('toast');const n=document.createElement('div');n.className='note';n.textContent=msg;box.appendChild(n);
  while(box.children.length>4)box.firstChild.remove();
@@ -1507,11 +1507,11 @@ function slowHud(){
  }
 }
 
-/* ---------- 배속 ---------- */
-const canDouble=()=>villageLv()>=3;
+/* ---------- 배속: 1배속 기본, 2배속은 유료 팩(1,500원 영구), 그 이상 배속 없음 ---------- */
+const canDouble=()=>!!S.speed2;
 function toggleSpeed(){
- if(!canDouble())return toast('🔒 2배속: 마을 Lv.3 달성 시 무료 개방 (건물 업그레이드)');
- S.speed=S.speed===2?1:2;speedLabel();toast(S.speed===2?'2배속! (3배속은 월간 팩 · 준비 중)':'1배속');
+ if(!canDouble())return toast('🔒 2배속 팩 구매 시 이용 가능 (상점 · 준비 중)');
+ S.speed=S.speed===2?1:2;speedLabel();save();toast(S.speed===2?'2배속!':'1배속');
 }
 function speedLabel(){$('speedBtn').textContent=canDouble()?S.speed+'×':'🔒';}
 
@@ -1683,11 +1683,11 @@ const PANELS={
    (l>=20?btn('MAX','none','','off'):btn(`<span class="coin"></span> ${fmt(c)}<br>업그레이드`,'up',k,S.gold>=c?'gold':'off'))+'</div>';}).join('')];
  },
  shop(){
-  const v=visitor,packs=[['🎁 캐릭터/재화 팩','RARE 이상 헌터 + 골드 · 보석','1,500원'],['🚫 광고 제거 팩','모든 광고 영구 제거','9,900원'],['⏩ 월간 3배속 팩','30일간 3배속 이용','월간']];
+  const v=visitor,packs=[['🎁 캐릭터/재화 팩','RARE 이상 헌터 + 골드 · 보석','1,500원'],['🚫 광고 제거 팩','모든 광고 영구 제거','9,900원']];
   return ['상점',
   `<div class="row"><div class="nm">🧳 방문 헌터<small>${v?`${GRADES[v.d.grade].name} ${SPECIES[v.d.sp].job} 대기 중`:`다음 방문까지 ${Math.ceil(visitorT)}초`}<br>${oddsText(ODDS.visit)}</small></div>${v?btn('만나기','visitor','','gold'):btn('바로 초대<br><span class="coin"></span> 150','invite','gold')}</div>
   <div class="row"><div class="nm">💎 특별 초대장<small>RARE 이상 확정 헌터가 방문<br>${oddsText(ODDS.special)}</small></div>${btn(confirmKey==='invite'?'교체할까요?<br><span class="gem"></span> 100':'<span class="gem"></span> 100','invite','gem',S.gems>=100?'gold':'off')}</div>
-  <div class="row"><div class="nm">⏩ 2배속<small>${canDouble()?'무료 개방 완료':'마을 Lv.3 달성 시 무료 개방'}</small></div>${btn(canDouble()?(S.speed===2?'사용 중':'켜기'):'🔒 잠금','speed','',canDouble()?'':'off')}</div>`+
+  <div class="row"><div class="nm">⏩ 2배속 팩<small>${canDouble()?'구매 완료 · 영구 이용':'유료 팩 · 영구 이용 · 준비 중'}</small></div>${canDouble()?btn(S.speed===2?'사용 중':'켜기','speed'):btn('1,500원','soon')}</div>`+
   `<div class="row"><div class="nm">👕 스킨 옷장<small>골드 · 보석으로 구매 · 보유 ${S.skins.length}/${Object.keys(SKINS).length}종</small></div>${btn('열기','wardrobe','','gold')}</div>
   <div class="row"><div class="nm">🎨 스킨 팩<small>아바타 스킨 묶음 · 준비 중</small></div>${btn('1,500원','soon')}</div>`+
   packs.map(p=>`<div class="row"><div class="nm">${p[0]}<small>${p[1]} · 준비 중</small></div>${btn(p[2],'soon')}</div>`).join('')];
@@ -1821,7 +1821,7 @@ const ACT={
   S.bhp[k]=Math.round(maxBhp(k)*Math.min(1,br+.2)); // 업그레이드하면 내구도도 일부 복구
   for(const h of heroes)h.maxHp=maxHpOf(h.d);
   const f=FAC[k],cx=100+f.px+LOT.w/2,cy=f.py+LOT.h;ring(cx,cy-6,'#ffe45e',34);fxEl('pillar',cx,cy,900);
-  if(villageLv()>before)toast(`🎉 마을 Lv.${villageLv()}!`+(villageLv()===3?' 2배속 개방!':' 헌터 정원 +1'));
+  if(villageLv()>before)toast(`🎉 마을 Lv.${villageLv()}! 헌터 정원 +1`);
   else toast(`${f.name} Lv.${S.b[k]}`);
   hud();speedLabel();save();},
  visitor:()=>{if(visitor){goCam(100,50);openSheet('visitor');}},
@@ -2120,6 +2120,7 @@ function parseSave(text){
    &&s.expedition.members.length&&s.expedition.members.every(n=>s.heroes.some(h=>h.name===n))))s.expedition=null;
  if(!num(s.expDone))s.expDone=0;if(typeof s.expLast!=='string')s.expLast='';
  if(!num(s.rulerCd))s.rulerCd=0;if(!num(s.rulerKills))s.rulerKills=0;
+ s.speed2=raw.speed2===true;s.speed=s.speed2&&s.speed===2?2:1; // 2배속은 유료 팩 보유 시에만
  s.bhp={};for(const k in FAC){const v=raw.bhp&&raw.bhp[k];
   s.bhp[k]=num(v)?clamp(v,0,maxBhp(k,s.b[k])):maxBhp(k,s.b[k]);}
   s.layout=fixLayout(s.layout);
