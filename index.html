@@ -164,7 +164,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .who{flex:none;text-align:center;font-size:max(3cqw,11px);font-weight:800;line-height:1.4}
 .who .big{font-size:4.4cqw;font-weight:900;margin-right:1.4cqw}
 /* 아래: 탭 */
-.tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:1cqw}
 .tabbody{flex:none;height:44cqw;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:1cqw;background:#fff8e6;border:.4cqw solid #d8c49a;border-radius:2cqw;padding:1.4cqw 1.8cqw;font-size:max(3cqw,11px);font-weight:800;line-height:1.4}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1cqw;text-align:center}
 .stats div,.money div{background:#f1e1bb;border-radius:1.6cqw;padding:.6cqw .4cqw;font-size:max(2.8cqw,10px);font-weight:700}
@@ -172,6 +172,25 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .money{display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw;text-align:center}
 .bag{display:grid;grid-template-columns:repeat(9,1fr);gap:.8cqw}
 .bag i{font-style:normal;height:7.4cqw;display:flex;align-items:center;justify-content:center;border-radius:1.2cqw;border:.35cqw solid #c9ac74;background:#f1e1bb;font-size:4cqw}
+/* 스킨: 원본 위에 덧씌우는 장식. 크기는 스프라이트 높이(cqh) 기준 */
+.dress{position:relative;container-type:size}
+.unit .dress img,.portrait .dress img{position:static;display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.dress .aura{position:absolute;inset:-6% -20% -2%;border-radius:50%;z-index:-1;background:radial-gradient(closest-side,var(--c),transparent)}
+.dress .halo{position:absolute;left:var(--x);top:var(--y);width:42%;height:9%;transform:translate(-50%,-190%);border:2.5cqh solid #ffe45e;border-radius:50%;box-shadow:0 0 5cqh #ffb300}
+.dress .hat,.dress .acc{position:absolute;font-style:normal;line-height:1;white-space:nowrap}
+.dress .hat{left:var(--x);top:var(--y);font-size:30cqh;transform:translate(-50%,-68%) rotate(-10deg)}
+.dress .hat svg{display:block}
+.dress .acc{right:-8%;bottom:10%;font-size:25cqh}
+.portrait .dress{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);height:74%}
+.pvtag{position:absolute;left:1.4cqw;top:1.4cqw;background:#3b2a14;color:#ffe9b0;border-radius:99px;padding:.2cqw 2cqw;font-size:max(2.8cqw,11px);font-weight:900}
+.skins{display:grid;grid-template-columns:repeat(4,1fr);gap:1cqw}
+.skins .b{min-width:0;padding:.6cqw .4cqw;font-size:max(2.8cqw,10px);line-height:1.35;border-color:#c9ac74}
+.skins .b small{display:block;font-size:max(2.6cqw,10px);opacity:.75;white-space:nowrap}
+.skins .b.on small{opacity:1}
+.skins .b.sel{box-shadow:0 0 0 .7cqw #3b2a14}
+.tabbody.skintab{justify-content:flex-start;overflow-y:auto;touch-action:pan-y}
+.tabbody.skintab>*{flex:none}
+.skintab .btns .b{flex:1}
 /* 저장 실패 경고 */
 #saveWarn{position:absolute;left:2cqw;top:calc(27cqw + var(--sat));z-index:55;display:none;min-height:11cqw;border:.5cqw solid #fff;border-radius:2.6cqw;background:#c0392b;color:#fff;font-family:inherit;font-weight:900;font-size:max(3cqw,12px);padding:1cqw 2.6cqw;cursor:pointer}
 #saveWarn.show{display:block}
@@ -303,6 +322,46 @@ const BOSSES={
 const DIFF=['쉬움','보통','어려움','매우 어려움','지옥','악몽'];
 const LEFT_FACING={wolf:1,fox:1,boar:1,snake:1}; // 원본이 왼쪽을 보는 스프라이트
 
+/* ---------- 스킨 ----------
+   img: 아바타 스킨 이미지. {cat:'skins/santa_cat.png', ...} 처럼 직업(sp)별 경로를 넣으면
+   그 이미지를 쓰고, 없거나 불러오기 실패면 filter + 장식(hat·acc·aura·halo)으로 표현.
+   job: 전용 직업(없으면 공통). gold/gems: 가격. 한 번 사면 마을 전체가 보유 */
+// 얼굴 이모지는 머리가 두 개로 보여서 모자만 직접 그림
+const svgHat=body=>`<svg viewBox="0 0 40 30" width="1.3em" height="1em">${body}</svg>`;
+const HATS={
+ knight:svgHat('<path d="M20 9Q22-2 36 3Q29 5 28 14Z" fill="#e53935"/><path d="M8 28Q7 7 20 7T32 28Z" fill="#cfd8dc" stroke="#546e7a" stroke-width="1.5"/><path d="M10 20H30M20 20V28" stroke="#37474f" stroke-width="2.5"/>'),
+ santa:svgHat('<path d="M6 23C9 8 20 1 31 7L36 19L28 16L33 23Z" fill="#e53935"/><rect x="3" y="21" width="33" height="8" rx="4" fill="#fff"/><circle cx="35" cy="20" r="4.5" fill="#fff"/>'),
+ ninja:svgHat('<path d="M4 18Q20 9 36 18L36 27Q20 19 4 27Z" fill="#23233a"/><path d="M34 19l6-6v7zM34 23l6 6-8-1z" fill="#23233a"/><rect x="15" y="15" width="10" height="6" rx="1" fill="#cfd8dc"/>'),
+ viking:svgHat('<path d="M10 20Q0 17 2 3Q7 13 14 13ZM30 20Q40 17 38 3Q33 13 26 13Z" fill="#fff3d6" stroke="#8a6a3a"/><path d="M8 27Q8 8 20 8T32 27Z" fill="#9ea7ad" stroke="#4a555c" stroke-width="1.5"/><rect x="7" y="23" width="26" height="5" rx="2" fill="#8a5a2b"/>')};
+const SKINS={
+ santa:{name:'산타',icon:'🎅',gold:1500,hat:HATS.santa,acc:'🎁',aura:'rgba(255,70,60,.55)',filter:'saturate(1.25)',img:null},
+ summer:{name:'여름',icon:'🏖',gold:1000,hat:'👒',acc:'🍉',aura:'rgba(70,200,255,.6)',filter:'brightness(1.1) saturate(1.3)',img:null},
+ pirate:{name:'해적',icon:'🏴‍☠️',gold:3000,hat:'🏴‍☠️',acc:'🦜',aura:'rgba(20,20,40,.55)',filter:'contrast(1.2) saturate(.85)',img:null},
+ knight:{name:'기사',icon:'🛡',gold:4000,hat:HATS.knight,acc:'🛡️',aura:'rgba(200,220,255,.7)',filter:'grayscale(.55) brightness(1.15) contrast(1.1)',img:null},
+ wizard:{name:'마법사',icon:'🔮',gems:60,hat:'🎩',acc:'🔮',aura:'rgba(160,80,255,.65)',filter:'hue-rotate(230deg) saturate(1.2)',img:null},
+ golden:{name:'황금',icon:'👑',gems:300,hat:'👑',acc:'✨',aura:'rgba(255,205,40,.75)',halo:true,filter:'sepia(1) saturate(3.2) brightness(1.1)',img:null},
+ ninja:{name:'닌자',icon:'🥷',job:'cat',gold:2500,acc:'🗡️',hat:HATS.ninja,aura:'rgba(30,30,60,.6)',filter:'brightness(.6) saturate(.8) hue-rotate(150deg)',img:null},
+ captain:{name:'기사단장',icon:'🎖',job:'dog',gold:2500,hat:'👑',acc:'🎖️',aura:'rgba(255,90,60,.55)',filter:'hue-rotate(-20deg) saturate(1.6)',img:null},
+ archmage:{name:'대마법사',icon:'🌟',job:'hamster',gold:2500,acc:'📖',aura:'rgba(60,220,255,.65)',halo:true,filter:'hue-rotate(-75deg) saturate(1.3)',img:null},
+ ranger:{name:'숲지기',icon:'🍃',job:'rabbit',gold:2500,hat:'🌿',acc:'🦉',aura:'rgba(90,220,90,.6)',filter:'sepia(.35) hue-rotate(35deg) saturate(1.5)',img:null},
+ viking:{name:'바이킹',icon:'🪓',job:'bear',gold:2500,hat:HATS.viking,acc:'🍖',aura:'rgba(255,140,40,.55)',filter:'contrast(1.15) saturate(1.4) brightness(.95)',img:null}};
+// 직업별 [가로/세로 비율, 머리 위 x%, y%]
+const BODY={cat:[247/320,52,14],dog:[239/320,52,13],hamster:[290/320,48,22],rabbit:[209/320,55,36],bear:[231/320,55,17]};
+const skinFits=(id,sp)=>Object.hasOwn(SKINS,id)&&(!SKINS[id].job||SKINS[id].job===sp);
+const skinPrice=k=>k.gems?`<span class="gem"></span> ${k.gems}`:`<span class="coin"></span> ${fmt(k.gold)}`;
+const badImg=new Set(); // 불러오기에 실패한 스킨 이미지
+function dressHTML(sp,id,style=''){
+ const k=skinFits(id,sp)?SKINS[id]:null,[ar,x,y]=BODY[sp],path=k&&k.img&&k.img[sp];
+ const img=path&&!badImg.has(path),deco=k&&!img;
+ return `<div class="dress" data-skin="${k?id:''}" style="aspect-ratio:${ar};--x:${x}%;--y:${y}%;${style}">`+
+  (deco&&k.aura?`<b class="aura" style="--c:${k.aura}"></b>`:'')+
+  `<img src="${img?path:`assets-v2/${sp}.png`}" alt="${SPECIES[sp].animal}" draggable="false"${img?' onerror="skinFallback(this)"':''} style="filter:${deco?k.filter:'none'}">`+
+  (deco?(k.halo?'<b class="halo"></b>':'')+(k.hat?`<i class="hat">${k.hat}</i>`:'')+(k.acc?`<i class="acc">${k.acc}</i>`:''):'')+'</div>';
+}
+// 마을·사냥터 캐릭터에 착용 스킨 반영
+function dressUnit(u){u.face.innerHTML=dressHTML(u.sprite,u.d.skin,`width:${u.h*BODY[u.sprite][0]}cqw;height:${u.h}cqw`);}
+function skinFallback(el){badImg.add(el.getAttribute('src'));heroes.forEach(dressUnit);sheetHtml='';renderSheet();}
+
 /* ---------- 상태 ---------- */
 let S;                 // 저장되는 데이터
 let heroes=[],enemies=[],timers=[],projs=[],visitor=null;
@@ -310,7 +369,7 @@ let visitorT=8,uidSeq=1,noSave=false;
 const boss={left:{t:50,u:null,n:0},right:{t:80,u:null,n:0}};
 
 const newState=()=>({gold:500,gems:100,kills:0,quest:{n:0,goal:10,done:0},speed:1,auto:false,
- b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,visitor:null,t:Date.now()});
+ b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,visitor:null,skins:[],t:Date.now()});
 
 /* ---------- 계산식 ---------- */
 function bagCap(l){return 7+Math.floor(l/2);}
@@ -429,9 +488,9 @@ function freshName(sp){
  if(free.length)return pick(free);
  let i=2,n;do{n=NAMES[sp][0]+i++;}while(used.has(n));return n;
 }
-const HERO_DEFAULTS={xp:0,gear:0,assign:'left',sat:100,sta:100,mood:90,hp:1,loot:0,lootV:0,purse:0};
+const HERO_DEFAULTS={xp:0,gear:0,assign:'left',sat:100,sta:100,mood:90,hp:1,loot:0,lootV:0,purse:0,skin:''};
 function newHeroData(sp,grade,lv=1){
- const d={sp,name:freshName(sp),grade,lv,xp:0,reb:0,gear:0,assign:'left',sat:100,sta:100,mood:90,hp:0,loot:0,lootV:0,purse:0};
+ const d={sp,name:freshName(sp),grade,lv,xp:0,reb:0,gear:0,assign:'left',sat:100,sta:100,mood:90,hp:0,loot:0,lootV:0,purse:0,skin:''};
  d.hp=maxHpOf(d);return d;
 }
 function updateTag(h){
@@ -448,7 +507,7 @@ function spawnHero(d,x,y){
  u.x=u.tx=x;u.y=u.ty=y;
  u.state=d.assign==='village'?'wander':(x>=100&&x<=200?'toField':'hunt');
  u.maxHp=maxHpOf(d);d.hp=clamp(d.hp,1,u.maxHp);u.hp=d.hp;
- updateTag(u);place(u);heroes.push(u);return u;
+ updateTag(u);dressUnit(u);place(u);heroes.push(u);return u;
 }
 function gainXp(h,n){
  const d=h.d;if(d.lv>=REBIRTH_LV)return;
@@ -829,7 +888,7 @@ function toggleSpeed(){
 function speedLabel(){$('speedBtn').textContent=canDouble()?S.speed+'×':'🔒';}
 
 /* ---------- 패널 ---------- */
-let heroTab='inv',sheetMode=null,sheetArg=null,sheetHtml='',confirmKey=null,pressing=false,offlineInfo=null;
+let heroTab='inv',previewSkin=null,sheetMode=null,sheetArg=null,sheetHtml='',confirmKey=null,pressing=false,offlineInfo=null;
 const btn=(label,act,arg='',cls='')=>`<button class="b ${cls}" data-act="${act}" data-arg="${arg}">${label}</button>`;
 const bar=(label,v,color,text)=>`<div class="stat"><span>${label}</span><div class="bar"><i style="width:${clamp(v,0,100)}%;background:${color}"></i></div><em>${text??Math.round(v)}</em></div>`;
 const gradeChip=g=>`<span class="grade${gradeCls(g)}" style="color:${GRADES[g].color}">${GRADES[g].name}</span>`;
@@ -851,7 +910,7 @@ function slot(d,kind){
 // 장신구는 아직 게임에 없어서 빈 칸으로 표시
 const accSlot=()=>`<div class="slot empty" style="border-color:#c9ac74"><i>💍</i><span>장신구</span><b>비어 있음</b>준비 중</div>`;
 const cell=(k,v)=>`<div>${k}<b>${v}</b></div>`;
-const HERO_TABS={inv:'인벤토리',stat:'스테이터스',skill:'스킬'};
+const HERO_TABS={inv:'인벤토리',stat:'스테이터스',skill:'스킬',skin:'스킨'};
 const TAB_BODY={
  inv(h){
   const d=h.d,cap=bagCap(S.b.trade),gross=tradeGross(d),max=S.b.forge*3;
@@ -870,6 +929,19 @@ const TAB_BODY={
   <div>재사용 대기 ${SKILL_CD[0]}~${SKILL_CD[1]}초 · 자동 발동</div>
   ${bar('충전',(1-left/h.skillMax)*100,'#b58bff',left>0?left.toFixed(1)+'초':'준비')}
   <div>${hunting?(left>0?'충전 중…':'적이 사거리에 들어오면 발동'):'사냥 중일 때만 충전돼요'}</div>`;
+ },
+ skin(h){
+  const d=h.d,worn=d.skin||'',sel=previewSkin??worn;
+  const items=['',...Object.keys(SKINS).filter(id=>skinFits(id,d.sp))].map(id=>{
+   const k=SKINS[id],own=!id||S.skins.includes(id);
+   const state=id===worn?'착용 중':own?'보유':skinPrice(k);
+   return btn(`${k?k.icon+' '+k.name:'🐾 기본'}<small>${state}</small>`,'skinPick',id,(id===worn?'on ':'')+(id===sel?'sel':''));
+  }).join('');
+  const k=SKINS[sel],own=!sel||S.skins.includes(sel);
+  const action=!own?btn(confirmKey==='skin'+sel?`한 번 더 누르면 구매 ${skinPrice(k)}`:`구매 ${skinPrice(k)}`,'skinBuy',sel,(k.gems?S.gems>=k.gems:S.gold>=k.gold)?'gold':'off')
+   :sel!==worn?btn('착용하기','skinWear',h.uid+':'+sel,'gold')
+   :sel?btn('착용 해제','skinWear',h.uid+':'):btn('기본 모습 착용 중','none','','off');
+  return `<div class="skins">${items}</div><div class="btns">${action}</div>`;
  }};
 
 const PANELS={
@@ -878,10 +950,10 @@ const PANELS={
   const d=h.d,sp=SPECIES[d.sp],g=GRADES[d.grade],max=d.lv>=REBIRTH_LV;
   return [`${d.name} 정보`,
   `<div class="slots">${slot(d,'weapon')}${slot(d,'armor')}${accSlot()}</div>
-  <div class="portrait${gradeCls(d.grade)}" style="border-color:${g.color}"><img src="assets-v2/${d.sp}.png" alt="${sp.animal}"></div>
+  <div class="portrait${gradeCls(d.grade)}" style="border-color:${g.color}">${dressHTML(d.sp,heroTab==='skin'?previewSkin??d.skin:d.skin)}${heroTab==='skin'&&previewSkin!==null&&previewSkin!==(d.skin||'')?'<span class="pvtag">미리보기</span>':''}</div>
   <div class="who"><span class="big">${d.name}</span>${gradeChip(d.grade)}Lv.${d.lv} · 환생 ${d.reb}회<br>${sp.animal} · ${sp.job} · ${STATE[h.state]}${isProtected(d)?' · 🔰보호':''}</div>
   <div class="tabs">${Object.entries(HERO_TABS).map(([k,v])=>btn(v,'tab',k,heroTab===k?'on':'')).join('')}</div>
-  <div class="tabbody">${TAB_BODY[heroTab](h)}</div>
+  <div class="tabbody${heroTab==='skin'?' skintab':''}">${TAB_BODY[heroTab](h)}</div>
   <div class="btns">${assignBtns(h)}</div>
   <div class="btns">${btn(max?'♻ 환생 (+35%)':`♻ Lv.${REBIRTH_LV} 환생`,'rebirth',h.uid,max?'gold':'off')}${btn('따라가기','find',h.uid)}${btn(confirmKey==='fire'+h.uid?'정말 작별?':'작별하기','fire',h.uid)}</div>`];
  },
@@ -890,7 +962,7 @@ const PANELS={
   `<div class="sub">배고프거나 지치면 알아서 마을에서 쉬고 다시 나가요. 이름을 누르면 상세 정보.</div>`+
   `<div class="btns">${btn('모두 숲','all','left')}${btn('모두 마을','all','village')}${btn('모두 깊은 숲','all','right')}</div>`+
   [...heroes].sort((a,b)=>b.d.grade-a.d.grade||b.d.lv-a.d.lv).map(h=>
-   `<div class="row"><div class="nm" data-act="hero" data-arg="${h.uid}">${gradeChip(h.d.grade)}${h.d.name}<small>Lv.${h.d.lv}${h.d.reb?' ♻'+h.d.reb:''}${h.d.lv>=REBIRTH_LV?' · 환생 가능!':''} · ${SPECIES[h.d.sp].job} · ${STATE[h.state]}</small></div>${assignBtns(h,true)}</div>`).join('')];
+   `<div class="row"><div class="nm" data-act="hero" data-arg="${h.uid}">${gradeChip(h.d.grade)}${h.d.name}${h.d.skin?' '+SKINS[h.d.skin].icon:''}<small>Lv.${h.d.lv}${h.d.reb?' ♻'+h.d.reb:''}${h.d.lv>=REBIRTH_LV?' · 환생 가능!':''} · ${SPECIES[h.d.sp].job} · ${STATE[h.state]}</small></div>${assignBtns(h,true)}</div>`).join('')];
  },
  build(){
   return [`마을 건물 · Lv.${villageLv()}`,
@@ -905,6 +977,8 @@ const PANELS={
   `<div class="row"><div class="nm">🧳 방문 헌터<small>${v?`${GRADES[v.d.grade].name} ${SPECIES[v.d.sp].job} 대기 중`:`다음 방문까지 ${Math.ceil(visitorT)}초`}<br>${oddsText(ODDS.visit)}</small></div>${v?btn('만나기','visitor','','gold'):btn('바로 초대<br><span class="coin"></span> 150','invite','gold')}</div>
   <div class="row"><div class="nm">💎 특별 초대장<small>레어 이상 확정 헌터가 방문<br>${oddsText(ODDS.special)}</small></div>${btn(confirmKey==='invite'?'교체할까요?<br><span class="gem"></span> 100':'<span class="gem"></span> 100','invite','gem',S.gems>=100?'gold':'off')}</div>
   <div class="row"><div class="nm">⏩ 2배속<small>${canDouble()?'무료 개방 완료':'마을 Lv.3 달성 시 무료 개방'}</small></div>${btn(canDouble()?(S.speed===2?'사용 중':'켜기'):'🔒 잠금','speed','',canDouble()?'':'off')}</div>`+
+  `<div class="row"><div class="nm">👕 스킨 옷장<small>골드 · 보석으로 구매 · 보유 ${S.skins.length}/${Object.keys(SKINS).length}종</small></div>${btn('열기','wardrobe','','gold')}</div>
+  <div class="row"><div class="nm">🎨 스킨 팩<small>아바타 스킨 묶음 · 준비 중</small></div>${btn('1,500원','soon')}</div>`+
   packs.map(p=>`<div class="row"><div class="nm">${p[0]}<small>${p[1]} · 준비 중</small></div>${btn(p[2],'soon')}</div>`).join('')];
  },
  visitor(){
@@ -930,7 +1004,7 @@ const PANELS={
   return ['다녀오셨어요!',`<div class="sub">${o.time} 동안 헌터들이 벌어왔어요${o.capped?' (최대 8시간)':''}.</div><div class="btns">${btn(`<span class="coin"></span> ${fmt(o.gold)} 확인`,'close','','gold')}</div>`];
  }};
 
-function openSheet(mode,arg){sheetMode=mode;sheetArg=arg;sheetHtml='';confirmKey=null;sheet.classList.add('show');sheet.classList.toggle('full',mode==='hero');renderSheet(true);}
+function openSheet(mode,arg){sheetMode=mode;sheetArg=arg;sheetHtml='';confirmKey=null;previewSkin=null;sheet.classList.add('show');sheet.classList.toggle('full',mode==='hero');renderSheet(true);}
 function closeSheet(){sheetMode=null;sheet.classList.remove('show');}
 function renderSheet(reset){
  if(!sheetMode||(pressing&&!reset))return; // 누르는 중에는 다시 그리지 않음
@@ -938,7 +1012,9 @@ function renderSheet(reset){
  const html=`<div class="shead"><span>${r[0]}</span><button class="close" data-act="close">×</button></div><div id="sbody">${r[1]}</div>`;
  if(html===sheetHtml)return;
  const old=$('sbody'),top=!reset&&old?old.scrollTop:0;
+ const tabTop=!reset&&sheet.querySelector('.skintab')?.scrollTop||0;
  sheet.innerHTML=sheetHtml=html;$('sbody').scrollTop=top;
+ if(tabTop&&sheet.querySelector('.skintab'))sheet.querySelector('.skintab').scrollTop=tabTop;
 }
 
 const ACT={
@@ -954,7 +1030,17 @@ const ACT={
  zoom:a=>{if(a==='reset')return goCam(cam,50,1);
   const base=camTarget?camTarget.z:zoom,z=clamp(a==='in'?base*ZOOM_STEP:base/ZOOM_STEP,ZOOM_MIN,ZOOM_MAX);
   goCam(camTarget?camTarget.x:cam,camTarget?camTarget.y:camY,z);},
- tab:a=>{heroTab=a;},
+ tab:a=>{heroTab=a;previewSkin=null;confirmKey=null;},
+ skinPick:id=>{previewSkin=id;confirmKey=null;},
+ skinBuy:id=>{const k=SKINS[id];if(!k||S.skins.includes(id))return;
+  if(k.gems?S.gems<k.gems:S.gold<k.gold)return toast(k.gems?'보석이 부족해요 (보스·사냥 목표로 획득)':`골드가 부족해요 (${fmt(k.gold)} 필요)`);
+  if(confirmKey!=='skin'+id){confirmKey='skin'+id;return;}
+  if(k.gems)S.gems-=k.gems;else S.gold-=k.gold;
+  S.skins.push(id);confirmKey=null;hud();save();toast(`${k.name} 스킨 획득!`);},
+ skinWear:a=>{const [uid,id]=a.split(':'),h=heroes.find(x=>x.uid===+uid);
+  if(!h||(id&&!(S.skins.includes(id)&&skinFits(id,h.sprite))))return;
+  h.d.skin=id;previewSkin=null;dressUnit(h);save();toast(id?`${h.d.name}: ${SKINS[id].name} 스킨 착용`:`${h.d.name}: 기본 모습`);},
+ wardrobe:()=>{const h=heroes[0];if(!h)return;heroTab='skin';openSheet('hero',h.uid);},
  speed:()=>{toggleSpeed();},
  hero:a=>openSheet('hero',+a),
  assign:a=>{const [id,to]=a.split(':'),h=heroes.find(x=>x.uid===+id);if(!h)return;
@@ -1194,6 +1280,9 @@ function parseSave(text){
   if(s.visitor&&!(okHero(s.visitor.d)&&num(s.visitor.life)))s.visitor=null;
   if(!num(s.tier))s.tier=0;
   s.layout=fixLayout(s.layout);
+  // 모르는 스킨·안 산 스킨은 정리
+  s.skins=Array.isArray(s.skins)?[...new Set(s.skins.filter(id=>Object.hasOwn(SKINS,id)))]:[];
+  for(const h of s.heroes)if(!(s.skins.includes(h.skin)&&skinFits(h.skin,h.sp)))h.skin='';
   return s;
  }catch(e){return null;}
 }
