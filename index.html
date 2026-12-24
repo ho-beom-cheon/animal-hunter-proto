@@ -1981,10 +1981,12 @@ function renderSheet(reset){
  const r=PANELS[sheetMode]();if(!r)return closeSheet();
  const html=`<div class="shead"><span>${r[0]}</span><button class="close" data-act="close">×</button></div><div id="sbody"${sheetMode==='list'?' class="assignbody"':sheetMode==='characters'?' class="charbody"':''}>${r[1]}</div>`;
  if(html===sheetHtml)return;
- const old=$('sbody'),top=!reset&&old?old.scrollTop:0;
- const tabTop=!reset&&sheet.querySelector('.skintab')?.scrollTop||0;
- sheet.innerHTML=sheetHtml=html;$('sbody').scrollTop=top;
- if(tabTop&&sheet.querySelector('.skintab'))sheet.querySelector('.skintab').scrollTop=tabTop;
+ // 충전 바처럼 주기적으로 바뀌는 내용 때문에 다시 그릴 때, 스크롤 위치를 그대로 유지한다.
+ // (스킬 탭 충전 갱신 때 스크롤이 맨 위 충전 바로 튀던 문제 방지 — 탭 본문·주민 목록 포함)
+ const scrolls=reset?[]:[...sheet.querySelectorAll('#sbody,.tabbody,.chargrid')]
+  .map(el=>[el.id?'#'+el.id:'.'+el.className.trim().split(/\s+/).join('.'),el.scrollTop]);
+ sheet.innerHTML=sheetHtml=html;
+ for(const [sel,top] of scrolls){const el=sheet.querySelector(sel);if(el&&top)el.scrollTop=top;}
 }
 
 const ACT={
