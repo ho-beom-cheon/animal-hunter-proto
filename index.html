@@ -25,7 +25,33 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .zone.hunt.lava{border-radius:7% 9% 6% 8%/8% 6% 7% 5%;background:radial-gradient(34cqw 22cqw at 26% 30%,#9a4626 0 52%,transparent 72%),radial-gradient(38cqw 24cqw at 76% 72%,#6e2c16 0 52%,transparent 72%),radial-gradient(circle at 50% 40%,#ff9a55 0 1.1cqw,transparent 2.4cqw) 0 0/11cqw 9cqw,#7c341c;box-shadow:inset 0 0 8cqw rgba(40,8,0,.65),inset 0 0 4cqw rgba(255,110,40,.35),0 1.6cqw 5cqw rgba(0,0,0,.55)}
 .zone.hunt.deep{border-radius:9% 7% 8% 6%/6% 8% 5% 7%;background:radial-gradient(34cqw 22cqw at 26% 30%,#6d8a86 0 52%,transparent 72%),radial-gradient(38cqw 24cqw at 76% 72%,#4c6468 0 52%,transparent 72%),radial-gradient(circle at 50% 40%,#7d9a94 0 1.4cqw,transparent 2.6cqw) 0 0/11cqw 9cqw,#5d7a78;box-shadow:inset 0 0 8cqw rgba(10,16,44,.6),inset 0 -3cqw 5cqw rgba(8,12,36,.45),0 1.6cqw 5cqw rgba(4,6,24,.55)}
 /* 우측 상단 보스 전용 사냥터: 지배자급 보스만 있는 어두운 구역 */
-.zone.hunt.ruler{border-radius:6% 8% 9% 7%/7% 6% 8% 5%;background:radial-gradient(34cqw 22cqw at 26% 30%,#5a4080 0 52%,transparent 72%),radial-gradient(38cqw 24cqw at 76% 72%,#3a2658 0 52%,transparent 72%),radial-gradient(circle at 50% 40%,#8a5ac0 0 1.2cqw,transparent 2.6cqw) 0 0/11cqw 9cqw,#463061;box-shadow:inset 0 0 8cqw rgba(16,4,36,.7),0 0 5cqw rgba(192,90,255,.45),0 1.6cqw 5cqw rgba(0,0,0,.55)}
+/* 지배자의 전당: 검은 돌바닥·황금 문양·왕좌 단상으로 권위 있게 */
+.zone.hunt.ruler{border-radius:4% 5% 5% 4%/4% 5% 5% 4%;background:radial-gradient(58% 42% at 50% 46%,rgba(150,92,220,.34),transparent 68%),radial-gradient(34cqw 22cqw at 24% 26%,#4a2c6e 0 52%,transparent 74%),radial-gradient(38cqw 24cqw at 78% 74%,#2e1a4c 0 52%,transparent 74%),repeating-radial-gradient(circle at 50% 46%,transparent 0 7.5cqw,rgba(232,185,92,.10) 7.5cqw 7.9cqw,transparent 7.9cqw 15cqw),radial-gradient(circle at 50% 40%,#7a4aa8 0 1cqw,transparent 2.4cqw) 0 0/11cqw 9cqw,#2a1844;box-shadow:inset 0 0 0 .7cqw rgba(232,185,92,.5),inset 0 0 0 1.5cqw rgba(20,8,38,.65),inset 0 0 10cqw rgba(8,2,20,.85),0 0 6cqw rgba(160,80,255,.5),0 1.6cqw 5cqw rgba(0,0,0,.6);overflow:hidden}
+.zone.hunt.ruler>*{position:absolute;pointer-events:none}
+/* 붉은 융단: 서쪽 입구에서 단상까지 */
+.r-carpet{left:-2%;top:45%;width:56%;height:14%;transform:rotate(-3deg);border-radius:99px;background:linear-gradient(180deg,#8e1f34,#641222 55%,#4a0d1a);box-shadow:inset 0 .8cqw 0 rgba(255,213,106,.75),inset 0 -.8cqw 0 rgba(255,213,106,.75),0 1cqw 2.4cqw rgba(0,0,0,.55)}
+/* 왕좌 단상: 3단 돌계단 + 황금 테두리 */
+.r-dais{left:50%;top:47%;width:62%;height:34%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 42%,#5a4480 0 34%,#43305f 35% 58%,#2e1f47 59% 82%,#1d1230 83%);box-shadow:inset 0 0 0 .7cqw rgba(255,213,106,.85),inset 0 0 0 2.2cqw rgba(24,12,44,.55),inset 0 0 0 3cqw rgba(255,213,106,.45),0 2.4cqw 4cqw rgba(0,0,0,.65)}
+.r-dais::after{content:'🔱';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scaleY(1.19);font-size:9cqw;opacity:.5;filter:drop-shadow(0 .6cqw 1cqw rgba(0,0,0,.7))}
+/* 왕좌: 높은 등받이·황금 왕관 문양 */
+.r-throne{left:50%;top:9%;width:27%;height:36%;transform:translateX(-50%) scaleY(1.19);transform-origin:50% 100%;border-radius:46% 46% 12% 12%/34% 34% 8% 8%;background:linear-gradient(90deg,#241238,#4a2c6e 28%,#5f3a8a 50%,#4a2c6e 72%,#241238);border:.7cqw solid #c9973f;box-shadow:inset 0 0 0 1.4cqw rgba(16,6,32,.6),inset 0 -6cqw 6cqw rgba(0,0,0,.55),0 2cqw 4cqw rgba(0,0,0,.7)}
+.r-throne::before{content:'👑';position:absolute;left:50%;top:1%;transform:translateX(-50%);font-size:10.5cqw;filter:drop-shadow(0 .8cqw 1.2cqw rgba(0,0,0,.75))}
+.r-throne::after{content:'';position:absolute;left:14%;right:14%;bottom:7%;height:26%;border-radius:18% 18% 10% 10%;background:linear-gradient(180deg,#7e2438,#571627);border:.55cqw solid rgba(255,213,106,.8);box-shadow:inset 0 1cqw 1.6cqw rgba(255,255,255,.16)}
+/* 대리석 기둥 + 황금 주두 */
+.r-pillar{top:8%;width:8%;height:54%;border-radius:2cqw;background:repeating-linear-gradient(90deg,#241638 0 18%,#4c3870 18% 38%,#6a5296 38% 55%,#3c2a5c 55% 78%,#1c102e 78%);box-shadow:inset 0 0 0 .45cqw rgba(201,151,63,.65),0 1.6cqw 3cqw rgba(0,0,0,.65)}
+.r-pillar::before,.r-pillar::after{content:'';position:absolute;left:-24%;right:-24%;height:7%;border-radius:1cqw;background:linear-gradient(180deg,#ffe49a,#c9973f 60%,#8a5f1c);box-shadow:0 .7cqw 1.4cqw rgba(0,0,0,.6)}
+.r-pillar::before{top:-2%}.r-pillar::after{bottom:-2%}
+.r-pillar.l{left:6%}.r-pillar.r{right:6%}
+/* 왕실 깃발 */
+.r-banner{top:9%;width:11%;height:30%;background:linear-gradient(180deg,#5b2a86,#3c1a5e 70%,#2a1145);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:inset 0 0 0 .5cqw rgba(255,213,106,.7)}
+.r-banner::after{content:'🔱';position:absolute;left:50%;top:16%;transform:translateX(-50%) scaleY(1.19);font-size:5.4cqw;opacity:.92}
+.r-banner.l{left:16.5%}.r-banner.r{right:16.5%}
+/* 화로: 단상 양옆 불꽃 */
+.r-brazier{top:52%;width:9%;height:15%;transform:translateX(-50%) scaleY(1.19);transform-origin:50% 100%}
+.r-brazier::before{content:'🔥';position:absolute;left:50%;bottom:34%;transform:translateX(-50%);font-size:7.5cqw;filter:drop-shadow(0 0 2.4cqw rgba(255,150,50,.95));animation:rflame 1.1s ease-in-out infinite alternate}
+.r-brazier::after{content:'';position:absolute;left:8%;right:8%;bottom:0;height:42%;border-radius:12% 12% 46% 46%/10% 10% 70% 70%;background:linear-gradient(180deg,#6a4a1e,#3a2810);border:.5cqw solid #c9973f;box-shadow:0 1.2cqw 2.4cqw rgba(0,0,0,.65)}
+.r-brazier.l{left:24%}.r-brazier.r{left:76%}
+@keyframes rflame{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.14) translateY(-.6cqw)}}
 .road{position:absolute;pointer-events:none;border-radius:99px;opacity:.78;background:radial-gradient(circle at 50% 40%,#e6c98f 0 1.2cqw,transparent 2.4cqw) 0 0/8cqw 7cqw,linear-gradient(90deg,transparent,#dcbc7e 18% 82%,transparent);box-shadow:inset 0 0 2.4cqw rgba(146,104,48,.55)}
 .plaza{position:absolute;pointer-events:none;border:none;border-radius:50%/58% 62% 38% 42%;background:radial-gradient(30cqw 14cqw at 32% 38%,#ecd3a0 0 52%,transparent 74%),radial-gradient(circle at 50% 40%,#e8cd96 0 1.6cqw,transparent 3cqw) 0 0/9cqw 8cqw,#dec08a;box-shadow:inset 0 0 4cqw rgba(150,110,52,.6),0 1cqw 3cqw rgba(60,40,10,.35)}
 .lot{position:absolute;border:none;border-radius:21% 27% 19% 25%/33% 38% 29% 35%;box-shadow:0 2.2cqw 3.4cqw rgba(20,36,8,.55),inset 0 -2cqw 3cqw rgba(30,50,14,.35);background-repeat:no-repeat;background-color:#7fb24c;cursor:pointer;transform-origin:50% 100%}
@@ -387,7 +413,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
  <div class="zone hunt" style="left:0;top:29.333%;width:33.333%;height:41.334%"></div>
  <div class="zone hunt deep" style="left:66.667%;top:29.333%;width:33.333%;height:41.334%"></div>
  <div class="zone hunt lava" style="left:1.667%;top:66.667%;width:96.667%"></div>
- <div class="zone hunt ruler" style="left:66.667%;top:0"></div>
+ <div class="zone hunt ruler" style="left:66.667%;top:0"><div class="r-dais"></div><div class="r-carpet"></div><div class="r-pillar l"></div><div class="r-pillar r"></div><div class="r-banner l"></div><div class="r-banner r"></div><div class="r-throne"></div><div class="r-brazier l"></div><div class="r-brazier r"></div></div>
  <div id="town"></div>
  <div class="wall" style="left:32.778%;top:29.333%;height:20.667%"></div><div class="wall" style="left:32.778%;top:54.333%;height:16.333%"></div>
  <div class="wall" style="left:67.222%;top:29.333%;height:20.667%"></div><div class="wall" style="left:67.222%;top:54.333%;height:16.333%"></div>
@@ -2664,7 +2690,7 @@ addEventListener('blur',()=>{touches.clear();drag=pinch=null;world.classList.rem
   for(let i=0;i<=ny;i++){const t=i/ny,j=()=>(srnd()-.5)*1.2,gap=Math.abs(zy+t*zh-50)<4.5;
    if(gate!=='l'||!gap)put(cls,zx+1.2+j(),zy+1+t*(zh-2)+j(),.75+srnd()*.6);
    if(gate!=='r'||!gap)put(cls,zx+zw-1.2+j(),zy+1+t*(zh-2)+j(),.75+srnd()*.6);}
-  for(let i=0;i<Math.round(zw*zh/90);i++)put(srnd()<.5?'bush':'rock',zx+2.5+srnd()*(zw-5),zy+3+srnd()*(zh-6),.7+srnd()*.7);
+  if(!cls.includes('ruler'))for(let i=0;i<Math.round(zw*zh/90);i++)put(srnd()<.5?'bush':'rock',zx+2.5+srnd()*(zw-5),zy+3+srnd()*(zh-6),.7+srnd()*.7);
  }
  // 마을 둘레 덤불 울타리 (출입문 네 곳은 비움)
  for(let i=0;i<=30;i++){const t=i/30,j=()=> (srnd()-.5)*1.6;
@@ -2680,6 +2706,7 @@ addEventListener('blur',()=>{touches.clear();drag=pinch=null;world.classList.rem
   put(srnd()<.55?'tree':'bush',x+(srnd()-.5),y+(srnd()-.5),sc);
  for(let i=0;i<70;i++){const x=srnd()*100,y=srnd()*100;
   if(x>31&&x<69&&y>28&&y<72)continue;
+   if(x>65&&y<34)continue; // 지배자 전당 안에는 나무·덤불을 심지 않음
   put(srnd()<.72?'tree':(srnd()<.5?'bush':'rock'),x,y,.8+srnd()*.8);}
 }
 
