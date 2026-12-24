@@ -226,31 +226,30 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .tabbody.skintab>*{flex:none}
 .skintab .btns .b{flex:1}
 
-/* 헌터 배치: 사냥터 + 가운데 마을 십자 지도, 카드 드래그로 이동.
-   한 칸에 많이 보이게 카드는 작게(3열×여러 줄), 글씨·색은 진하게 */
+/* 헌터 배치: 실제 위치(십자)가 아니라 레벨 순서로 쌓은 가로 띠, 카드 드래그로 이동.
+   빈 모서리 없이 화면을 다 쓰고, 인원이 많은 구역이 더 넓어져 전부 보이게 한다 */
 #sheet.full.assignsheet{background:#f6e7c8;border-color:#7a4a21}
 #sheet.full #sbody.assignbody{overflow:hidden}
 #sbody.assignbody .sub{color:#4a2f12;opacity:1;font-size:max(3.3cqw,12px)}
-.assignmap{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.15fr 1fr;grid-template-rows:.92fr 1.42fr .92fr;gap:1.2cqw}
-.azone{border:.65cqw solid #7a4a21;border-radius:2.6cqw;padding:1cqw;display:flex;flex-direction:column;min-height:0;min-width:0;transition:box-shadow .15s,border-color .15s;color:#3d2708}
-.azone.north{grid-column:2;grid-row:1;background:linear-gradient(#b9def5,#6fa8cf)}
-.azone.west{grid-column:1;grid-row:2;background:linear-gradient(#a5dc82,#5da03e)}
-.azone.town{grid-column:2;grid-row:2;background:linear-gradient(#ffe6a8,#eab95e)}
-.azone.east{grid-column:3;grid-row:2;background:linear-gradient(#b3a6e8,#6f5fc0)}
-.azone.south{grid-column:2;grid-row:3;background:linear-gradient(#ffb877,#e06f2e)}
+.assignmap{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.2cqw}
+.azone{flex:1 1 0;border:.65cqw solid #7a4a21;border-radius:2.6cqw;padding:.8cqw 1.2cqw 1cqw;display:flex;flex-direction:column;min-height:0;min-width:0;transition:box-shadow .15s,border-color .15s;color:#3d2708}
+.azone.north{background:linear-gradient(#b9def5,#6fa8cf)}
+.azone.west{background:linear-gradient(#a5dc82,#5da03e)}
+.azone.town{background:linear-gradient(#ffe6a8,#eab95e)}
+.azone.east{background:linear-gradient(#b3a6e8,#6f5fc0)}
+.azone.south{background:linear-gradient(#ffb877,#e06f2e)}
 .azone.over{border-color:#ffe45e;box-shadow:0 0 0 .9cqw #ffe45e,0 0 4cqw #ffb300}
-.azone .ahead{display:flex;align-items:center;justify-content:space-between;gap:.4cqw;font-weight:900;font-size:max(3.4cqw,13px);line-height:1.2;white-space:nowrap;color:#33200a}
-.azone .ahead small{display:block;font-size:max(3cqw,11px);font-weight:900;color:#4a2f12}
-.azone .allbtn{flex:none;border:.5cqw solid #7a4a21;background:#fffdf4;border-radius:99px;min-height:7.5cqw;padding:.3cqw 1.1cqw;font-family:inherit;font-weight:900;font-size:max(3.1cqw,12px);color:#4a2f12;cursor:pointer;box-shadow:0 2px 5px #0004}
-.acards{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#7a4a21 transparent;touch-action:pan-y;display:grid;grid-template-columns:repeat(3,1fr);gap:.9cqw;align-content:start;padding-top:1cqw}
-.aempty{grid-column:1/-1;text-align:center;font-weight:900;font-size:max(3.2cqw,12px);color:#4a2f12;padding:2.4cqw 0;line-height:1.5}
+.azone .ahead{display:flex;align-items:center;justify-content:space-between;gap:.4cqw;font-weight:900;font-size:max(3.8cqw,14px);line-height:1.2;white-space:nowrap;color:#33200a}
+.azone .ahead small{margin-left:1.6cqw;font-size:max(3.1cqw,12px);font-weight:900;color:#4a2f12}
+.azone .allbtn{flex:none;border:.5cqw solid #7a4a21;background:#fffdf4;border-radius:99px;min-height:7.5cqw;padding:.3cqw 2cqw;font-family:inherit;font-weight:900;font-size:max(3.1cqw,12px);color:#4a2f12;cursor:pointer;box-shadow:0 2px 5px #0004}
+.acards{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;display:grid;grid-template-columns:repeat(6,1fr);gap:.9cqw;align-content:center;padding-top:.6cqw}
+.acards::-webkit-scrollbar{display:none}
+.aempty{grid-column:1/-1;text-align:center;font-weight:900;font-size:max(3.2cqw,12px);color:#4a2f12;padding:.6cqw 0;line-height:1.4}
 .hcard{min-width:0;border:.55cqw solid;border-radius:1.8cqw;background:#fffdf4;padding:.5cqw .2cqw .4cqw;text-align:center;cursor:grab;touch-action:none;box-shadow:0 2px 6px #0005;color:#3d2708}
-.hcard img{display:block;margin:0 auto;height:6.8cqw;max-width:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
-.hcard.hamster img{height:5.5cqw;margin-top:1.3cqw}
-.azone.north .hcard img,.azone.south .hcard img{height:4.9cqw}
-.azone.north .hcard.hamster img,.azone.south .hcard.hamster img{height:4.1cqw;margin-top:.8cqw}
-.hcard b{display:block;font-size:max(3.1cqw,12px);line-height:1.2;white-space:nowrap;overflow:hidden}
-.hcard small{display:block;font-size:max(1.78cqw,7px);font-weight:900;line-height:1.25;white-space:nowrap;letter-spacing:-.13em;overflow:hidden}
+.hcard img{display:block;margin:0 auto;height:7.2cqw;max-width:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.hcard.hamster img{height:6cqw;margin-top:1.2cqw}
+.hcard b{display:block;font-size:max(3.2cqw,12px);line-height:1.2;white-space:nowrap;overflow:hidden}
+.hcard small{display:block;font-size:max(1.92cqw,8px);font-weight:900;line-height:1.3;white-space:nowrap;letter-spacing:-.09em;overflow:hidden}
 .hcard.dragsrc{opacity:.35}
 #dragGhost{position:absolute;z-index:300;pointer-events:none;transform:translate(-50%,-60%) rotate(-3deg) scale(1.06);box-shadow:0 10px 24px #0008}
 /* 저장 실패 경고 */
@@ -1634,16 +1633,19 @@ const PANELS={
   <div class="btns">${btn(max?'♻ 환생 (+35%)':`♻ Lv.${REBIRTH_LV} 환생`,'rebirth',h.uid,max?'gold':'off')}${btn('따라가기','find',h.uid)}${btn(confirmKey==='fire'+h.uid?'정말 작별?':'작별하기','fire',h.uid)}</div>`];
  },
  list(){
-  const zones=[['farleft','north','❄️ 설원','Lv.20~30'],
-   ['left','west','🌲 숲','Lv.1~10'],
-   ['village','town','🏡 마을','대기·휴식'],
+  // 실제 위치가 아니라 권장 레벨 순서로 쌓음 (마을은 맨 아래 대기)
+  const zones=[['left','west','🌲 숲','Lv.1~10'],
    ['right','east','🌑 깊은 숲','Lv.10~20'],
-   ['farright','south','🌋 용암','Lv.30~40']];
+   ['farleft','north','❄️ 설원','Lv.20~30'],
+   ['farright','south','🌋 용암','Lv.30~40'],
+   ['village','town','🏡 마을','대기·휴식']];
   const card=h=>{const d=h.d,g=GRADES[d.grade];
-   return `<div class="hcard ${d.sp}${gradeCls(d.grade)}" data-uid="${h.uid}" style="border-color:${g.color}" title="끌어서 이동 · 누르면 상세 정보"><img src="assets-v2/${d.sp}.png" alt="${SPECIES[d.sp].animal}" draggable="false"><b>${d.name}${d.skin?' '+SKINS[d.skin].icon:''}</b><small>Lv.${d.lv}${d.reb?' ♻'+d.reb:''}</small><small style="color:${d.grade===5?'#c0392b':'inherit'}">${g.name}${d.lv>=REBIRTH_LV?' ♻':''}</small></div>`;};
+   return `<div class="hcard ${d.sp}${gradeCls(d.grade)}" data-uid="${h.uid}" style="border-color:${g.color}" title="끌어서 이동 · 누르면 상세 정보"><img src="assets-v2/${d.sp}.png" alt="${SPECIES[d.sp].animal}" draggable="false"><b>${d.name}${d.skin?' '+SKINS[d.skin].icon:''}${d.lv>=REBIRTH_LV?' ♻':''}</b><small>Lv.${d.lv}${d.reb?' ♻'+d.reb:''} <span style="color:${d.grade===5?'#c0392b':'inherit'}">${g.name}</span></small></div>`;};
   const zone=([key,cls,title,sub])=>{const team=heroes.filter(h=>h.d.assign===key)
     .sort((a,b)=>b.d.grade-a.d.grade||b.d.lv-a.d.lv);
-   return `<section class="azone ${cls}" data-zone="${key}"><div class="ahead"><span>${title}<small>${sub} · ${team.length}명</small></span><button class="allbtn" data-act="all" data-arg="${key}">모두</button></div><div class="acards">${team.map(card).join('')||'<div class="aempty">여기로 카드를<br>끌어다 놓으세요</div>'}</div></section>`;};
+   // 카드 6열 기준 줄 수만큼 띠를 넓혀 전원이 스크롤 없이 보이게 (빈 구역은 좁게)
+   const rows=Math.ceil(team.length/6);
+   return `<section class="azone ${cls}" data-zone="${key}" style="flex-grow:${rows?rows+.35:.55}"><div class="ahead"><span>${title}<small>${sub} · ${team.length}명</small></span><button class="allbtn" data-act="all" data-arg="${key}">모두</button></div><div class="acards">${team.map(card).join('')||'<div class="aempty">여기로 카드를 끌어다 놓으세요</div>'}</div></section>`;};
   return [`헌터 배치 (${heroes.length}/${heroCap()})`,
   `<div class="sub" style="margin:0">카드를 끌어서 옮기세요. 누르면 상세 정보가 열려요.</div><div class="assignmap">${zones.map(zone).join('')}</div>`];
  },
