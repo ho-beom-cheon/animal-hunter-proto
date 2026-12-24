@@ -9,7 +9,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 /* 9:16 프레임 */
 #stage{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);position:relative;width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9));overflow:hidden;overflow:clip;touch-action:pan-x pan-y;background:#5d8f3e;box-shadow:0 0 60px #000;container-type:size;color:#5b3a17}
 #shaker{position:absolute;inset:0}
-#world{position:absolute;top:0;left:0;width:300%;height:300%;transform-origin:0 0;touch-action:none;cursor:grab}
+#world{position:absolute;top:0;left:0;width:360%;height:300%;transform-origin:0 0;touch-action:none;cursor:grab}
 #world.dragging{cursor:grabbing}
 /* 구역: 이블헌터식 기울어진 카메라 — 땅은 유기적인 덩어리, 각진 타일·격자 없음 */
 .area{position:absolute;pointer-events:none}
@@ -45,6 +45,21 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .sign{position:absolute;transform:translateX(-50%);z-index:30;background:linear-gradient(#8a5a2b,#654015);border:.55cqw solid #e8b95c;border-radius:1.2cqw;color:#fff;font-weight:900;font-size:3.3cqw;padding:.8cqw 2.6cqw;white-space:nowrap;box-shadow:0 3px 8px #0008;text-align:center;pointer-events:none}
 .sign small{display:block;color:#ffe49a;font-size:max(2.8cqw,11px)}
 .sign.mini{font-size:max(2.9cqw,11px);padding:.3cqw 2cqw;z-index:20}
+/* 사냥터 동상: 작게 세워 두고 누르면 몬스터 수 단계가 바뀜 */
+.statue{position:absolute;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;z-index:320;width:11cqw;text-align:center;cursor:pointer;background:none;border:none;padding:0;font-family:inherit}
+.statue .body{display:block;margin:0 auto;width:6.4cqw;height:8.6cqw;border-radius:46% 46% 18% 18%/58% 58% 14% 14%;background:linear-gradient(160deg,#cfd4d8,#8d979e 55%,#626d74);border:.45cqw solid #4c565d;box-shadow:inset -1.2cqw -1cqw 0 rgba(0,0,0,.22),0 1.2cqw 1.6cqw rgba(0,0,0,.4);position:relative}
+.statue .body::before{content:'🗿';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:5.2cqw;filter:grayscale(.4)}
+.statue .base{display:block;margin:-.4cqw auto 0;width:8.6cqw;height:2cqw;border-radius:1cqw;background:linear-gradient(#9aa3a9,#6b757c);border:.4cqw solid #4c565d;box-shadow:0 1cqw 1.4cqw rgba(0,0,0,.4)}
+.statue .cap{display:inline-block;margin-top:.7cqw;background:rgba(43,28,10,.88);border:.4cqw solid #e8b95c;border-radius:99px;color:#ffe9b0;font-weight:900;font-size:max(2.7cqw,10px);line-height:1.25;padding:.5cqw 1.6cqw;white-space:nowrap}
+.statue.cd{filter:saturate(.35) brightness(.85)}
+.statue.cd .cap{border-color:#9aa3a9;color:#d8dee2}
+/* 설정 난이도 60단계 격자 */
+.diffrow{display:flex;align-items:center;gap:1.2cqw;margin-top:1.4cqw}
+.diffrow .dl{flex:none;width:15cqw;font-weight:900;font-size:max(3cqw,11px);white-space:nowrap}
+.diffgrid{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:.8cqw}
+.diffgrid button{min-height:8.6cqw;padding:0;border:.4cqw solid #9a6a33;border-radius:1.6cqw;background:#fff;font-family:inherit;font-weight:900;font-size:max(2.9cqw,11px);color:#5b3a17;cursor:pointer}
+.diffgrid button.on{background:#6fbf4a;color:#fff;border-color:#4c8a2f}
+.diffgrid button.lock{opacity:.38}
 .fac{position:absolute;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;z-index:330;background:rgba(43,28,10,.82);border:.4cqw solid #e8b95c;border-radius:99px;color:#ffe9b0;font-weight:900;font-size:max(2.9cqw,11px);padding:1.2cqw 2.6cqw;white-space:nowrap;cursor:pointer}
 /* 이름표는 작게 보이되 누르는 영역은 약 11cqw */
 .fac::before{content:'';position:absolute;left:-1.5cqw;right:-1.5cqw;top:50%;height:11.5cqw;transform:translateY(-50%)}
@@ -362,24 +377,24 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 <main id="stage">
 <div id="shaker"><div id="world">
  <div class="area wild" style="left:0;top:0;width:100%;height:100%"></div>
- <div class="area wild snow" style="left:2%;top:0;width:64.667%;height:33.333%"></div>
- <div class="area wild" style="left:0;top:29.333%;width:30%;height:41.334%"></div>
- <div class="area town" style="left:28.667%;top:29.333%;width:42.667%;height:41.334%"></div>
- <div class="area wild deep" style="left:70%;top:29.333%;width:30%;height:41.334%"></div>
- <div class="area wild lava" style="left:2%;top:66.667%;width:96%;height:33.333%"></div>
+ <div class="area wild snow" style="left:1.667%;top:0;width:65%;height:33.333%"></div>
+ <div class="area wild" style="left:0;top:29.333%;width:33.333%;height:41.334%"></div>
+ <div class="area town" style="left:32.222%;top:29.333%;width:35.556%;height:41.334%"></div>
+ <div class="area wild deep" style="left:66.667%;top:29.333%;width:33.333%;height:41.334%"></div>
+ <div class="area wild lava" style="left:1.667%;top:66.667%;width:96.667%;height:33.333%"></div>
  <div class="area wild ruler" style="left:66.667%;top:0;width:33.333%;height:33.333%"></div>
- <div class="zone hunt snow" style="left:2%;top:0;width:64.667%"></div>
- <div class="zone hunt" style="left:0;top:29.333%;width:30%;height:41.334%"></div>
- <div class="zone hunt deep" style="left:70%;top:29.333%;width:30%;height:41.334%"></div>
- <div class="zone hunt lava" style="left:2%;top:66.667%;width:96%"></div>
+ <div class="zone hunt snow" style="left:1.667%;top:0;width:65%"></div>
+ <div class="zone hunt" style="left:0;top:29.333%;width:33.333%;height:41.334%"></div>
+ <div class="zone hunt deep" style="left:66.667%;top:29.333%;width:33.333%;height:41.334%"></div>
+ <div class="zone hunt lava" style="left:1.667%;top:66.667%;width:96.667%"></div>
  <div class="zone hunt ruler" style="left:66.667%;top:0"></div>
  <div id="town"></div>
- <div class="wall" style="left:29.333%;top:29.333%;height:20.667%"></div><div class="wall" style="left:29.333%;top:54.333%;height:16.333%"></div>
- <div class="wall" style="left:70.667%;top:29.333%;height:20.667%"></div><div class="wall" style="left:70.667%;top:54.333%;height:16.333%"></div>
- <div class="wallh" style="left:29.333%;top:29.333%;width:16.667%"></div><div class="wallh" style="left:54%;top:29.333%;width:16.667%"></div>
- <div class="wallh" style="left:29.333%;top:70.667%;width:16.667%"></div><div class="wallh" style="left:54%;top:70.667%;width:16.667%"></div>
+ <div class="wall" style="left:32.778%;top:29.333%;height:20.667%"></div><div class="wall" style="left:32.778%;top:54.333%;height:16.333%"></div>
+ <div class="wall" style="left:67.222%;top:29.333%;height:20.667%"></div><div class="wall" style="left:67.222%;top:54.333%;height:16.333%"></div>
+ <div class="wallh" style="left:32.778%;top:29.333%;width:13.889%"></div><div class="wallh" style="left:53.333%;top:29.333%;width:13.889%"></div>
+ <div class="wallh" style="left:32.778%;top:70.667%;width:13.889%"></div><div class="wallh" style="left:53.333%;top:70.667%;width:13.889%"></div>
  <!-- 사냥터 정보 표지판(이름·권장 레벨·헌터 수·보스 안내)은 표시하지 않음 -->
- <div id="deco"></div><div id="facs"></div><div id="units"></div><div id="fx"></div>
+ <div id="deco"></div><div id="statues"></div><div id="facs"></div><div id="units"></div><div id="fx"></div>
 </div></div>
 <div id="sun"></div>
 <div class="top">
@@ -398,12 +413,12 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 <button id="saveWarn" data-act="open" data-arg="settings">⚠ 저장 안 됨 · 눌러서 확인</button>
 <nav class="bottom">
  <div class="zones">
-  <button id="z0" data-act="cam" data-arg="106,-50">설원</button>
-  <button id="z1" data-act="cam" data-arg="50,50">숲</button>
-  <button id="z2" data-act="cam" data-arg="150,50">마을</button>
-  <button id="z3" data-act="cam" data-arg="250,50">깊은 숲</button>
-  <button id="z4" data-act="cam" data-arg="150,150">용암</button>
-  <button id="z5" data-act="cam" data-arg="250,-50">🔱 지배자</button>
+  <button id="z0" data-act="cam" data-arg="121,-50">설원</button>
+  <button id="z1" data-act="cam" data-arg="60,50">숲</button>
+  <button id="z2" data-act="cam" data-arg="180,50">마을</button>
+  <button id="z3" data-act="cam" data-arg="300,50">깊은 숲</button>
+  <button id="z4" data-act="cam" data-arg="180,150">용암</button>
+  <button id="z5" data-act="cam" data-arg="300,-50">🔱 지배자</button>
  </div>
  <div class="navrow">
   <button class="menu" data-act="open" data-arg="characters">🐾<small>주민</small><i class="badge" id="charBadge"></i></button>
@@ -523,8 +538,8 @@ const FAC={
  board:{name:'게시판',icon:'📋',crop:[450,80,260],base:100,desc:l=>`사냥 의뢰 보상 +${(l-1)*10}% · 의뢰 ${l}단계`},
  training:{name:'훈련장',icon:'🏋️',crop:[0,900,320],base:200,desc:l=>`헌터 스킬 재사용 대기 -${Math.min(30,(l-1)*2)}%`},
  arena:{name:'아레나',icon:'🏟️',crop:[380,900,320],base:260,desc:l=>`다른 플레이어 대전 · 보상 +${(l-1)*10}%`}};
-const PLAZA={x:150,y:57},GUILD={x:150,y:81};
-const SPRING={x:188,y:60},REVIVE_SEC=4; // 부활의 샘(마을 광장 동쪽). 죽은 헌터는 유령이 되어 여기로 와서 부활
+const PLAZA={x:180,y:57},GUILD={x:180,y:81};
+const SPRING={x:218,y:60},REVIVE_SEC=4; // 부활의 샘(마을 광장 동쪽). 죽은 헌터는 유령이 되어 여기로 와서 부활
 const LOT={w:40,h:10.8};        // 부지 기본 크기 (마을 %, 화면 %)
 // 부지 10칸 [px,py,w,h,기울기°]. 마을을 가로로 넓혀(x88~212) 건물을 표처럼 줄 세우지 않고
 // 구불구불한 가운데 길을 따라 위치·크기·기울기를 조금씩 어긋나게 흩어 놓음
@@ -547,17 +562,18 @@ function fixLayout(l){
 const GATE_Y=57;                // 마을 동·서 출입문 높이
 // 마을(x100~200,y0~100) 중심, 사냥터 동서남북. 키는 저장 호환용으로 유지
 // farleft=북쪽 설원, left=서쪽 숲, right=동쪽 깊은 숲, farright=남쪽 용암
-const FIELD={farleft:{xmin:14,xmax:198,ymin:-96,ymax:-14,lv:'20~30'}, // 혹한(설원): 왼쪽 빈 구역까지 가로로 넓게
- left:{xmin:4,xmax:84,ymin:8,ymax:104,lv:'1~10'}, // 숲: 마을이 가로로 넓어진 만큼 동쪽 경계 양보
- right:{xmin:216,xmax:296,ymin:8,ymax:104,lv:'10~20'},
- farright:{xmin:14,xmax:286,ymin:114,ymax:196,lv:'30~40'}}; // 용암: 아래 양쪽 모서리까지 가로로 넓게
+// 월드 가로 360: 숲(0~120)·깊은 숲(240~360)도 가로로 넓게, 마을은 가운데 116~244
+const FIELD={farleft:{xmin:14,xmax:228,ymin:-96,ymax:-14,lv:'20~30'}, // 혹한(설원): 왼쪽 빈 구역까지 가로로 넓게
+ left:{xmin:4,xmax:114,ymin:8,ymax:104,lv:'1~10'}, // 숲: 가로 120으로 넓힘
+ right:{xmin:246,xmax:356,ymin:8,ymax:104,lv:'10~20'}, // 깊은 숲: 가로 120으로 넓힘
+ farright:{xmin:14,xmax:346,ymin:114,ymax:196,lv:'30~40'}}; // 용암: 아래 양쪽 모서리까지 가로로 넓게
 const SIDES=Object.keys(FIELD);
-const inVillage=(x,y)=>x>86&&x<214&&y>-12&&y<112; // 마을 경계: 가로로 넓힌 마을(x88~212) + 여유
+const inVillage=(x,y)=>x>116&&x<244&&y>-12&&y<112; // 마을 경계: 마을(x118~242) + 여유
 // 사냥터별 마을 출입문 [사냥터쪽, 마을쪽]
-const GATES={farleft:[[150,-16],[150,-8]],left:[[82,GATE_Y],[94,GATE_Y]],
- right:[[218,GATE_Y],[206,GATE_Y]],farright:[[150,116],[150,108]],
- ruler:[[206,-16],[150,-8]]}; // 지배자 전용 사냥터: 북쪽 문 밖 통로(y=-16)를 거쳐 우측 상단으로
-const regionOf=(x,y)=>inVillage(x,y)?'village':y<=-12?(x>206?'ruler':'farleft'):y>=112?'farright':x<=86?'left':'right';
+const GATES={farleft:[[180,-16],[180,-8]],left:[[112,GATE_Y],[124,GATE_Y]],
+ right:[[248,GATE_Y],[236,GATE_Y]],farright:[[180,116],[180,108]],
+ ruler:[[236,-16],[180,-8]]}; // 지배자 전용 사냥터: 북쪽 문 밖 통로(y=-16)를 거쳐 우측 상단으로
+const regionOf=(x,y)=>inVillage(x,y)?'village':y<=-12?(x>236?'ruler':'farleft'):y>=112?'farright':x<=116?'left':'right';
 /* 적 종류: [스프라이트, 이름, 레벨, 크기, 색 필터, 체력배수, 공격배수] */
 const FOES={
  left:[['fox','새끼 여우',1,7.5,'brightness(1.15)',.8,.8],['snake','풀뱀',2,7.8,'',.9,.9],['wolf','회색 늑대',4,10,'',1,1],
@@ -588,9 +604,9 @@ const RULERS=[
  {def:['fox','환영의 지배자 미라쥬',42,28,'brightness(.55) hue-rotate(275deg) saturate(2.6)',2.1,1.45],title:'그림자 속에 숨은 아홉 꼬리'},
  {def:['wolf','지옥의 지배자 헬바르크',52,30,'sepia(1) saturate(6) hue-rotate(-48deg) brightness(.72)',2.3,1.55],title:'불타는 대지의 폭군'},
  {def:['snake','종말의 지배자 아포피스',62,31,'brightness(.5) sepia(1) saturate(4) hue-rotate(255deg)',2.6,1.7],title:'세상을 삼키는 검은 태양'}];
-const RULER_FIELD={xmin:208,xmax:296,ymin:-96,ymax:-14,lv:'지배자'}; // 우측 상단 보스 전용 사냥터 (지배자만 있음)
+const RULER_FIELD={xmin:238,xmax:356,ymin:-96,ymax:-14,lv:'지배자'}; // 우측 상단 보스 전용 사냥터 (지배자만 있음)
 const fieldOf=side=>side==='ruler'?RULER_FIELD:FIELD[side];
-const rulerIndex=()=>Math.min(tier(),RULERS.length-1); // 난이도가 오르면 지배자 교체 (악몽 이후는 최종 지배자 강화)
+const rulerIndex=()=>Math.min(diffTier(),RULERS.length-1); // 선택한 난이도 등급에 따라 지배자 교체
 const rulerDef=()=>RULERS[rulerIndex()];
 /* 네임드 몬스터: 일반 적 중 랜덤하게 등장하는 이름 있는 강적 (종별 이름 풀) */
 const NAMED={
@@ -630,8 +646,23 @@ function dropItems(e,n){
  return Object.entries(got).map(([id,c])=>`${ITEMS[id][0]}${ITEMS[id][1]}×${c}`).join(' ');
 }
 const DIFF=['쉬움','보통','어려움','매우 어려움','지옥','악몽'];
-// 사냥터 몬스터 수 3단계 (사냥터 1곳당 일반 몬스터 수, 보스·네임드는 별도)
+/* 난이도: 이블헌터처럼 세세하게 6등급 × 10단계 = 60단계. 설정에서 직접 조절하고,
+   해금은 환생으로 오른 등급(tier)까지 — 쉬움 1~10부터 시작해 환생할수록 다음 등급이 열린다.
+   단계가 오를수록 적 체력·공격과 보상이 조금씩 오른다. 지배자는 등급마다 교체된다. */
+const DIFF_SUB=10,DIFF_MAX=DIFF.length*DIFF_SUB;
+const diffLv=()=>clamp(Math.round(S?.diffLv||1),1,DIFF_MAX);
+const diffTier=()=>Math.floor((diffLv()-1)/DIFF_SUB);
+const diffSub=()=>(diffLv()-1)%DIFF_SUB;
+const diffName=(lv=diffLv())=>`${DIFF[Math.floor((lv-1)/DIFF_SUB)]} ${(lv-1)%DIFF_SUB+1}`;
+const diffUnlocked=()=>Math.min(DIFF_MAX,(tier()+1)*DIFF_SUB);
+const diffHpMul=()=>1+diffTier()*.7+diffSub()*.07;
+const diffAtkMul=()=>1+diffTier()*.45+diffSub()*.045;
+// 사냥터 몬스터 수 3단계 (사냥터마다 동상을 눌러 바꿈, 보스·네임드는 별도)
 const MOB_LEVELS=[{name:'쉬움',n:5},{name:'보통',n:9},{name:'어려움',n:14}];
+const MOB_CD_SEC=30; // 어려움에서 한 번 더 눌러 쉬움으로 내려오면 변경 쿨타임 30초
+const STATUE_POS={left:[104,44],right:[256,44],farleft:[164,-26],farright:[164,126]}; // 사냥터마다 작은 동상 1개 (출입문 근처)
+const mobLevelOf=side=>clamp(S?.mobBy?.[side]??1,0,MOB_LEVELS.length-1);
+const mobCdLeft=side=>Math.max(0,((S?.mobCd?.[side]||0)-Date.now())/1000);
 const LEFT_FACING={wolf:1,fox:1,boar:1,snake:1}; // 원본이 왼쪽을 보는 스프라이트
 
 /* ---------- 스킨 ----------
@@ -729,7 +760,7 @@ const RAID_MIN_RATE=.03; // 보스·네임드 레이드 인정 최소 데미지:
 const namedT={farleft:rnd(25,45),left:rnd(18,35),right:rnd(25,45),farright:rnd(30,50)}; // 네임드 랜덤 등장 타이머
 
 const newState=()=>({gold:500,gems:100,kills:0,quest:{n:0,goal:10,done:0},speed:1,speed2:false,noAds:false,skinPack:false,auto:false,
- b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1,weapon:1,board:1,training:1,arena:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,mob:1,visitor:null,skins:[],items:{},jobsDone:0,expedition:null,expDone:0,expLast:'',rulerCd:0,rulerKills:0,bhp:{},arena:{rating:1000,wins:0,losses:0,streak:0,tickets:5,ticketT:Date.now()},t:Date.now()});
+ b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1,weapon:1,board:1,training:1,arena:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,diffLv:1,mobBy:{farleft:1,left:1,right:1,farright:1},mobCd:{},visitor:null,skins:[],items:{},jobsDone:0,expedition:null,expDone:0,expLast:'',rulerCd:0,rulerKills:0,bhp:{},arena:{rating:1000,wins:0,losses:0,streak:0,tickets:5,ticketT:Date.now()},t:Date.now()});
 
 /* ---------- 계산식 ---------- */
 function bagCap(l){return 50;}
@@ -765,11 +796,11 @@ function repairBuilding(k,quiet){
  if(S.gold<p.gold){if(!quiet)toast(`골드가 부족해요 (수리 ${fmt(p.gold)} G 필요)`);return false;}
  S.gold-=p.gold;if(p.woodUse){S.items.wood-=p.woodUse;if(S.items.wood<=0)delete S.items.wood;}
  S.bhp[k]=maxBhp(k);
- const f=FAC[k],cx=100+f.px+f.w/2,cy=f.py+f.h/2;
+ const f=FAC[k],cx=130+f.px+f.w/2,cy=f.py+f.h/2;
  ring(cx,cy,'#8ff07a',36);fxEl('pillar',cx,cy+f.h/2,700);
  if(!quiet)toast(`🔧 ${f.name} 수리 완료!`);
  hud();save();return true;}
-const facCenter=k=>{const f=FAC[k];return {x:100+f.px+f.w/2,y:f.py+f.h/2};};
+const facCenter=k=>{const f=FAC[k];return {x:130+f.px+f.w/2,y:f.py+f.h/2};};
 function damageBuilding(k,amt){
  const before=bhpRatio(k);if(before<=0)return;
  S.bhp[k]=Math.max(0,bhpOf(k)-amt);
@@ -788,8 +819,8 @@ const syncTier=()=>{S.tier=Math.max(S.tier||0,Math.floor(teamReb()));};
 const tier=()=>S.tier;
 const isProtected=d=>d.lv<=PROTECT_LV;
 const powerLv=d=>d.lv+Math.min(d.reb*3,10); // 사냥 대상 선정용 실효 레벨
-const tierName=()=>{const t=tier();return t<DIFF.length?DIFF[t]:DIFF[DIFF.length-1]+'+'+(t-DIFF.length+1);};
-const rewardMul=()=>1+tier()*.6;
+const tierName=()=>diffName(); // 지금 선택한 난이도 (예: 보통 3)
+const rewardMul=()=>1+diffTier()*.6+diffSub()*.06;
 const need=lv=>Math.round(18*Math.pow(lv,1.4));
 const feeOf=key=>Math.round(FEES[key]*(1+(S.b[key]-1)*.35)*rewardMul());
 const tradeGross=d=>Math.round(d.lootV*(1+bBonus('trade')*.12));
@@ -812,8 +843,8 @@ function makeUnit(sprite,h,filter,cls){
  unitsEl.appendChild(el);
  const q=s=>el.querySelector(s);
  return {el,sprite,h,body:q('.body'),bob:q('.bob'),shadow:q('.shadow'),face:q('.face'),tagEl:q('.tag'),hpBar:q('.hp i'),hpBox:q('.hp'),bubbleEl:q('.bubble'),
-  x:150,y:64,tx:150,ty:64,bubbleT:0,walking:false,flip:false,
-  px:150,py:64,phase:rnd(0,6.28),seed:rnd(0,100),moveAmt:0,lean:0,hitT:0,kbX:0,spawnT:0,deadT:0,pauseT:0,frame:-1};
+  x:180,y:64,tx:180,ty:64,bubbleT:0,walking:false,flip:false,
+  px:180,py:64,phase:rnd(0,6.28),seed:rnd(0,100),moveAmt:0,lean:0,hitT:0,kbX:0,spawnT:0,deadT:0,pauseT:0,frame:-1};
 }
 function setFacing(u,dx){
  if(Math.abs(dx)<.6)return; // 거의 수직 이동·목표 근처 미세 흔들림에서는 방향 유지 (반복 뒤집힘 방지)
@@ -897,7 +928,7 @@ function animateUnit(u){
  u.shadow.style.opacity=(1-clamp(lift*.22,0,.45)).toFixed(2);
 }
 function place(u){
- u.el.style.left=(u.x/3)+'%';u.el.style.top=((u.y+100)/3)+'%';u.el.style.zIndex=Math.round(u.y+100);
+ u.el.style.left=(u.x/3.6)+'%';u.el.style.top=((u.y+100)/3)+'%';u.el.style.zIndex=Math.round(u.y+100);
  if(u.maxHp){u.hpBar.style.width=clamp(u.hp/u.maxHp*100,0,100)+'%';u.hpBox.style.display=((u.boss||u.named||u.hp<u.maxHp*.999)&&!u.el.classList.contains('visitor'))?'':'none';}
  animateUnit(u);
 }
@@ -921,26 +952,26 @@ function gatePoint(side,idx,lane,dir){ // dir: 1=마을→사냥터, -1=사냥�
 function waypoint(u,tx,ty){
  const here=regionOf(u.x,u.y),there=regionOf(tx,ty),lane=u.lane||0;
  if(there==='ruler'&&here!=='ruler'){ // 전용 사냥터로: 북쪽 문 밖 통로를 거쳐 우측 상단으로
-  if(here==='farleft')return u.x<200?[206,-16+lane*.3]:[tx,ty]; // 설원 남쪽 통로에서 동쪽으로
-  if(here==='right')return u.y>-16?[clamp(u.x,220,286),-16+lane*.3]:[tx,ty]; // 깊은 숲에서 북쪽으로
+  if(here==='farleft')return u.x<230?[236,-16+lane*.3]:[tx,ty]; // 설원 남쪽 통로에서 동쪽으로
+  if(here==='right')return u.y>-16?[clamp(u.x,250,346),-16+lane*.3]:[tx,ty]; // 깊은 숲에서 북쪽으로
   if(here==='village'){ // 가운데 길 -> 북쪽 문 -> 통로
-   if(Math.abs(u.x-(150+lane))>6)return [150+lane,Math.min(u.y,GATE_Y)];
-   return u.y>-14?[150+lane,-16]:[206,-16+lane*.3];}
+   if(Math.abs(u.x-(180+lane))>6)return [180+lane,Math.min(u.y,GATE_Y)];
+   return u.y>-14?[180+lane,-16]:[236,-16+lane*.3];}
   // 숲·용암에서는 자기 문으로 마을에 먼저 들어간 뒤 아래 마을 경로를 탐
  }
  if(here==='ruler'&&there!=='ruler'){ // 전용 사냥터에서 나가기: 서쪽 통로로 빠져나감
-  if(u.x>208)return [206,-16+lane*.3];
-  return [150+lane,-16]; // 이후 설원 지역 판정으로 북쪽 문을 통해 마을로
+  if(u.x>238)return [236,-16+lane*.3];
+  return [180+lane,-16]; // 이후 설원 지역 판정으로 북쪽 문을 통해 마을로
  }
  if(here===there){
-  if(here==='village'&&Math.abs(u.y-ty)>3)return Math.abs(u.x-(150+lane))>6?[150+lane,u.y]:[150+lane,ty];
+  if(here==='village'&&Math.abs(u.y-ty)>3)return Math.abs(u.x-(180+lane))>6?[180+lane,u.y]:[180+lane,ty];
   return [tx,ty];
  }
  if(here!=='village'){ // 사냥터 → 마을: 마을쪽 문 지점으로 바로. 문 밖 지점을 거치게 하면 이미 지난 헌터가 되돌아가 길목에서 엉킴
   return gatePoint(here,1,lane,-1);
  }
  // 마을 → 사냥터: 광장을 거쳐 그 방향 문으로
- const out=gatePoint(there,0,lane,1),cx=150+lane,cy=GATE_Y+lane*.55;
+ const out=gatePoint(there,0,lane,1),cx=180+lane,cy=GATE_Y+lane*.55;
  if(Math.hypot(u.x-cx,(u.y-cy)*1.7)>7&&(cx-u.x)*(out[0]-u.x)+(cy-u.y)*(out[1]-u.y)>0)return [cx,cy];
  return out;
 }
@@ -972,7 +1003,7 @@ function tickBubble(u,dt){if(u.bubbleT>0){u.bubbleT-=dt;if(u.bubbleT<=0)u.bubble
 function fxEl(cls,x,y,life,text){
  if(fx.childElementCount>90)fx.firstElementChild.remove();
  const p=document.createElement('div');p.className=cls;if(text)p.textContent=text;
- p.style.left=(x/3)+'%';p.style.top=((y+100)/3)+'%';fx.appendChild(p);
+ p.style.left=(x/3.6)+'%';p.style.top=((y+100)/3)+'%';fx.appendChild(p);
  if(life)setTimeout(()=>p.remove(),life);
  return p;
 }
@@ -1044,7 +1075,7 @@ function spawnHero(d,x,y){
  u.rebCd={};u.rebMax={}; // 환생 액티브·궁극기 쿨타임 (슬롯 0·2·4)
  for(const i of [0,2,4])if(d.reb>i)u.rebCd[i]=u.rebMax[i]=i===4?rnd(14,20):rnd(4,8);
  if(x===undefined){
-  if(d.assign==='village'){x=rnd(116,184);y=rnd(53,62);}
+  if(d.assign==='village'){x=rnd(146,214);y=rnd(53,62);}
   else{const f=FIELD[d.assign];x=rnd(f.xmin,f.xmax);y=rnd(f.ymin+6,f.ymax-5);}
  }
  u.x=u.tx=x;u.y=u.ty=y;
@@ -1067,15 +1098,15 @@ function gainXp(h,n){
 }
 function rebirth(h){
  const d=h.d;if(d.ghost||d.lv<REBIRTH_LV||d.reb>=REBIRTH_MAX)return; // 최대 5회, 이후는 강화·템의 영역. 유령은 부활 먼저
- const before=tier();
+ const before=tier(),beforeDiff=diffLv();
  d.reb++;d.lv=1;d.xp=0;h.maxHp=maxHpOf(d);h.hp=h.maxHp;
  const sk=REB_SKILLS[d.sp][d.reb-1]; // 액티브→패시브→액티브→패시브→궁극기
  if(sk.kind!=='passive')h.rebCd[d.reb-1]=h.rebMax[d.reb-1]=sk.kind==='ultimate'?10:3;
- syncTier();setAssign(h,'left'); // 레벨 1에 맞는 숲으로 자동 배치
+ syncTier();if(tier()>before&&beforeDiff>before*DIFF_SUB)S.diffLv=Math.min(DIFF_MAX,tier()*DIFF_SUB+1);setAssign(h,'left'); // 레벨 1에 맞는 숲으로 자동 배치
  dressUnit(h); // 기본 착장 업그레이드 (청동→은빛→황금→왕실→전설)
  updateTag(h);fxEl('pillar',h.x,h.y,900);ring(h.x,h.y,'#8ff0ff',36);pop(h,'환생!','lvup');addGems(30);
  bubble(h,`${sk.icon} ${REB_SKILL_KIND[sk.kind]} 「${sk.name}」 습득!`,3.5);
- toast(`${d.name} 환생 ${d.reb}회! ${REB_SKILL_KIND[sk.kind]} 「${sk.name}」 습득 · 👕 ${rebOutfitOf(d).name}으로 착장 업그레이드`+(tier()>before?` · 난이도 상승: ${tierName()}! 🔱 지배자 교체: ${rulerDef().def[1]}`:' · 숲에 자동 배치'),true);
+ toast(`${d.name} 환생 ${d.reb}회! ${REB_SKILL_KIND[sk.kind]} 「${sk.name}」 습득 · 👕 ${rebOutfitOf(d).name}으로 착장 업그레이드`+(tier()>before?` · 난이도 ${DIFF[tier()]} 1~${DIFF_SUB} 해금! 지금 ${tierName()} · 🔱 지배자 ${rulerDef().def[1]}`:' · 숲에 자동 배치'),true);
  save();
 }
 function removeHero(h){
@@ -1089,7 +1120,7 @@ function setAssign(h,a){
  if(a!=='village'&&h.d.job&&h.d.job.side!==a)h.d.job=null; // 다른 사냥터 의뢰는 반납하고 다음 귀환 때 새로 수령
  if(h.state==='ghost'||h.state==='revive'){bubble(h,'부활하면 거기로 갈게 👻');return;} // 유령은 부활의 샘행이 먼저, 배치는 부활 뒤 적용
  if(h.state!=='return'&&h.state!=='facility'){
-  if(a==='village'){h.state='wander';h.wait=0;h.tx=rnd(120,180);h.ty=rnd(53,62);bubble(h,'마을에서 쉴게!');}
+  if(a==='village'){h.state='wander';h.wait=0;h.tx=rnd(150,210);h.ty=rnd(53,62);bubble(h,'마을에서 쉴게!');}
   else{h.state='toField';bubble(h,PLACE[a]+'으로 출발!');}
  }
 }
@@ -1102,11 +1133,11 @@ function rollFoe(side){
  return pick(fit.length>=3?fit:list.slice(0,3));
 }
 function setupEnemy(e,def,isBoss,namedName,ruler=false){
- const [sprite,name,lv,h,filter,hm=1,am=1]=def,t=tier();
+ const [sprite,name,lv,h,filter,hm=1,am=1]=def;
  e.def=def;e.boss=isBoss||ruler;e.ruler=ruler;e.named=!!namedName;e.name=namedName||name;e.hitters=new Set();e.dmgBy=new Map();
- e.lv=lv+t*2+(e.named?2:0);e.baseLv=lv+(e.named?2:0);
- e.maxHp=e.hp=Math.round(45*(1+(lv-1)*.42)*hm*(1+t*.7)*(ruler?16:isBoss?14:e.named?7:1));
- e.atk=3.6*(1+(lv-1)*.22)*am*(1+t*.45)*(ruler?1.7:isBoss?1.5:e.named?1.45:1);
+ e.lv=lv+diffTier()*2+diffSub()+(e.named?2:0);e.baseLv=lv+(e.named?2:0);
+ e.maxHp=e.hp=Math.round(45*(1+(lv-1)*.42)*hm*diffHpMul()*(ruler?16:isBoss?14:e.named?7:1));
+ e.atk=3.6*(1+(lv-1)*.22)*am*diffAtkMul()*(ruler?1.7:isBoss?1.5:e.named?1.45:1);
  e.skill=(e.boss||e.named)?FOE_SKILLS[sprite]:null;
  e.skillCd=e.skill?rnd(4.5,7.5)*(e.boss?.8:1):0;e.casting=0;e.buffT=0;e.evadeT=0;e.enraged=false;
  e.el.classList.toggle('named',e.named);e.el.classList.remove('dead','hit');e.deadT=0;e.hitT=0;
@@ -1174,9 +1205,9 @@ function rulerTimeout(){
  toast(`🔱 ${e.name}이(가) 물러났어요. ${RULER_CD_FAIL}초 뒤 재도전`,true);save();
 }
 // 몬스터 수 단계 적용: 사냥터마다 목표 수에 맞춰 일반 몬스터를 늘리거나 줄임 (보스·네임드는 유지)
-function applyMobLevel(){
- const target=MOB_LEVELS[S.mob].n;
- for(const side of SIDES){
+function applyMobLevel(only){
+ for(const side of (only?[only]:SIDES)){
+  const target=MOB_LEVELS[mobLevelOf(side)].n;
   let cur=enemies.filter(e=>e.side===side&&!e.boss);
   while(cur.length<target){cur.push(makeEnemy(side,rollFoe(side),false));}
   while(cur.length>target){
@@ -1188,6 +1219,16 @@ function applyMobLevel(){
   }
  }
 }
+function cycleMob(side){
+ const cd=mobCdLeft(side);
+ if(cd>0)return toast(`🗿 ${PLACE[side]} 동상 쿨타임 ${Math.ceil(cd)}초`);
+ const cur=mobLevelOf(side),next=(cur+1)%MOB_LEVELS.length;
+ S.mobBy[side]=next;
+ if(next<cur)S.mobCd[side]=Date.now()+MOB_CD_SEC*1000; // 어려움에서 쉬움으로 내려오면 30초 쿨타임
+ applyMobLevel(side);updateStatues();save();
+ ring(STATUE_POS[side][0],STATUE_POS[side][1]-4,'#ffe45e',30);
+ toast(`🗿 ${PLACE[side]} 몬스터 ${MOB_LEVELS[next].name} ${MOB_LEVELS[next].n}마리`+(next<cur?` · 변경 쿨타임 ${MOB_CD_SEC}초`:''),true);
+}
 function killEnemy(h,e){
  e.el.classList.add('dead');e.aggro=null;
  const d=h.d,rm=rewardMul();
@@ -1195,7 +1236,7 @@ function killEnemy(h,e){
  const g=Math.round((3+e.baseLv*2)*rm*(e.ruler?60:e.boss?25:e.named?12:1));
  addGold(g,e);
  ring(e.x,e.y-3,'#fff',e.boss?50:e.named?38:14);
- const xp=(7+e.baseLv*4)*(1+tier()*.3);
+ const xp=(7+e.baseLv*4)*(1+diffTier()*.3+diffSub()*.03);
  // 보상 개수: 일반 1~3, 네임드 4~6, 필드 보스 7~10, 지배자 11~15 (보석·전리품 공통)
  const n=e.ruler?11+(Math.random()*5|0):e.boss?7+(Math.random()*4|0):e.named?4+(Math.random()*3|0):1+(Math.random()*3|0);
  addGems(n);
@@ -1694,7 +1735,7 @@ function update(dt){
  for(let i=projs.length-1;i>=0;i--){
   const p=projs[i];p.k=Math.min(1,p.k+dt/.25);
   const arc=p.kind==='magic'?Math.sin(p.k*Math.PI)*3.2:Math.sin(p.k*Math.PI)*1.1;const x=p.x+(p.target.x-p.x)*p.k,y=p.y+(p.target.y-4-p.y)*p.k-arc;
-  p.p.style.left=(x/3)+'%';p.p.style.top=((y+100)/3)+'%';
+  p.p.style.left=(x/3.6)+'%';p.p.style.top=((y+100)/3)+'%';
   p.p.style.transform=`translate(-50%,-50%) rotate(${Math.atan2((p.target.y-4-p.y)*1.78,p.target.x-p.x)}rad)`;
   if(p.k>=1){projs.splice(i,1);p.p.remove();p.cb();}
  }
@@ -1777,7 +1818,7 @@ function finishExpedition(){
  for(let i=0;i<itemN;i++){const id=pick(d.pool);got[id]=(got[id]||0)+1;S.items[id]=(S.items[id]||0)+1;}
  const drops=Object.entries(got).map(([id,c])=>`${ITEMS[id][0]}${ITEMS[id][1]}×${c}`).join(' ');
  list.forEach((h,i)=>{const hd=h.d;
-  h.el.style.display='';h.x=h.tx=142+i*8;h.y=h.ty=GATE_Y;h.px=h.x;h.py=h.y;
+  h.el.style.display='';h.x=h.tx=172+i*8;h.y=h.ty=GATE_Y;h.px=h.x;h.py=h.y;
   h.state='wander';h.wait=1;h.target=null;h.queue=[];
   hd.sat=clamp(hd.sat-25,0,100);hd.sta=clamp(hd.sta-30,0,100);
   hd.mood=clamp(hd.mood+(ok?10:-5),0,100);
@@ -1796,11 +1837,12 @@ function hud(){
  const q=S.quest;$('questText').textContent=`사냥 목표 ${q.n} / ${q.goal} · ${fmt(questReward())}G`;$('questBar').style.width=Math.min(100,q.n/q.goal*100)+'%';
 }
 function slowHud(){
+ updateStatues();
  if(S.expedition&&expLeft()<=0)finishExpedition();
  const expBtn=$('expBtn');
  if(expBtn){expBtn.classList.toggle('live',!!S.expedition);
   $('expSub').textContent=S.expedition?`${EXPEDITIONS[S.expedition.dest].icon} 귀환까지 ${fmtTime(expLeft())}`:'원정 보내기';}
- const centers=[[150,-50],[50,50],[150,50],[250,50],[150,150],[250,-50]];
+ const centers=[[121,-50],[60,50],[180,50],[300,50],[180,150],[300,-50]];
  let idx=0,best=1e9;
  centers.forEach(([cx,cy],i)=>{const d=Math.hypot(cam+50-cx,camY-cy);if(d<best){best=d;idx=i;}});
  $('placeName').textContent=['설원 사냥터','숲 사냥터','동물 마을','깊은 숲','용암 사냥터','🔱 지배자 사냥터'][idx];
@@ -1844,7 +1886,7 @@ function grantPack(k){
   S.gold+=5000;S.gems+=100;
   if(S.heroes.length<heroCap()){
    const sp=pick(Object.keys(SPECIES)),d=newHeroData(sp,rollGrade(true));
-   S.heroes.push(d);const h=spawnHero(d,150,57);
+   S.heroes.push(d);const h=spawnHero(d,180,57);
    ring(h.x,h.y,GRADES[d.grade].color,34);bubble(h,'잘 부탁해!');
    toast(`🎁 ${GRADES[d.grade].name} ${d.name} 영입!`,true);
   }else{S.gold+=3000;toast('🎁 정원이 가득 차서 헌터 대신 골드 3,000을 더 받았어요',true);}
@@ -2288,11 +2330,17 @@ const PANELS={
   <div class="btns">${btn(list.length?`🧭 ${EXPEDITIONS[expDest].name}(으)로 출발 (${fmtTime(EXPEDITIONS[expDest].sec)})`:'주민을 골라주세요','expStart','',list.length&&list.length<heroes.length?'gold':'off')}</div>`];
  },
  settings(){
+  const cur=diffLv(),unlocked=diffUnlocked();
+  const rows=DIFF.map((name,t)=>`<div class="diffrow"><span class="dl">${name}</span><div class="diffgrid">${Array.from({length:DIFF_SUB},(_,i)=>{
+   const lv=t*DIFF_SUB+i+1,locked=lv>unlocked;
+   return `<button data-act="diff" data-arg="${lv}" class="${lv===cur?'on':locked?'lock':''}" aria-label="난이도 ${name} ${i+1}${locked?' 잠김':''}">${locked?'🔒':i+1}</button>`;}).join('')}</div></div>`).join('');
   return ['설정',
   `${saveError?`<div class="sub"><b style="color:#c0392b">⚠ ${saveError}</b></div>`:''}<div class="sub">처치 ${fmt(S.kills)}마리</div>
   <div class="btns">${btn('📖 도움말','open','help','','gold')}</div>
-  <div class="sub" style="margin-top:2cqw">⚔️ 사냥터 몬스터 수 (사냥터 1곳당)</div>
-  <div class="btns">${MOB_LEVELS.map((m,i)=>btn(`${m.name}<br>${m.n}마리`,'mob',i,S.mob===i?'on':'')).join('')}</div>
+  <div class="sub" style="margin-top:2cqw">⚔️ 난이도 <b>${diffName()}</b> · 적 체력 ×${diffHpMul().toFixed(2)} · 공격 ×${diffAtkMul().toFixed(2)} · 보상 ×${rewardMul().toFixed(2)}<br>해금 ${diffName(unlocked)}까지 · 환생하면 다음 등급이 열려요. 새로 나오는 적부터 적용돼요.</div>
+  <div class="btns">${btn('－ 한 단계 쉽게','diff',cur-1,cur<=1?'off':'')}${btn('＋ 한 단계 어렵게','diff',cur+1,cur>=unlocked?'off':'')}</div>
+  ${rows}
+  <div class="sub" style="margin-top:2cqw">🗿 사냥터 몬스터 수는 각 사냥터의 작은 동상을 눌러 바꿔요 (쉬움 5 · 보통 9 · 어려움 14마리).</div>
   <div class="btns">${btn('지금 저장','save')}</div>
   <div class="btns">${btn(confirmKey==='reset'?'정말 처음부터? 다시 누르면 삭제':'게임 초기화','reset')}</div>`];
  },
@@ -2309,7 +2357,7 @@ const PANELS={
    <p>등급은 NORMAL · RARE · UNIQUE · EPIC · LEGEND · GOD 순으로 강해요. 주민 목록에서 헌터를 누르면 스테이터스 창이 열리고, 거기서 장비·인벤토리(50칸)·스킬·스킨을 보고 환생과 동작 지시(배치·따라가기)를 할 수 있어요. 배치 창에서는 카드를 끌어서 사냥터와 마을 사이를 옮길 수 있어요.</p>`)
   +sec('⚔️ 사냥터와 적',`<div class="helpimgs"><figure style="flex:1"><img class="bgimg" src="assets-v2/hunt-bg.webp" alt="사냥터"></figure></div>
    <div class="helpimgs">${img('wolf','늑대')}${img('fox','여우')}${img('snake','뱀')}${img('boar','멧돼지')}</div>
-   <p>사냥터는 숲(Lv.1~10) · 깊은 숲(Lv.10~20) · 설원(Lv.20~30) · 용암(Lv.30~40) 네 곳이에요. 권장 레벨보다 낮은 헌터를 보내면 위험해요. 설정에서 사냥터 몬스터 수를 쉬움·보통·어려움으로 조절할 수 있어요.</p>
+   <p>사냥터는 숲(Lv.1~10) · 깊은 숲(Lv.10~20) · 설원(Lv.20~30) · 용암(Lv.30~40) 네 곳이에요. 권장 레벨보다 낮은 헌터를 보내면 위험해요. 사냥터마다 작은 동상이 하나씩 있어요. 동상을 누르면 그 사냥터 몬스터 수가 쉬움 5마리 → 보통 9마리 → 어려움 14마리 순으로 바뀌고, 어려움에서 쉬움으로 내려오면 30초 동안 다시 바꿀 수 없어요. 난이도는 설정에서 쉬움 1부터 악몽 10까지 60단계로 세세하게 조절할 수 있고, 환생하면 다음 등급이 열려요. 단계가 오를수록 적 체력·공격과 보상이 조금씩 올라요.</p>
    <p>적은 육식동물들이에요. 가끔 이름이 붙은 네임드 몬스터가 랜덤하게 나타나고, 사냥터마다 필드 보스가 주기적으로 출현해요. 네임드 이상은 종별 스킬을 써요 — 늑대 달빛 울부짖음, 여우 그림자 분신, 뱀 독니 분사, 멧돼지 대지 돌진. 시전 예고가 뜰 때 기절시키면 스킬이 중단돼요. 보스는 체력이 30% 이하가 되면 광폭화해요.</p>
    <p>보상은 골드와 함께 재료·강화템이 나와요. 일반 몬스터 1~3개, 네임드 4~6개, 보스 7~10개예요. 재료는 거래소에서 팔아 돈을 벌고, 그 돈으로 마을을 업그레이드해요.</p>`)
   +sec('🔱 지배자 레이드',`<p>필드 보스와 별개로, 우측 상단 보스 전용 사냥터에만 지배자급 보스가 있어요. 마을에는 나타나지 않아요. 지배자 도전 버튼을 누르면 헌터 전원이 전용 사냥터로 이동해 제한 시간 안에 토벌해야 해요.</p>
@@ -2362,8 +2410,8 @@ const ACT={
   const total=sellTotal();mats.forEach(id=>delete S.items[id]);S.gold+=total;confirmKey=null;
   hud();save();toast(`재료를 팔아 ${fmt(total)} G 벌었어요!`);},
  cam:a=>{const [x,y]=a.split(',').map(Number);goZone(x,y);},
- village:()=>{closeSheet();goZone(150,50);},
- field:()=>{closeSheet();const zs=[[150,-50],[50,50],[250,50],[150,150],[250,-50]];
+ village:()=>{closeSheet();goZone(180,50);},
+ field:()=>{closeSheet();const zs=[[121,-50],[60,50],[300,50],[180,150],[300,-50]];
   let i=0,best=1e9;zs.forEach(([x,y],j)=>{const d=Math.hypot(cam+50-x,camY-y);if(d<best){best=d;i=j;}});
   const [x,y]=zs[(i+1)%zs.length];goZone(x,y);},
  tab:a=>{heroTab=a;previewSkin=null;confirmKey=null;},
@@ -2416,17 +2464,17 @@ const ACT={
   const before=villageLv(),br=bhpRatio(k);S.gold-=c;S.b[k]++;
   S.bhp[k]=Math.round(maxBhp(k)*Math.min(1,br+.2)); // 업그레이드하면 내구도도 일부 복구
   for(const h of heroes)h.maxHp=maxHpOf(h.d);
-  const f=FAC[k],cx=100+f.px+f.w/2,cy=f.py+f.h;ring(cx,cy-6,'#ffe45e',34);fxEl('pillar',cx,cy,900);
+  const f=FAC[k],cx=130+f.px+f.w/2,cy=f.py+f.h;ring(cx,cy-6,'#ffe45e',34);fxEl('pillar',cx,cy,900);
   if(villageLv()>before)toast(`🎉 마을 Lv.${villageLv()}! 헌터 정원 +1`);
   else toast(`${f.name} Lv.${S.b[k]}`);
   hud();speedLabel();save();},
- visitor:()=>{if(visitor){goCam(100,50);openSheet('visitor');}},
+ visitor:()=>{if(visitor){goCam(130,50);openSheet('visitor');}},
  invite:kind=>{
   if(kind==='gem'&&S.gems<100)return toast('보석이 부족해요 (보스·사냥 목표로 획득)');
   if(kind!=='gem'&&S.gold<150)return toast('골드가 부족해요');
   if(visitor&&confirmKey!=='invite'){confirmKey='invite';return toast('지금 방문 중인 헌터는 떠나요. 한 번 더 누르면 교체');}
   if(kind==='gem')S.gems-=100;else S.gold-=150;
-  spawnVisitor(kind);hud();save();goCam(100,50);openSheet('visitor');},
+  spawnVisitor(kind);hud();save();goCam(130,50);openSheet('visitor');},
  recruit,
  dismiss:()=>{if(S.visitor&&S.visitor.paid&&confirmKey!=='dismiss'){confirmKey='dismiss';return;}
   dismissVisitor();closeSheet();save();},
@@ -2449,7 +2497,7 @@ const ACT={
  pay:k=>{if(PACKS[k]&&!PACKS[k].owned())openSheet('pay',k);},
  payDone:k=>{const p=PACKS[k];if(!p||p.owned())return;grantPack(k);
   toast(`✅ ${p.name} 결제 완료!`,true);openSheet('shop');},
- mob:a=>{S.mob=+a;applyMobLevel();save();},
+ diff:a=>{const lv=clamp(Math.round(+a)||1,1,DIFF_MAX);if(lv>diffUnlocked())return toast(`🔒 ${diffName(lv)}은 환생해서 ${DIFF[Math.floor((lv-1)/DIFF_SUB)]} 등급을 열어야 해요`,true);if(lv===diffLv())return;S.diffLv=lv;save();toast(`⚔️ 난이도 ${diffName()} · 새로 나오는 적부터 적용돼요`,true);},
  save:()=>{toast(save()?'저장했어요':'⚠ 저장에 실패했어요');},
  reset:()=>{if(confirmKey!=='reset'){confirmKey='reset';return;}
   noSave=true;try{[SAVE_KEY,BAK_KEY,CORRUPT_KEY].forEach(k=>localStorage.removeItem(k));}catch(e){}location.reload();},
@@ -2513,11 +2561,11 @@ addEventListener('pointercancel',()=>pressing=false);
 /* ---------- 카메라 드래그 & 터치 ---------- */
 // cam: 화면 가운데의 월드 x - 50 (배율 1일 때 왼쪽 끝), camY: 가운데 y(%), zoom: 배율
 const ZOOM_MIN=.65,ZOOM_MAX=2.5; // 넓어진 맵 전체 보기용 축소
-let cam=100,camY=50,zoom=.82,camTarget=null,drag=null,pinch=null; // 마을이 가로로 넓어져 처음엔 전체가 보이게
+let cam=130,camY=50,zoom=.82,camTarget=null,drag=null,pinch=null; // 마을이 가로로 넓어져 처음엔 전체가 보이게
 const TILT=.84; // 이블헌터식 기울어진 카메라: 땅 세로 압축, 캐릭터·건물은 역보정으로 바로 세움
 const touches=new Map();
 // 배율에 맞춰 월드 밖이 보이지 않게 제한
-const camFit=(x,y,z)=>({x:clamp(x,50/z-50,250-50/z),y:clamp(y,-100+50/z,200-50/z),z});
+const camFit=(x,y,z)=>({x:clamp(x,50/z-50,310-50/z),y:clamp(y,-100+50/z,200-50/z),z}); // 월드 가로 360
 function setCam(x,y,z){const c=camFit(x,y,z);cam=c.x;camY=c.y;zoom=c.z;applyCam();}
 function applyCam(){
  const w=stage.clientWidth,h=stage.clientHeight;
@@ -2537,7 +2585,7 @@ function zoomTo(w,p,z){z=clamp(z,ZOOM_MIN,ZOOM_MAX);setCam(w.x-p.x*100/z-50,w.y-
 const pinchInfo=()=>{const [a,b]=[...touches.values()];
  return {d:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),mid:screenPos({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2})};};
 const startDrag=(e,moved)=>({id:e.pointerId,x:e.clientX,y:e.clientY,cam,camY,moved,fac:e.target.closest('.fac'),lot:e.target.closest('.lot'),
- bld:edit&&!moved?facAt(edit.layout,slotAt(e)):null});
+ statue:e.target.closest('.statue'),bld:edit&&!moved?facAt(edit.layout,slotAt(e)):null});
 world.addEventListener('pointerdown',e=>{
  if(e.button>0||touches.size>=2)return;
  touches.set(e.pointerId,{clientX:e.clientX,clientY:e.clientY,target:e.target});camTarget=null;
@@ -2583,6 +2631,7 @@ function endDrag(e){
   drawLayout(edit.layout);editMsg();return;
  }
  if(d.moved||e.type==='pointercancel')return;
+ if(d.statue){cycleMob(d.statue.dataset.side);return;}
  if(d.fac){openSheet('facility',d.fac.dataset.k);return;}
  // 작은 캐릭터도 누르기 쉽게 여유 판정
  const hit=u=>{const r=u.body.getBoundingClientRect(),pad=8;
@@ -2606,7 +2655,7 @@ addEventListener('blur',()=>{touches.clear();drag=pinch=null;world.classList.rem
   d.style.left=x+'%';d.style.top=y+'%';d.style.transform=`translate(-50%,-100%) scale(${(sc||1).toFixed(2)},${((sc||1)*1.19).toFixed(2)})`;
   d.style.zIndex=Math.round(y*3);decoEl.appendChild(d);};
  // 사냥터 둘레에 나무 울타리처럼 둘러 경계를 자연스럽게
- const zones=[[2,0,'tree snow','b',64.667,33.333],[0,29.333,'tree','r',30,41.334],[70,29.333,'tree deep','l',30,41.334],[2,66.667,'tree lava','t',96,33.333],[70,0,'tree ruler','l',30,33.333]];
+ const zones=[[1.667,0,'tree snow','b',65,33.333],[0,29.333,'tree','r',33.333,41.334],[66.667,29.333,'tree deep','l',33.333,41.334],[1.667,66.667,'tree lava','t',96.667,33.333],[66.667,0,'tree ruler','l',33.333,33.333]];
  for(const [zx,zy,cls,gate,zw,zh] of zones){
   const nx=Math.max(10,Math.round(zw/2.3)),ny=Math.max(10,Math.round(zh/2.3));
   for(let i=0;i<=nx;i++){const t=i/nx,j=()=>(srnd()-.5)*1.2,gap=Math.abs(zx+t*zw-50)<4.5;
@@ -2620,17 +2669,17 @@ addEventListener('blur',()=>{touches.clear();drag=pinch=null;world.classList.rem
  // 마을 둘레 덤불 울타리 (출입문 네 곳은 비움)
  for(let i=0;i<=30;i++){const t=i/30,j=()=> (srnd()-.5)*1.6;
   const gap=v=>Math.abs(v-50)<8;
-  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',28.667+t*42.667+j(),29.4+j(),.55+srnd()*.55);
-  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',28.667+t*42.667+j(),70.6+j(),.55+srnd()*.55);
-  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',28.8+j(),29.333+t*41.334+j(),.55+srnd()*.55);
-  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',71.2+j(),29.333+t*41.334+j(),.55+srnd()*.55);}
+  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',32.222+t*35.556+j(),29.4+j(),.55+srnd()*.55);
+  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',32.222+t*35.556+j(),70.6+j(),.55+srnd()*.55);
+  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',32.333+j(),29.333+t*41.334+j(),.55+srnd()*.55);
+  if(!gap(t*100)&&srnd()<.88)put(srnd()<.24?'tree':'bush',67.667+j(),29.333+t*41.334+j(),.55+srnd()*.55);}
  // 마을 안 꽃·덤불, 바깥 숲 나무
- for(let i=0;i<30;i++)put(srnd()<.6?'flower':'bush',30.5+srnd()*39,32+srnd()*36,.7+srnd()*.6);
+ for(let i=0;i<30;i++)put(srnd()<.6?'flower':'bush',33.75+srnd()*32.5,32+srnd()*36,.7+srnd()*.6);
  // 건물 사이 빈틈·길가에 나무와 덤불을 심어 줄지어 선 느낌을 깨뜨림 (월드 % 좌표)
- for(const [x,y,sc] of [[44.7,41.3,.8],[55.3,41.3,.7],[44,46,.65],[56,45.7,.85],[43.3,50,.7],[44.7,54.7,.8],[55.3,54.7,.7],[69.3,46,.8],[31.3,58.7,.7],[68.7,58.7,.65],[45,62,.75],[55,62,.7]])
+ for(const [x,y,sc] of [[45.6,41.3,.8],[54.4,41.3,.7],[45,46,.65],[55,45.7,.85],[44.4,50,.7],[45.6,54.7,.8],[54.4,54.7,.7],[66.1,46,.8],[34.4,58.7,.7],[65.6,58.7,.65],[45.8,62,.75],[54.2,62,.7]])
   put(srnd()<.55?'tree':'bush',x+(srnd()-.5),y+(srnd()-.5),sc);
  for(let i=0;i<70;i++){const x=srnd()*100,y=srnd()*100;
-  if(x>27&&x<73&&y>28&&y<72)continue;
+  if(x>31&&x<69&&y>28&&y<72)continue;
   put(srnd()<.72?'tree':(srnd()<.5?'bush':'rock'),x,y,.8+srnd()*.8);}
 }
 
@@ -2638,7 +2687,7 @@ addEventListener('blur',()=>{touches.clear();drag=pinch=null;world.classList.rem
 const facEls={};
 function box(cls,px,py,w,h,rot){ // 마을 패널 기준 %로 네모 배치 (rot=기울기°)
  const d=document.createElement('div');d.className=cls;
- Object.assign(d.style,{left:(100+px)/3+'%',top:(py+100)/3+'%',width:w/3+'%',height:h/3+'%'});
+ Object.assign(d.style,{left:(130+px)/3.6+'%',top:(py+100)/3+'%',width:w/3.6+'%',height:h/3+'%'});
  if(rot)d.style.transform=`rotate(${rot}deg)`;
  $('town').appendChild(d);return d;
 }
@@ -2662,16 +2711,37 @@ for(const k in FAC){
  const d=document.createElement('div');d.className='fac';d.dataset.k=k;$('facs').appendChild(d);facEls[k]=d;
 }
 {const s=document.createElement('div');s.className='sign mini';s.style.left='50%';s.style.top='51%';s.textContent='🏘 마을 광장';$('town').appendChild(s);}
-{const s=box('spring',SPRING.x-108,SPRING.y-5.5,16,9);s.innerHTML='<div class="water"></div><div class="label">💧 부활의 샘</div>';} // box는 마을 기준 %라 x에서 100을 뺌
+{const s=box('spring',SPRING.x-138,SPRING.y-5.5,16,9);s.innerHTML='<div class="water"></div><div class="label">💧 부활의 샘</div>';} // box는 마을 기준이라 원점 130을 뺌
+
+/* ---------- 사냥터 동상 (몬스터 수 조절) ---------- */
+const statueEls={};
+for(const side of SIDES){
+ const [x,y]=STATUE_POS[side],el=document.createElement('button');
+ el.className='statue';el.dataset.side=side;
+ el.style.left=(x/3.6)+'%';el.style.top=((y+100)/3)+'%';el.style.zIndex=Math.round(y+100)+40;
+ el.setAttribute('aria-label','동상: 몬스터 수 바꾸기');
+ el.innerHTML='<span class="body"></span><span class="base"></span><span class="cap"></span>';
+ $('statues').appendChild(el);statueEls[side]=el;
+}
+function updateStatues(){
+ if(!S)return;
+ for(const side of SIDES){
+  const el=statueEls[side],cd=mobCdLeft(side),m=MOB_LEVELS[mobLevelOf(side)];
+  const txt=cd>0?`🗿 ${m.name} ${m.n} · ${Math.ceil(cd)}초`:`🗿 ${m.name} ${m.n}마리`;
+  const cap=el.querySelector('.cap');
+  if(cap.textContent!==txt)cap.textContent=txt;
+  el.classList.toggle('cd',cd>0);
+ }
+}
 
 /* ---------- 건물 배치 ---------- */
 let edit=null; // 배치 모드 중의 임시 배치 {layout,sel}. 완료해야 S에 반영
 function drawLayout(layout){
  for(const k in FAC){
   const [px,py,w,h,rot]=SLOTS[layout[k]],el=lotEls[k],tag=facEls[k];
-  el.style.left=(100+px)/3+'%';el.style.top=(py+100)/3+'%';
-  el.style.width=w/3+'%';el.style.height=h/3+'%';
-  tag.style.left=(100+px+w/2)/3+'%';tag.style.top=(py+h-.3+100)/3+'%';
+  el.style.left=(130+px)/3.6+'%';el.style.top=(py+100)/3+'%';
+  el.style.width=w/3.6+'%';el.style.height=h/3+'%';
+  tag.style.left=(130+px+w/2)/3.6+'%';tag.style.top=(py+h-.3+100)/3+'%';
   el.style.transform=`rotate(${rot}deg) scaleY(1.19)`;tag.style.transform='translate(-50%,-100%) scaleY(1.19)';
   el.classList.remove('drag');tag.classList.remove('drag');
   el.classList.toggle('sel',!!edit&&edit.sel===k);
@@ -2681,13 +2751,13 @@ function drawLayout(layout){
 function applyLayout(){
  for(const k in FAC){const f=FAC[k],[px,py,w,h]=SLOTS[S.layout[k]];
   f.px=px;f.py=py;f.w=w;f.h=h;
-  f.x=100+px+w/2+(px<50?7:-7);f.y=py+h+.8;} // 출입 지점: 건물 앞마당, 가운데 길 쪽으로
+  f.x=130+px+w/2+(px<50?7:-7);f.y=py+h+.8;} // 출입 지점: 건물 앞마당, 가운데 길 쪽으로
  drawLayout(S.layout);
 }
 const facAt=(layout,i)=>Object.keys(FAC).find(k=>layout[k]===i);
 // 화면 좌표 아래의 부지 번호 (없으면 -1)
 function slotAt(e){
- const w=worldAt(screenPos(e)),x=w.x-100;
+ const w=worldAt(screenPos(e)),x=w.x-130;
  return SLOTS.findIndex(([px,py,sw,sh])=>x>=px-2&&x<=px+sw+2&&w.y>=py-1&&w.y<=py+sh+1);
 }
 function editMsg(){
@@ -2709,7 +2779,7 @@ function editTap(e){
 }
 function startEdit(){
  closeSheet();edit={layout:{...S.layout},sel:null};stage.classList.add('editing');
- goCam(100,50,.8);drawLayout(edit.layout);editMsg(); // 넓어진 마을 전체가 보이게
+ goCam(130,50,.8);drawLayout(edit.layout);editMsg(); // 넓어진 마을 전체가 보이게
 }
 function endEdit(commit){
  if(!edit)return;
@@ -2738,7 +2808,16 @@ function parseSave(text){
   const base=newState(),s={...base,...raw,b:{...base.b,...raw.b},quest:{...base.quest,...raw.quest}};
   if(s.visitor&&!(okHero(s.visitor.d)&&num(s.visitor.life)))s.visitor=null;
   if(!num(s.tier))s.tier=0;
-  if(![0,1,2].includes(s.mob))s.mob=1;
+ s.diffLv=num(raw.diffLv)?clamp(Math.round(raw.diffLv),1,DIFF_MAX):Math.min(DIFF_MAX,Math.max(1,Math.floor(s.tier)*DIFF_SUB+1)); // 옛 저장은 환생 등급 첫 단계부터
+ {const oldMob=[0,1,2].includes(s.mob)?s.mob:1;
+  s.mobBy={};s.mobCd={};
+  for(const side of SIDES){
+   const v=raw.mobBy&&raw.mobBy[side];
+   s.mobBy[side]=[0,1,2].includes(v)?v:oldMob;
+   const c=raw.mobCd&&raw.mobCd[side];
+   if(num(c)&&c>Date.now())s.mobCd[side]=c;
+  }
+  delete s.mob;}
  if(!(s.expedition&&EXPEDITIONS[s.expedition.dest]&&num(s.expedition.endsAt)&&Array.isArray(s.expedition.members)
    &&s.expedition.members.length&&s.expedition.members.every(n=>s.heroes.some(h=>h.name===n))))s.expedition=null;
  if(!num(s.expDone))s.expDone=0;if(typeof s.expLast!=='string')s.expLast='';
@@ -2812,10 +2891,11 @@ function init(){
  applyExpeditionAway(); // 원정 중인 주민은 화면에서 빼고, 시간 지났으면 slowHud가 귀환 처리
  syncTier();
  if(S.visitor)spawnVisitor(S.visitor.paid,S.visitor);
- for(const side of SIDES)for(let i=0;i<MOB_LEVELS[S.mob].n;i++)makeEnemy(side,side==='left'?rollFoe(side):FOES[side][i%FOES[side].length],false);
+ for(const side of SIDES)for(let i=0;i<MOB_LEVELS[mobLevelOf(side)].n;i++)makeEnemy(side,side==='left'?rollFoe(side):FOES[side][i%FOES[side].length],false);
+ updateStatues();
  // 첫 화면: 일부는 광장에서 출발해 순환이 바로 보이게
- if(!saved)heroes.forEach((h,i)=>{if(i<3){h.x=138+i*12;h.y=GATE_Y;h.state='toField';h.tx=h.x;bubble(h,['사냥 가자!','출발~','오늘도 화이팅!'][i],3);}
-  else{h.x=30+(i-3)*35;h.y=55;h.state='hunt';}});
+ if(!saved)heroes.forEach((h,i)=>{if(i<3){h.x=168+i*12;h.y=GATE_Y;h.state='toField';h.tx=h.x;bubble(h,['사냥 가자!','출발~','오늘도 화이팅!'][i],3);}
+  else{h.x=30+(i-3)*40;h.y=55;h.state='hunt';}});
  hud();speedLabel();applyCam();slowHud();render();
  if(res.status==='corrupt'){setSaveError('저장 데이터 손상: 덮어쓰기를 막았어요');openSheet('corrupt');}
  else if(res.status==='unavailable')setSaveError('이 브라우저에서는 저장할 수 없어요');
