@@ -253,6 +253,8 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .tabbody.skintab>*{flex:none}
 .tabbody.skilltab{height:44cqw;justify-content:flex-start;overflow-y:auto;touch-action:pan-y}
 .tabbody.skilltab>*{flex:none}
+.arenalog{background:#fff8e6;border:.35cqw solid #e8d9b8;border-radius:2cqw;padding:1.6cqw 2cqw;font-size:max(3cqw,11px);font-weight:700;line-height:1.55;max-height:44cqw;overflow-y:auto}
+.arenateam{display:flex;gap:1cqw;align-items:flex-end}.arenateam img{height:9cqw;object-fit:contain}
 .skillrow{display:flex;gap:1.6cqw;align-items:flex-start;padding:1.4cqw 0;border-bottom:.35cqw solid #e8d9b8}
 .skillrow.locked{opacity:.5}
 .skillrow .ic{font-size:max(5cqw,18px);line-height:1.1}
@@ -509,7 +511,7 @@ const FAC={
  weapon:{name:'무기상점',icon:'⚔️',crop:[150,650,300],base:180,desc:l=>`헌터 공격력 +${(l-1)*3}% · 장비 진열 ${l}단계`},
  board:{name:'게시판',icon:'📋',crop:[450,80,260],base:100,desc:l=>`사냥 의뢰 보상 +${(l-1)*10}% · 의뢰 ${l}단계`},
  training:{name:'훈련장',icon:'🏋️',crop:[0,900,320],base:200,desc:l=>`헌터 스킬 재사용 대기 -${Math.min(30,(l-1)*2)}%`},
- arena:{name:'아레나',icon:'🏟️',crop:[380,900,320],base:260,desc:l=>`보스·네임드 토벌 골드 +${(l-1)*10}%`}};
+ arena:{name:'아레나',icon:'🏟️',crop:[380,900,320],base:260,desc:l=>`다른 플레이어 대전 · 보상 +${(l-1)*10}%`}};
 const PLAZA={x:150,y:57},GUILD={x:150,y:81};
 const SPRING={x:188,y:60},REVIVE_SEC=4; // 부활의 샘(마을 광장 동쪽). 죽은 헌터는 유령이 되어 여기로 와서 부활
 const LOT={w:40,h:10.8};        // 부지 기본 크기 (마을 %, 화면 %)
@@ -671,7 +673,7 @@ const RAID_MIN_RATE=.03; // 보스·네임드 레이드 인정 최소 데미지:
 const namedT={farleft:rnd(25,45),left:rnd(18,35),right:rnd(25,45),farright:rnd(30,50)}; // 네임드 랜덤 등장 타이머
 
 const newState=()=>({gold:500,gems:100,kills:0,quest:{n:0,goal:10,done:0},speed:1,speed2:false,noAds:false,skinPack:false,auto:false,
- b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1,weapon:1,board:1,training:1,arena:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,mob:1,visitor:null,skins:[],items:{},jobsDone:0,expedition:null,expDone:0,expLast:'',rulerCd:0,rulerKills:0,bhp:{},t:Date.now()});
+ b:{trade:1,food:1,hospital:1,inn:1,forge:1,tavern:1,weapon:1,board:1,training:1,arena:1},layout:{...DEFAULT_LAYOUT},heroes:[],tier:0,mob:1,visitor:null,skins:[],items:{},jobsDone:0,expedition:null,expDone:0,expLast:'',rulerCd:0,rulerKills:0,bhp:{},arena:{rating:1000,wins:0,losses:0,streak:0,tickets:5,ticketT:Date.now()},t:Date.now()});
 
 /* ---------- 계산식 ---------- */
 function bagCap(l){return 50;}
@@ -1133,7 +1135,7 @@ function killEnemy(h,e){
  e.el.classList.add('dead');e.aggro=null;
  const d=h.d,rm=rewardMul();
  S.kills++;S.quest.n++;
- const g=Math.round((3+e.baseLv*2)*rm*(e.ruler?60:e.boss?25:e.named?12:1)*((e.boss||e.named)?1+bBonus('arena')*.1:1));
+ const g=Math.round((3+e.baseLv*2)*rm*(e.ruler?60:e.boss?25:e.named?12:1));
  addGold(g,e);
  ring(e.x,e.y-3,'#fff',e.boss?50:e.named?38:14);
  const xp=(7+e.baseLv*4)*(1+tier()*.3);
@@ -1886,6 +1888,138 @@ const lowBars=(get,color,unit)=>[...heroes].sort((a,b)=>get(a)-get(b)).slice(0,8
 const matPrice=id=>ITEMS[id][2]==='고급 재료'?45:9;
 const sellable=()=>Object.keys(ITEMS).filter(id=>S.items[id]>0&&ITEMS[id][2].includes('재료'));
 const sellTotal=()=>Math.round(sellable().reduce((a,id)=>a+matPrice(id)*S.items[id],0)*(1+bBonus('trade')*.12));
+
+/* ---------- 아레나: 다른 플레이어와 대전 ----------
+   내 팀 상위 5명이 상대 플레이어의 팀과 자동 전투한다. 이기면 레이팅·골드·보석,
+   지면 레이팅이 떨어진다. 대전권 5장, 30분마다 1장 회복.
+   상대 목록은 비슷한 레이팅의 다른 마을 플레이어들이고, 팀 코드를 주고받으면
+   친구의 실제 팀과도 비동기로 대전할 수 있다. 아레나 레벨이 오르면 보상과
+   아레나 안에서의 공격력이 오른다. */
+const ARENA_TICKET_MAX=5,ARENA_TICKET_MS=30*60*1000;
+const SP_ICON={cat:'🐱',dog:'🐶',hamster:'🐹',rabbit:'🐰',bear:'🐻'};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function arenaState(){
+ if(!S.arena||typeof S.arena!=='object')S.arena={rating:1000,wins:0,losses:0,streak:0,tickets:ARENA_TICKET_MAX,ticketT:Date.now()};
+ const a=S.arena;
+ if(a.tickets<ARENA_TICKET_MAX){const got=Math.floor((Date.now()-a.ticketT)/ARENA_TICKET_MS);
+  if(got>0){a.tickets=Math.min(ARENA_TICKET_MAX,a.tickets+got);a.ticketT=a.tickets>=ARENA_TICKET_MAX?Date.now():a.ticketT+got*ARENA_TICKET_MS;}}
+ else a.ticketT=Date.now();
+ return a;
+}
+const arenaRank=r=>r>=2200?'👑 마스터':r>=1800?'💎 다이아':r>=1500?'🏆 플래티넘':r>=1250?'🥇 골드':r>=1050?'🥈 실버':'🥉 브론즈';
+const heroPower=d=>Math.round(atkOf(d)*(1+passiveMods(d).atkSpd)/SPECIES[d.sp].cd*6+maxHpOf(d)*.55);
+const myArenaTeam=()=>[...heroes].filter(h=>!h.d.ghost&&h.state!=='expedition')
+ .sort((a,b)=>heroPower(b.d)-heroPower(a.d)).slice(0,5);
+const teamPower=team=>team.reduce((a,d)=>a+heroPower(d),0);
+const ARENA_PLAYERS=[['밤톨촌장','도토리 마을'],['숲속대장','이끼 마을'],['당근기사','클로버 마을'],['꿀단지','벌꿀 마을'],
+ ['달빛사냥꾼','은빛 마을'],['바람개비','언덕 마을'],['호두대장','호두 마을'],['솜사탕','구름 마을'],
+ ['태산촌장','바위 마을'],['초코우유','카카오 마을'],['별빛마법사','별자리 마을'],['폭풍토끼','바람 마을']];
+let arenaOpponents=null,arenaBattle=null;
+function makeArenaOpponent(tierIdx){
+ const a=arenaState(),team=myArenaTeam();
+ const avgLv=team.length?team.reduce((x,h)=>x+h.d.lv,0)/team.length:5;
+ const avgReb=team.length?team.reduce((x,h)=>x+h.d.reb,0)/team.length:0;
+ const off=[-90,0,90][tierIdx],lvOff=[-3,0,3][tierIdx];
+ const [name,village]=pick(ARENA_PLAYERS);
+ const gradePool=a.rating>=1600?[1,2,2,3,3,4]:a.rating>=1250?[0,1,1,2,2,3]:[0,0,1,1,1,2];
+ const teamData=Array.from({length:5},()=>{
+  const sp=pick(Object.keys(SPECIES));
+  const d={sp,name:pick(NAMES[sp]),grade:clamp(pick(gradePool)+(tierIdx===2&&Math.random()<.3?1:0),0,5),
+   lv:clamp(Math.round(avgLv+lvOff+rnd(-2,2)),1,REBIRTH_LV),reb:clamp(Math.round(avgReb+rnd(-1,1)+(tierIdx-1)*.5),0,REBIRTH_MAX),
+   gear:Math.max(0,Math.round(avgLv/4+rnd(-1,2))),mood:90,adv:'',skin:'',ghost:false};
+  if(d.reb>=REBIRTH_MAX&&Math.random()<.7)d.adv=pick(ADV_JOBS[sp]).id;
+  return d;});
+ const rawPower=teamPower(teamData),myPower=teamPower(team.map(h=>h.d))||rawPower;
+ const scale=clamp(myPower*[.8,.98,1.15][tierIdx]/rawPower,.45,1.7);
+ return {name,village,rating:Math.max(600,a.rating+off+Math.round(rnd(-25,25))),team:teamData,scale,power:Math.round(rawPower*scale)};
+}
+function ensureArenaOpponents(){if(!arenaOpponents)arenaOpponents=[0,1,2].map(makeArenaOpponent);return arenaOpponents;}
+const arenaDelta=(opp,win)=>{const diff=opp.rating-arenaState().rating;
+ return win?Math.round(clamp(14+diff/18,6,32)):-Math.round(clamp(11-diff/22,4,24));};
+function arenaReward(opp,win){
+ const base=(140+villageLv()*40+Math.max(0,opp.rating-1000)*.25)*(1+bBonus('arena')*.1);
+ return win?{gold:Math.round(base),gems:2+Math.floor(Math.random()*4)+(opp.rating>arenaState().rating?2:0)}
+  :{gold:Math.round(base*.25),gems:0};
+}
+function simArenaBattle(opp){
+ const mine=myArenaTeam();
+ const mk=(d,side)=>{const m=passiveMods(d),sc=side==='opp'?(opp.scale||1):1;return {d,side,name:d.name,sp:d.sp,
+  hp:Math.round(maxHpOf(d)*sc),max:Math.round(maxHpOf(d)*sc),atk:atkOf(d)*sc*(side==='my'?1+bBonus('arena')*.03:1),
+  def:Math.min(.75,SPECIES[d.sp].def+m.def),crit:SPECIES[d.sp].crit+m.crit,
+  spd:(1+m.atkSpd)/SPECIES[d.sp].cd,acts:0};};
+ const A=mine.map(h=>mk(h.d,'my')),B=opp.team.map(d=>mk(d,'opp'));
+ const steps=[{text:`⚔️ 우리 팀 VS ${esc(opp.name)}의 팀 — 대전 시작!`,my:1,opp:1}];
+ const frac=t=>t.reduce((a,u)=>a+Math.max(0,u.hp),0)/t.reduce((a,u)=>a+u.max,0);
+ let round=0;
+ while(A.some(u=>u.hp>0)&&B.some(u=>u.hp>0)&&round<40){
+  round++;
+  const order=[...A,...B].filter(u=>u.hp>0).sort((x,y)=>y.spd-x.spd);
+  const notes=[];
+  for(const u of order){
+   if(u.hp<=0)continue;
+   const foes=(u.side==='my'?B:A).filter(x=>x.hp>0);if(!foes.length)break;
+   const t=foes.sort((x,y)=>x.hp-y.hp)[0];
+   u.acts++;
+   const skill=u.acts%4===0,crit=Math.random()<u.crit;
+   const dmg=Math.max(1,Math.round(u.atk*rnd(.85,1.15)*(skill?1.9:1)*(crit?1.7:1)*(1-t.def)));
+   t.hp-=dmg;
+   if(skill)notes.push(`${u.side==='my'?'🔵':'🔴'} ${esc(u.name)} ${SPECIES[u.sp].skill}! ${esc(t.name)}에게 ${fmt(dmg)} 피해`);
+   if(t.hp<=0)notes.push(`💥 ${esc(t.name)} 쓰러졌다!`);
+  }
+  steps.push({text:`${round}라운드`+(notes.length?' · '+notes.join('<br>'):''),my:frac(A),opp:frac(B)});
+ }
+ const win=A.some(u=>u.hp>0)&&!B.some(u=>u.hp>0)||frac(A)>frac(B);
+ steps.push({text:win?'🎉 승리! 상대 팀을 모두 쓰러뜨렸어요':'😢 패배… 상대 팀이 더 강했어요',my:frac(A),opp:frac(B)});
+ return {opp,steps,step:0,win,done:false,reward:arenaReward(opp,win),delta:arenaDelta(opp,win),team:mine};
+}
+function startArenaBattle(opp){
+ const a=arenaState();
+ if(arenaBattle&&!arenaBattle.done)return toast('⚔️ 대전이 진행 중이에요');
+ if(a.tickets<1)return toast(`🎫 대전권이 없어요. ${fmtTime(Math.ceil((a.ticketT+ARENA_TICKET_MS-Date.now())/1000))} 뒤에 1장 회복돼요`);
+ if(!myArenaTeam().length)return toast('대전에 나갈 헌터가 없어요 (유령·원정 중 제외)');
+ a.tickets--;if(a.tickets===ARENA_TICKET_MAX-1)a.ticketT=Date.now();
+ arenaBattle=simArenaBattle(opp);save();
+ const tick=()=>{
+  if(!arenaBattle)return;
+  arenaBattle.step++;
+  if(arenaBattle.step>=arenaBattle.steps.length-1){finishArenaBattle();}
+  else setTimeout(tick,450);
+  renderSheet();
+ };
+ setTimeout(tick,450);
+}
+function finishArenaBattle(){
+ const b=arenaBattle;if(!b||b.done)return;b.done=true;b.step=b.steps.length-1;
+ const a=arenaState();
+ a.rating=Math.max(100,a.rating+b.delta);
+ if(b.win){a.wins++;a.streak++;b.team.forEach(h=>gainXp(h,25+h.d.lv));}else{a.losses++;a.streak=0;}
+ S.gold+=b.reward.gold;if(b.reward.gems)S.gems+=b.reward.gems;
+ arenaOpponents=null;hud();save();
+ toast(b.win?`🏟️ 아레나 승리! 레이팅 ${a.rating} (${b.delta>=0?'+':''}${b.delta}) · 골드 ${fmt(b.reward.gold)} · 보석 ${b.reward.gems}`
+  :`🏟️ 아레나 패배… 레이팅 ${a.rating} (${b.delta}) · 골드 ${fmt(b.reward.gold)}`,true);
+}
+/* 팀 코드: 친구와 주고받아 실제 팀끼리 비동기 대전 */
+function myTeamCode(){
+ const a=arenaState();
+ const data={v:1,name:'우리 마을',rating:a.rating,
+  team:myArenaTeam().map(h=>({sp:h.d.sp,name:h.d.name,grade:h.d.grade,lv:h.d.lv,reb:h.d.reb,gear:h.d.gear,adv:h.d.adv||''}))};
+ return 'AH1.'+btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+}
+function parseTeamCode(code){
+ try{
+  const data=JSON.parse(decodeURIComponent(escape(atob(String(code).trim().replace(/^AH1\./,'')))));
+  if(!data||!Array.isArray(data.team)||!data.team.length)return null;
+  const team=data.team.slice(0,5).filter(d=>d&&SPECIES[d.sp]).map(d=>({sp:d.sp,
+   name:String(d.name||'헌터').slice(0,12),grade:clamp(Math.round(d.grade)||0,0,5),
+   lv:clamp(Math.round(d.lv)||1,1,REBIRTH_LV),reb:clamp(Math.round(d.reb)||0,0,REBIRTH_MAX),
+   gear:clamp(Math.round(d.gear)||0,0,60),mood:90,
+   adv:ADV_JOBS[d.sp].some(j=>j.id===d.adv)?d.adv:'',skin:'',ghost:false}));
+  if(!team.length)return null;
+  return {name:String(data.name||'상대 플레이어').slice(0,16),village:'팀 코드 대전',
+   rating:clamp(Math.round(data.rating)||1000,100,3000),team,power:teamPower(team)};
+ }catch(e){return null;}
+}
+
 const FAC_BODY={
  trade(l){
   const mats=sellable();
@@ -1928,7 +2062,29 @@ const FAC_BODY={
   return `<div class="money">${cell('스킬 쿨타임','-'+Math.min(30,(l-1)*2)+'%')}${cell('훈련 단계',l+'단계')}</div>`;
  },
  arena(l){
-  return `<div class="money">${cell('토벌 골드','+'+(l-1)*10+'%')}${cell('아레나 단계',l+'단계')}</div>`;
+  const a=arenaState(),mine=myArenaTeam(),myPower=teamPower(mine.map(h=>h.d));
+  if(arenaBattle){
+   const b=arenaBattle,cur=b.steps[Math.min(b.step,b.steps.length-1)];
+   const log=b.steps.slice(0,b.step+1).map(s=>s.text).join('<br>');
+   return `<div class="sub" style="text-align:center;font-size:4.2cqw">🔵 우리 팀 <b>VS</b> 🔴 ${esc(b.opp.name)} <small>(${esc(b.opp.village)} · 레이팅 ${b.opp.rating})</small></div>
+   ${bar('🔵 우리 팀',cur.my*100,'#4a9e3f',Math.round(cur.my*100)+'%')}
+   ${bar('🔴 상대 팀',cur.opp*100,'#e85d4a',Math.round(cur.opp*100)+'%')}
+   <div class="arenalog">${log}</div>
+   ${b.done?`<div class="sub" style="margin-top:2cqw;text-align:center">${b.win?'🎉 승리':'😢 패배'} · 레이팅 ${a.rating} (${b.delta>=0?'+':''}${b.delta}) · 골드 ${fmt(b.reward.gold)}${b.reward.gems?' · 보석 '+b.reward.gems:''}</div>
+   <div class="btns">${btn('상대 목록으로','arenaBack','','gold')}</div>`
+   :`<div class="sub" style="margin-top:2cqw;text-align:center">⚔️ 대전 중…</div>`}`;
+  }
+  const opps=ensureArenaOpponents();
+  const teamImgs=team=>`<div class="arenateam">${team.map(d=>`<img src="assets-v2/${d.sp}.png" alt="${SPECIES[d.sp].animal}">`).join('')}</div>`;
+  const oppRow=(o,i)=>`<div class="row"><div class="nm">${esc(o.name)} <small>${esc(o.village)} · 레이팅 ${o.rating} · 전투력 ${fmt(o.power)}</small>
+   <small>${o.team.map(d=>SP_ICON[d.sp]+' Lv.'+d.lv+(d.reb?' ♻'+d.reb:'')).join(' ')}</small></div>
+   ${btn(a.tickets>0?`⚔️ 대전<br><small>승리 시 +${arenaDelta(o,true)}</small>`:'🎫 대전권 없음','arenaFight',i,a.tickets>0?'gold':'off')}</div>`;
+  return `<div class="money">${cell('레이팅',a.rating+' · '+arenaRank(a.rating))}${cell('🎫 대전권',a.tickets+'/'+ARENA_TICKET_MAX)}${cell('전적',a.wins+'승 '+a.losses+'패'+(a.streak>1?' · '+a.streak+'연승':''))}</div>
+  <div class="sub" style="margin-top:2cqw">🔵 내 팀 (전투력 ${fmt(myPower)}) · 보상 +${(l-1)*10}%</div>
+  ${teamImgs(mine.map(h=>h.d))}
+  <div class="sub" style="margin-top:2cqw">🔴 대전 상대</div>
+  ${opps.map(oppRow).join('')}
+  <div class="btns">${btn('🔄 상대 새로고침','arenaRefresh')}${btn('📋 내 팀 코드 복사','arenaCode')}${btn('🤝 친구 코드로 대전','arenaImport')}</div>`;
  }};
 
 const PANELS={
@@ -1996,7 +2152,7 @@ const PANELS={
   +(br<1?bar('🏚 내구도',br*100,br<=.2?'#ff5a48':br<=.5?'#ffb02e':'#7ee06a',Math.ceil(br*100)+'%')
    +`<div class="btns">${btn(repairLabel(k),'repair',k,S.gold>=repairPlan(k).gold?'gold':'off')}</div>`:'')
   +FAC_BODY[k](l)
-  +`<div class="sub" style="margin-top:2cqw">이용 중 ${now.length}명${wait.length?' · 예정 '+wait.length+'명':''}</div>
+  +(k==='arena'?'':`<div class="sub" style="margin-top:2cqw">이용 중 ${now.length}명${wait.length?' · 예정 '+wait.length+'명':''}</div>`)+`
   <div class="btns">${l>=20?btn('MAX','none','','off'):btn(`<span class="coin"></span> ${fmt(c)} 업그레이드`,'up',k,S.gold>=c?'gold':'off')}${btn('🏗 배치 바꾸기','layout')}${btn('건물 목록','open','build')}</div>`];
  },
  build(){
@@ -2103,9 +2259,10 @@ const PANELS={
    <p>보스·네임드·지배자 레이드에서는 최대 체력의 3% 이상 데미지를 넣은 헌터만 인정돼요. 옆에 서 있기만 하거나 막타만 친 헌터는 제외돼요.</p>`)
   +sec('🧭 주민 원정',`<p>좌측 상단 주민 원정에서 주민 최대 3명을 목적지로 보내요. 가까운 숲 1분, 안개 계곡 3분, 먼 설산 10분이에요. 원정 중에는 마을·사냥터에서 사라지고, 귀환하면 광장에 도착하며 골드·보석·재료·경험치가 자동으로 지급돼요. 성공률에 따라 고전하면 보상이 줄고 지쳐서 돌아와요. 게임을 꺼도 원정은 벽시계로 진행돼요. 마을을 지킬 1명은 남아야 출발할 수 있어요.</p>`)
   +sec('📋 게시판 의뢰',`<p>헌터가 마을에 돌아오면 게시판에 들러 의뢰를 알아서 가져가요. 게시판 레벨이 오르면 네임드·보스 토벌 의뢰도 섞여 나오고 보상도 늘어요. 완료하면 보상 골드는 헌터 지갑에, 보석은 마을에 지급돼요. 다른 사냥터로 재배치하면 기존 의뢰는 반납해요.</p>`)
-  +sec('🏘️ 건물',`<p>건물을 누르면 그 건물 전용 창이 열리고, 판매·이용 정보와 업그레이드만 보여요. 거래소(전리품 시세·재료 판매), 식당(배고픔 회복), 병원(치료), 여관(에너지 회복·헌터 정원), 주점(기분·경험치), 무기상점(공격력), 대장간(장비 강화), 게시판(의뢰), 훈련장(스킬 쿨타임), 아레나(토벌 골드)가 있어요.</p>
+  +sec('🏘️ 건물',`<p>건물을 누르면 그 건물 전용 창이 열리고, 판매·이용 정보와 업그레이드만 보여요. 거래소(전리품 시세·재료 판매), 식당(배고픔 회복), 병원(치료), 여관(에너지 회복·헌터 정원), 주점(기분·경험치), 무기상점(공격력), 대장간(장비 강화), 게시판(의뢰), 훈련장(스킬 쿨타임), 아레나(다른 플레이어 대전)가 있어요.</p>
    <p>건물 배치는 직접 바꿀 수 있어요. 건물에는 내구도가 있어서 손상되면 효율이 떨어지고, 파괴되면 이용할 수 없어요. 목재와 골드로 수리할 수 있고, 업그레이드하면 내구도도 일부 복구돼요.</p>`)
   +sec('♻ 환생과 전직',`<p>헌터는 최대 5회까지 환생할 수 있어요. 환생할 때마다 액티브 → 패시브 → 액티브 → 패시브 → 궁극기 순으로 스킬이 하나씩 생겨요. 환생 5회를 끝내면 스테이터스 창에서 1차 전직(종마다 2갈래 중 선택)이 가능해지고, 그 뒤는 강화와 아이템의 영역이에요. 환생과 전직은 주민 목록에서 헌터를 눌러 스테이터스 창에서 직접 해요. 자동 환생은 없어요.</p>`)
+  +sec('🏟️ 아레나 대전',`<p>아레나에서는 다른 플레이어의 팀과 대전해요. 내 헌터 중 전투력이 높은 5명이 자동으로 팀을 이뤄 상대 팀과 싸우고, 이기면 레이팅과 골드·보석을 받아요. 지면 레이팅이 떨어져요. 대전권은 5장까지 있고 30분마다 1장씩 회복돼요. 아레나 레벨이 오르면 대전 보상과 아레나 안에서의 공격력이 올라요.</p><p>내 팀 코드를 복사해 친구에게 보내면, 친구가 그 코드로 내 팀과 대전할 수 있어요. 반대로 친구의 팀 코드를 입력하면 친구의 실제 팀과 대전해요.</p>`)
   +sec('💰 상점과 속도',`<p>상점에서는 방문 헌터 초대, 특별 초대장, 스킨을 살 수 있어요. 2배속은 유료 팩으로 영구 이용하고, 3배속은 없어요. 지금은 임시 결제라 상점에서 팩을 누르고 임시로 결제하기를 누르면 실제 돈 없이 바로 지급돼요. 자리를 비우면 최대 8시간까지 오프라인 보상이 쌓이고, 자동 저장은 5초마다 돼요.</p>`)
   +`<div class="btns">${btn('설정으로 돌아가기','open','settings')}</div>`];
  },
@@ -2221,6 +2378,16 @@ const ACT={
   else if(expSel.size>=3)toast('원정대는 최대 3명까지예요');
   else expSel.add(name);},
  expStart:()=>{startExpedition();},
+ arenaFight:i=>{const o=ensureArenaOpponents()[+i];if(o)startArenaBattle(o);},
+ arenaRefresh:()=>{if(arenaBattle&&!arenaBattle.done)return;arenaOpponents=null;},
+ arenaBack:()=>{arenaBattle=null;},
+ arenaCode:()=>{const code=myTeamCode();
+  const ok=()=>toast('📋 팀 코드를 복사했어요. 친구에게 보내면 내 팀과 대전할 수 있어요',true);
+  try{navigator.clipboard.writeText(code).then(ok,()=>prompt('내 팀 코드예요. 복사해서 친구에게 보내세요',code));}
+  catch(e){prompt('내 팀 코드예요. 복사해서 친구에게 보내세요',code);}},
+ arenaImport:()=>{const code=prompt('친구의 팀 코드를 붙여넣으세요');if(!code)return;
+  const o=parseTeamCode(code);if(!o)return toast('⚠ 팀 코드를 읽을 수 없어요');
+  startArenaBattle(o);},
  pay:k=>{if(PACKS[k]&&!PACKS[k].owned())openSheet('pay',k);},
  payDone:k=>{const p=PACKS[k];if(!p||p.owned())return;grantPack(k);
   toast(`✅ ${p.name} 결제 완료!`,true);openSheet('shop');},
@@ -2518,6 +2685,12 @@ function parseSave(text){
    &&s.expedition.members.length&&s.expedition.members.every(n=>s.heroes.some(h=>h.name===n))))s.expedition=null;
  if(!num(s.expDone))s.expDone=0;if(typeof s.expLast!=='string')s.expLast='';
  if(!num(s.rulerCd))s.rulerCd=0;if(!num(s.rulerKills))s.rulerKills=0;
+ {const a=(s.arena&&typeof s.arena==='object')?s.arena:{};
+  s.arena={rating:num(a.rating)?clamp(Math.round(a.rating),100,3000):1000,
+   wins:num(a.wins)?Math.max(0,Math.round(a.wins)):0,losses:num(a.losses)?Math.max(0,Math.round(a.losses)):0,
+   streak:num(a.streak)?Math.max(0,Math.round(a.streak)):0,
+   tickets:num(a.tickets)?clamp(Math.round(a.tickets),0,5):5,
+   ticketT:num(a.ticketT)?a.ticketT:Date.now()};}
  s.speed2=raw.speed2===true;s.noAds=raw.noAds===true;s.skinPack=raw.skinPack===true;s.speed=s.speed2&&s.speed===2?2:1; // 2배속은 유료 팩 보유 시에만
  s.bhp={};for(const k in FAC){const v=raw.bhp&&raw.bhp[k];
   s.bhp[k]=num(v)?clamp(v,0,maxBhp(k,s.b[k])):maxBhp(k,s.b[k]);}
