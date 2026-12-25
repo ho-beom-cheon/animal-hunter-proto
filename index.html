@@ -531,6 +531,23 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .navrow .menu{background:linear-gradient(180deg,#96682f,#6b4423 52%,#452a12);border:.6cqw solid #f0c96a;border-radius:3.4cqw;box-shadow:inset 0 .9cqw 0 rgba(255,236,180,.55),inset 0 -1.4cqw 0 rgba(0,0,0,.42),0 1.2cqw 2.4cqw rgba(0,0,0,.6);text-shadow:0 1px 3px #000}
 .navrow .menu:active{transform:translateY(.5cqw);box-shadow:inset 0 .5cqw 0 rgba(255,236,180,.4),0 .5cqw 1.2cqw rgba(0,0,0,.6)}
 .zones button:active,.hud2 .hbtn:active{transform:translateY(.4cqw)}
+
+/* ---------- 퀄리티 리뷰 R2: 픽셀 바닥·큰 유닛·이름표 층·장식 성능 ---------- */
+/* 바닥: 부드러운 수채 JPG 대신 코드 생성 픽셀 타일(px-*-tN.png, 128px 심리스).
+   점 패턴 오버레이(인공적인 분홍 점) 제거, 큰 얼룩 변화만 얹음 */
+.area.town{background-image:radial-gradient(52cqw 34cqw at 24% 28%,rgba(255,255,220,.10),transparent 70%),radial-gradient(58cqw 38cqw at 78% 74%,rgba(20,50,12,.16),transparent 72%),url(assets-pixel/grounds/px-left-t1.png)!important;background-size:cover,cover,24cqw!important;background-repeat:no-repeat,no-repeat,repeat!important;background-position:center,center,center!important;image-rendering:pixelated}
+/* 길·광장: 픽셀 바닥 위에서도 흙길로 읽히게 점 질감 + 진한 가장자리 */
+.road{opacity:.72!important;background:radial-gradient(circle at 50% 50%,rgba(150,112,62,.5) 0 .5cqw,transparent .8cqw) 0 0/5.5cqw 4.5cqw,linear-gradient(90deg,transparent,rgba(216,182,122,.92) 24% 76%,transparent)!important}
+.plaza{opacity:.78!important;background:radial-gradient(circle at 50% 50%,rgba(150,112,62,.45) 0 .55cqw,transparent .85cqw) 0 0/6cqw 5cqw,radial-gradient(34cqw 15cqw at 32% 38%,rgba(236,211,160,.9) 0 52%,transparent 76%),rgba(222,192,138,.85)!important}
+/* 건물 받침 그림자 진하게 (땅에 붙어 보이게) */
+.lot.haspx::before{width:124%;height:50%;background:radial-gradient(ellipse at 50% 46%,rgba(226,198,144,.7) 0 50%,rgba(190,156,100,.36) 66%,transparent 78%);box-shadow:0 2cqw 3cqw rgba(18,34,8,.62)}
+.lot img.bld{filter:drop-shadow(0 1.6cqw 1.2cqw rgba(16,28,6,.66)) saturate(1.08) contrast(1.03)}
+/* 건물 이름표: 조금 작게. 층(z)은 drawLayout에서 부지 y 기준으로 정해
+   건물 남쪽에 선 헌터가 이름표 위로, 북쪽 헌터는 아래로 지나감 */
+.fac{font-size:max(2.7cqw,10px);padding:.3cqw .9cqw}
+/* 장식 성능: 621개 전부에 걸린 drop-shadow 필터 제거(개별 오프스크린 페인트 유발).
+   그림자는 발밑 타원 배경으로 대체하고, 화면 밖 장식은 JS 컬링으로 숨김 */
+.deco-item{filter:none;background:radial-gradient(ellipse 48% 8% at 50% 98%,rgba(14,28,6,.48),transparent 72%)}
 </style></head><body>
 <main id="stage">
 <div id="shaker"><div id="world">
@@ -1346,7 +1363,7 @@ function dressHTML(sp,id,style='',reb=0,vr=0,node=0){
   (deco?(k.halo?'<b class="halo"></b>':'')+(k.hat?`<i class="hat">${k.hat}</i>`:'')+(k.acc?`<i class="acc">${k.acc}</i>`:''):'')+'</div>';
 }
 // 마을·사냥터 캐릭터에 착용 스킨 + 환생 착장 반영 (환생할수록 조금씩 커 보임)
-function dressUnit(u){const reb=clamp(u.d.reb||0,0,REBIRTH_MAX),h=u.h*(1+reb*.022);
+function dressUnit(u){const reb=clamp(u.d.reb||0,0,REBIRTH_MAX),h=u.h*1.18*(1+reb*.022); // 그림만 18% 크게 (판정은 u.h·좌표 그대로)
  u.face.innerHTML=dressHTML(u.sprite,u.d.skin,`width:${h*BODY[u.sprite][0]}cqw;height:${h}cqw`,reb,u.d.vr,hunterNode(u.d));u.frame=-1;}
 function skinFallback(el){badImg.add(el.getAttribute('src'));heroes.forEach(dressUnit);sheetHtml='';renderSheet();}
 
@@ -1550,7 +1567,7 @@ function setGround(el,p,size){
  el.dataset.want=p;
  const apply=()=>{if(el.dataset.want!==p)return;
   if(size==='hall'){Object.assign(el.style,{backgroundImage:`radial-gradient(70% 55% at 50% 42%,rgba(150,92,220,.28),transparent 70%),url(${PX+p}),linear-gradient(#241238,#180b2a)`,backgroundSize:'cover,118cqw auto,cover',backgroundRepeat:'no-repeat',backgroundPosition:'center,center 44%,center'});}
-  else Object.assign(el.style,{backgroundImage:`radial-gradient(circle at 50% 50%,rgba(255,255,255,.07) 0 .45cqw,transparent .75cqw),radial-gradient(circle at 50% 50%,rgba(0,0,0,.07) 0 .55cqw,transparent .9cqw),radial-gradient(46cqw 30cqw at 24% 28%,rgba(255,255,255,.10),transparent 70%),radial-gradient(52cqw 34cqw at 78% 72%,rgba(0,0,0,.16),transparent 72%),radial-gradient(115% 90% at 50% 45%,transparent 58%,rgba(0,0,0,.30)),url(${PX+p})`,backgroundSize:`6.5cqw 5.5cqw,10.5cqw 8.5cqw,cover,cover,cover,${size}`,backgroundRepeat:'repeat,repeat,no-repeat,no-repeat,no-repeat,repeat',backgroundPosition:'0 0,3.2cqw 4.1cqw,center,center,center,center'});
+  else Object.assign(el.style,{backgroundImage:`radial-gradient(46cqw 30cqw at 24% 28%,rgba(255,255,255,.10),transparent 70%),radial-gradient(52cqw 34cqw at 78% 72%,rgba(0,0,0,.16),transparent 72%),radial-gradient(115% 90% at 50% 45%,transparent 58%,rgba(0,0,0,.30)),url(${PX+p})`,backgroundSize:`cover,cover,cover,${size}`,backgroundRepeat:'no-repeat,no-repeat,no-repeat,repeat',backgroundPosition:'center,center,center,center'});
   el.classList.add('px');};
  pxReady(p)?apply():pxImg(p).addEventListener('load',apply,{once:true});
 }
@@ -1558,14 +1575,14 @@ function setGround(el,p,size){
 let pxTier=-1;
 function syncPixel(){
  const t=diffTier();if(t===pxTier)return;pxTier=t;
- for(const k of [...pxCache.keys()]){const m=k.match(/^(?:monsters\/t|grounds\/\w+-t)(\d)/);if(m&&+m[1]!==t+1)pxCache.delete(k);}
+ for(const k of [...pxCache.keys()]){const m=k.match(/^(?:monsters\/t|grounds\/(?:px-)?[\w-]+-t)(\d)/);if(m&&+m[1]!==t+1)pxCache.delete(k);}
  for(let s=0;s<4;s++)for(const f of MOB_FRAMES)pxImg(mobPath(`t${t+1}s${s}`,f));
  for(const sp of Object.keys(SPECIES))for(const f of HERO_FRAMES)pxImg(heroPath(sp,f));
  const zone=c=>document.querySelector('.zone.hunt'+c);
- setGround(zone('.snow'),`grounds/farleft-t${t+1}.jpg`,'44cqw');
- setGround(zone(':not(.snow):not(.deep):not(.lava):not(.ruler)'),`grounds/left-t${t+1}.jpg`,'44cqw');
- setGround(zone('.deep'),`grounds/right-t${t+1}.jpg`,'44cqw');
- setGround(zone('.lava'),`grounds/farright-t${t+1}.jpg`,'44cqw');
+ setGround(zone('.snow'),`grounds/px-farleft-t${t+1}.png`,'24cqw');
+ setGround(zone(':not(.snow):not(.deep):not(.lava):not(.ruler)'),`grounds/px-left-t${t+1}.png`,'24cqw');
+ setGround(zone('.deep'),`grounds/px-right-t${t+1}.png`,'24cqw');
+ setGround(zone('.lava'),`grounds/px-farright-t${t+1}.png`,'24cqw');
  setGround(zone('.ruler'),'grounds/raid.png','hall');
 }
 // 건물 그림: 지은 건물만 받음. 회관·여관·대장간은 Lv.10부터 고급 외형
@@ -1598,7 +1615,7 @@ const TOKEN_RECIPE=[{mats:[['e0',6],['emb0',3]],gold:1500,lv:1},{mats:[['e1',8],
 /* ---------- 약제상 로즈메리 (포션 상점 앞 NPC, 배치를 따라감) ---------- */
 function syncApo(){
  if(!built('potion')){if(apo){apo.el.remove();apo=null;}return;}
- if(!apo){apo=makeUnit('rabbit',11.4,'hue-rotate(250deg) saturate(1.6)','npcunit');apo.hpBox.style.display='none';
+ if(!apo){apo=makeUnit('rabbit',13.4,'hue-rotate(250deg) saturate(1.6)','npcunit');apo.hpBox.style.display='none';
   apo.tagEl.textContent='🌿 약제상 로즈메리';apo.talk=3;
   const im=apo.face.firstElementChild;im.className='px';im.onerror=()=>pxFallback(im,'rabbit');im.src=PX+heroPath('rabbit','idle');}
  const f=FAC.potion;apo.x=apo.px=130+f.px+f.w*.22;apo.y=apo.py=f.py+f.h+.6;
@@ -1699,7 +1716,8 @@ function animateUnit(u){
 }
 function place(u){
  const vsx=(u.x-(cam+50))*zoom/100+.5,vsy=(u.y-camY)*zoom*TILT/100+.5;
- if(vsx<-.32||vsx>1.32||vsy<-.32||vsy>1.32){u.px=u.x;u.py=u.y;return;} // 화면 밖 유닛은 DOM 갱신 생략
+ if(vsx<-.32||vsx>1.32||vsy<-.32||vsy>1.32){u.px=u.x;u.py=u.y;if(u._vis!==false){u._vis=false;u.el.style.visibility='hidden';}return;} // 화면 밖 유닛은 DOM 갱신·페인트 생략
+ if(u._vis===false){u._vis=true;u.el.style.visibility='';}
  u.el.style.left=(u.x/3.6)+'%';u.el.style.top=((u.y+100)/3)+'%';u.el.style.zIndex=Math.round(u.y+100);
  // 이름표·말풍선이 화면 가장자리에서 잘리지 않게 안쪽으로 밀고, 겹치면 한 단 위로
  const sx=(u.x-(cam+50))*zoom/100+.5;
@@ -2024,7 +2042,7 @@ function applyEnemyLook(e,def){
  const img=e.face.firstElementChild,tier=Math.min(e.tier,7),slot=e.ruler?RULER_SLOT[tier]:BEAST_SLOTS.indexOf(def[0]);
  e.species=e.ruler?TIER_BEASTS[tier][slot][0]:def[7];e.el.dataset.species=e.species;
  e.sprite=def[0];e.gait=def[0]==='snake'&&!SERPENTS[e.species]?'boar':def[0];
- e.mobKey=`t${tier+1}s${slot}`;e.act=null;e.frame=-1;e.imgH=def[3]*(e.ruler?.8:e.boss?.74:e.named?1.08:.9);
+ e.mobKey=`t${tier+1}s${slot}`;e.act=null;e.frame=-1;e.imgH=def[3]*(e.ruler?.94:e.boss?.86:e.named?1.24:1.06)*(SERPENTS[e.species]?.8:1); // 그림만 확대 (판정 무변경, 뱀류는 가로로 길어 보정)
  e.el.style.setProperty('--head',(e.imgH*.12).toFixed(1)+'cqw'); // 무기 든 큰 프레임이 이름표를 덮지 않게 띄움
  const first=mobPath(e.mobKey,'move1');
  img.className='px';
@@ -3934,7 +3952,8 @@ addEventListener('pointercancel',()=>pressing=false);
 /* ---------- 카메라 드래그 & 터치 ---------- */
 // cam: 화면 가운데의 월드 x - 50 (배율 1일 때 왼쪽 끝), camY: 가운데 y(%), zoom: 배율
 const ZOOM_MIN=.65,ZOOM_MAX=2.5; // 넓어진 맵 전체 보기용 축소
-let cam=130,camY=50,zoom=1.32,camTarget=null,drag=null,pinch=null; // 이블헌터식 가까운 카메라가 기본 (전체 보기는 핀치 축소/구역 재탭)
+let cam=130,camY=50,zoom=1.32,camTarget=null,drag=null,pinch=null;
+const decoItems=[];let cullAt=null; // 장식 컬링용 목록 {el,x,y,s} // 이블헌터식 가까운 카메라가 기본 (전체 보기는 핀치 축소/구역 재탭)
 const TILT=.84; // 이블헌터식 기울어진 카메라: 땅 세로 압축, 캐릭터·건물은 역보정으로 바로 세움
 const touches=new Map();
 // 배율에 맞춰 월드 밖이 보이지 않게 제한
@@ -3945,6 +3964,20 @@ function measureStage(){stageW=stage.clientWidth;stageH=stage.clientHeight;}
 function applyCam(){
  if(!stageW)measureStage();
  world.style.transform=`translate3d(${stageW/2-(cam+50)/100*stageW*zoom}px,${stageH/2-(camY+100)/100*stageH*zoom*TILT}px,0) scale(${zoom},${zoom*TILT})`;
+ cullDeco();
+}
+// 화면 밖 장식 숨김: 카메라가 일정 거리 움직였을 때만 621개를 훑어 visibility 토글.
+// 여유(margin)를 둬 드래그 중 가장자리에서 장식이 튀어나오지 않게 함
+function cullDeco(){
+ if(!decoItems.length)return;
+ const cx=cam+50,cy=camY;
+ if(cullAt&&Math.abs(cx-cullAt[0])<9&&Math.abs(cy-cullAt[1])<9&&Math.abs(zoom-cullAt[2])<.04)return;
+ cullAt=[cx,cy,zoom];
+ const hw=50/zoom+18,hh=50/(zoom*TILT)+22;
+ for(const d of decoItems){
+  const vis=Math.abs(d.x-cx)<hw+d.s&&d.y>cy-hh&&d.y<cy+hh+d.s*1.6;
+  if(d.vis!==vis){d.vis=vis;d.el.style.visibility=vis?'':'hidden';}
+ }
 }
 let slowHudT=0;
 function slowHudSoon(){const n=performance.now();if(n-slowHudT>160){slowHudT=n;slowHud();}}
@@ -4066,9 +4099,9 @@ for(const k in FAC){
 {let seed=1234567;const sr=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
  const put=(x,y,kind,size)=>{const d=document.createElement('img');d.className='deco-item';d.alt='';d.draggable=false;d.decoding='async';
   d.src='assets-pixel/deco/'+kind+'.png';
-  d.style.left=(x/3.6)+'%';d.style.top=((y+100)/3)+'%';d.style.width=size+'cqw';
+  if(kind==='stump')size*=.6;d.style.left=(x/3.6)+'%';d.style.top=((y+100)/3)+'%';d.style.width=size+'cqw';
   if(sr()<.5)d.style.transform='translate(-50%,-100%) scale(-1,1) scaleY(1.19)';
-  d.style.zIndex=Math.round(y+100)+2;$('deco').appendChild(d)};
+  d.style.zIndex=Math.round(y+100)+2;$('deco').appendChild(d);decoItems.push({el:d,x,y,s:size,vis:true})};
  const pickA=a=>a[sr()*a.length|0];
  const scatter=(xmin,xmax,ymin,ymax,n,kinds,smin,smax,avoid)=>{let placed=0,guard=0;
   while(placed<n&&guard++<n*30){const x=xmin+sr()*(xmax-xmin),y=ymin+sr()*(ymax-ymin);
@@ -4105,6 +4138,7 @@ for(const k in FAC){
  scatter(248,354,-6,102,44,['mushroom','crystal','pebble','deepbush','flower3'],2.8,5.5,(x,y)=>near(x,y,[[256,44]],9));
  scatter(6,354,114,194,38,['lavarock','lavarock2','flame','emberrock'],5.5,11,(x,y)=>near(x,y,[[164,126],[180,116]],12));
  scatter(6,354,114,194,42,['emberrock','flame','pebble'],2.8,5.5,(x,y)=>near(x,y,[[164,126]],9));
+ cullAt=null;cullDeco();
 }
 
 /* ---------- 사냥터 동상 (몬스터 수 조절) ---------- */
@@ -4135,7 +4169,7 @@ function drawLayout(layout){
   const [px,py,w,h,rot]=SLOTS[layout[k]],el=lotEls[k],tag=facEls[k];
   el.style.left=(130+px)/3.6+'%';el.style.top=(py+100)/3+'%';
   el.style.width=w/3.6+'%';el.style.height=h/3+'%';
-  tag.style.left=(130+px+w/2)/3.6+'%';tag.style.top=(py+h+100)/3+'%'; // 이름표는 건물 그림 아래(부지 밑변)에
+  tag.style.left=(130+px+w/2)/3.6+'%';tag.style.top=(py+h-2.2+100)/3+'%';tag.style.zIndex=Math.round(py+h+100)+1; // 이름표는 부지 밑변, 층은 그 y 기준(남쪽 헌터가 위로 지남)
   el.style.setProperty('--rot',rot+'deg');el.style.transform=`rotate(${rot}deg) scaleY(1.19)`;tag.style.transform='translate(-50%,-30%) scaleY(1.19)';
   el.classList.remove('drag');tag.classList.remove('drag');
   el.classList.toggle('sel',!!edit&&edit.sel===k);
