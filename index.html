@@ -481,7 +481,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .unit .dress img.px{position:absolute;left:50%;bottom:0;width:auto;max-width:none;transform:translateX(-50%)}
 .enemy .face{position:relative}
 .enemy .face img.px{position:absolute;left:50%;bottom:0;max-width:none;transform:translateX(-50%)}
-.pxfx{opacity:1;position:absolute;z-index:118;pointer-events:none;transform:translate(-50%,-64%) scaleY(1.04);mix-blend-mode:screen;filter:saturate(1.25) brightness(1.12)}
+.pxfx{opacity:.88;position:absolute;z-index:118;pointer-events:none;transform:translate(-50%,-64%) scaleY(1.04);mix-blend-mode:screen;filter:saturate(1.15) brightness(1.05)}
 .area.town{background:url(assets-pixel/grounds/left-t1.jpg) center/cover no-repeat,#6fa348;image-rendering:pixelated}
 .zone.hunt{}
 .zone.hunt.ruler.px>div{display:none}
@@ -852,15 +852,15 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 .deco-item{filter:brightness(.94) saturate(.96)}
 
 /* ===== 하단 메뉴 업그레이드: 이블헌터식 목재·황금 프레임 바 (2026-12-25) ===== */
-.bottom{padding:2.2cqw 2cqw calc(2.2cqw + env(safe-area-inset-bottom))!important;
+.bottom{padding:1.6cqw 1.8cqw calc(1.6cqw + env(safe-area-inset-bottom))!important;
  background:linear-gradient(180deg,rgba(20,12,5,0),rgba(20,12,5,.55) 18%,#241708 34%,#180e04)!important;
  border-top:.7cqw solid #c9973f;box-shadow:0 -1.2cqw 3cqw rgba(0,0,0,.55),inset 0 .5cqw 0 rgba(255,230,170,.35)}
-.zones{gap:1.2cqw;margin-bottom:2cqw}
-.zones button{height:9.2cqw;border-radius:2cqw!important;border:.5cqw solid #8a6428!important;
+.zones{gap:1cqw;margin-bottom:1.2cqw}
+.zones button{height:7cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .4cqw;border-radius:2cqw!important;border:.5cqw solid #8a6428!important;
  background:linear-gradient(180deg,#4a3418,#2c1c0a)!important;color:#e8dcc0!important;
  box-shadow:inset 0 .6cqw 0 rgba(255,230,180,.28),inset 0 -1cqw 0 rgba(0,0,0,.5),0 .8cqw 1.6cqw rgba(0,0,0,.5)!important;
- font-size:2.65cqw!important;text-shadow:1px 1px 0 #000!important}
-.zones button::before{content:'';display:block;width:1.9cqw;height:1.9cqw;margin:0 auto .35cqw;border-radius:50%;
+ font-size:2.05cqw!important;letter-spacing:-.04em;text-shadow:1px 1px 0 #000!important}
+.zones button::before{content:'';display:inline-block;vertical-align:-.15cqw;width:1.1cqw;height:1.1cqw;margin-right:.35cqw;border-radius:50%;
  box-shadow:0 0 1.4cqw currentColor,inset 0 -.5cqw .8cqw rgba(0,0,0,.45)}
 #z0{color:#bfe6ff!important}#z0::before{background:#dff4ff}
 #z1{color:#b8e986!important}#z1::before{background:#7ec850}
@@ -870,16 +870,24 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 #z5{color:#ff9ad5!important}#z5::before{display:none}
 .zones button.on{background:linear-gradient(180deg,#ffe9a0,#e0a83c 62%,#c07f16)!important;border-color:#fff3c4!important;
  color:#3a2206!important;box-shadow:inset 0 .6cqw 0 rgba(255,255,255,.75),0 0 3cqw rgba(255,200,60,.65),0 .8cqw 1.6cqw rgba(0,0,0,.5)!important;text-shadow:none!important}
-.navrow{gap:2cqw}
-.menu{height:16.5cqw!important;border-radius:2.6cqw!important;border:.65cqw solid #d9a84e!important;
+.navrow{gap:1.6cqw}
+.menu{height:12.2cqw!important;border-radius:2.6cqw!important;border:.65cqw solid #d9a84e!important;
  background:linear-gradient(180deg,#7a5226,#4a2f12 55%,#33200c)!important;color:#fff3c4!important;
  box-shadow:inset 0 .9cqw 0 rgba(255,236,180,.5),inset 0 -1.6cqw 0 rgba(0,0,0,.5),0 1.4cqw 2.6cqw rgba(0,0,0,.65)!important;
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4cqw}
-.menu .pxicon{width:8.6cqw!important;height:8.6cqw!important;filter:drop-shadow(0 .7cqw .6cqw rgba(0,0,0,.65))}
-.menu small{font-size:max(3.6cqw,12px)!important;color:#fff3c4!important;text-shadow:1px 1px 0 #000,0 .5cqw 1cqw rgba(0,0,0,.8)}
+.menu .pxicon{width:8.4cqw!important;height:8.4cqw!important;filter:drop-shadow(0 .7cqw .6cqw rgba(0,0,0,.65))}
+.menu small{font-size:max(3.3cqw,11px)!important;line-height:1.05;color:#fff3c4!important;text-shadow:1px 1px 0 #000,0 .5cqw 1cqw rgba(0,0,0,.8)}
 .menu:active{transform:translateY(.5cqw);background:linear-gradient(180deg,#8f6130,#553716 55%,#3d2710)!important}
 .menu.on{border-color:#fff3c4!important;box-shadow:inset 0 .9cqw 0 rgba(255,255,255,.6),0 0 3.4cqw rgba(255,200,60,.7),0 1.4cqw 2.6cqw rgba(0,0,0,.65)!important}
 .badge{width:4cqw;height:4cqw;right:-1cqw;top:-1.2cqw;box-shadow:0 .5cqw 1.2cqw rgba(0,0,0,.6)}
+
+/* 스크롤바: 웹형 기본 대신 게임 목재·황금 톤으로 얇게 */
+*{scrollbar-width:thin;scrollbar-color:#c9973f rgba(36,23,8,.35)}
+::-webkit-scrollbar{width:1.6cqw;height:1.6cqw}
+::-webkit-scrollbar-track{background:rgba(36,23,8,.35);border-radius:99px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#e8b95c,#a8740f);border-radius:99px;border:.3cqw solid rgba(36,23,8,.6)}
+::-webkit-scrollbar-thumb:active{background:linear-gradient(180deg,#ffe9a0,#c07f16)}
+::-webkit-scrollbar-corner{background:transparent}
 </style></head><body>
 <main id="stage">
 <div id="shaker"><div id="world">
@@ -2690,7 +2698,7 @@ function gainXp(h,n){
  if(d.lv>=REBIRTH_LV)d.xp=0;
  if(up){
   h.maxHp=heroMaxHp(h);h.hp=h.maxHp;updateTag(h);
-  if(onView(h))sfx('level');pxFx('level-up',h.x,h.y-4,26,900);ring(h.x,h.y,'#fff27a',22);pop(h,'LEVEL UP!','lvup');
+  if(onView(h))sfx('level');pxFx('level-up',h.x,h.y-4,16,900);ring(h.x,h.y,'#fff27a',22);pop(h,'LEVEL UP!','lvup');
   if(d.lv>=REBIRTH_LV&&d.reb<REBIRTH_MAX){const nx=nextRebSkill(d);bubble(h,'환생할 수 있어!',3);toast(`${d.name} Lv.${REBIRTH_LV} 달성! 환생 가능 · ${REB_SKILL_KIND[nx.kind]} 「${nx.name}」 습득`);}
  }
 }
@@ -2705,7 +2713,7 @@ function rebirth(h){
  if(sk.kind!=='passive')h.rebCd[d.reb-1]=h.rebMax[d.reb-1]=sk.kind==='ultimate'?10:3;
  syncTier();setAssign(h,'left'); // 레벨 1에 맞는 숲으로 자동 배치. 현재 난이도는 자동으로 오르지 않음
  dressUnit(h); // 기본 착장 업그레이드 (청동→은빛→황금→왕실→전설)
- pxFx('buff',h.x,h.y-4,25,900);
+ pxFx('buff',h.x,h.y-4,15,900);
  updateTag(h);fxEl('pillar',h.x,h.y,900);ring(h.x,h.y,'#8ff0ff',36);pop(h,'환생!','lvup');addGems(30);
  bubble(h,`${sk.icon} ${REB_SKILL_KIND[sk.kind]} 「${sk.name}」 습득!`,3.5);
  toast(`${d.name} 환생 ${d.reb}회! ${REB_SKILL_KIND[sk.kind]} 「${sk.name}」 습득 · ${rebOutfitOf(d).name}으로 착장 업그레이드 · 숲에 자동 배치`,true);
@@ -2954,7 +2962,7 @@ function hitEnemy(h,e,dmg,crit){
  e.hp-=dmg;e.hitters.add(h);flash(e,h.x);if(!e.aggro&&!e.origin&&canChase(e,h))e.aggro=h;
  {const nowMs=performance.now();if(nowMs-(e.popT||0)>(crit?220:480)){e.popT=nowMs;pop(e,(crit?'치명타 ':'')+fmt(dmg),crit?'crit':'dmg');}}
  if(onView(e))sfx(crit?'crit':'hit');
- if(crit){pxFx('critical',e.x,e.y-3,19,500);}
+ if(crit){pxFx('critical',e.x,e.y-3,12,500);}
  if(e.hp<=0)killEnemy(h,e);
 }
 function hurtHero(e,h,mul=1){
@@ -2982,7 +2990,7 @@ function reviveHero(h){
  h.maxHp=maxHpOf(d);h.hp=h.maxHp;d.hp=h.hp;
  const floor=55+(S.b.spring-1); // 샘 레벨만큼 회복 하한 상승
  d.sat=Math.max(d.sat,floor);d.sta=Math.max(d.sta,floor);d.mood=Math.max(d.mood,50);
- updateTag(h);fxEl('pillar',h.x,h.y,900);ring(h.x,h.y-3,'#8fd8ff',36);pop(h,'💧 부활!','lvup');pxFx('revive',h.x,h.y-4,27,900);
+ updateTag(h);fxEl('pillar',h.x,h.y,900);ring(h.x,h.y-3,'#8fd8ff',36);pop(h,'💧 부활!','lvup');pxFx('revive',h.x,h.y-4,16,900);
  startReturn(h,'💧 부활했다!'); // 전리품 판매·식사·의뢰 등 마을 순환부터 다시
  save();
 }
@@ -3013,8 +3021,8 @@ function useSkill(h,e){
  const sp=h.d.sp,side=e.side;
  /* 일반 스킬 말풍선 생략 */
  playAct(h,'skill',.6);
- {const at=sp==='bear'?h:e;after(.15,()=>pxFx(SKILL_FX[sp],at.x,at.y-3,24,880));}
- if(sp==='dog')after(.2,()=>pxFx('heal',h.x,h.y-3,20,880));
+ {const at=sp==='bear'?h:e;after(.15,()=>pxFx(SKILL_FX[sp],at.x,at.y-3,15,880));}
+ if(sp==='dog')after(.2,()=>pxFx('heal',h.x,h.y-3,13,880));
  if(sp==='cat'){
   const f=fieldOf(side);h.x=clamp(e.x+(e.x<h.x?-5:5),f.xmin,f.xmax);h.y=clamp(e.y,f.ymin,f.ymax);h.px=h.x;h.py=h.y;h.spawnT=0;setFacing(h,e.x-h.x);ring(h.x,h.y-3,'#9a7bff',16);
   for(let i=0;i<3;i++)after(.12+i*.13,()=>{if(e.hp>0){slash(e.x,e.y);lunge(h,(e.x<h.x?-1:1)*3,0,.08);hitEnemy(h,e,skillHit(h,1.1),true);}});
@@ -3043,7 +3051,7 @@ function healAllies(h,frac,guard=0){
   const together=h.state==='raid'?o.state==='raid':(o.state==='hunt'&&o.d.assign===h.d.assign);
   if(!together)continue;
   o.hp=Math.min(o.maxHp,o.hp+o.maxHp*frac);if(guard)o.guardT=Math.max(o.guardT||0,guard);
-  pop(o,'회복','info');ring(o.x,o.y-3,'#8ff07a',18);pxFx('heal',o.x,o.y-3,20,880);
+  pop(o,'회복','info');ring(o.x,o.y-3,'#8ff07a',18);pxFx('heal',o.x,o.y-3,13,880);
  }
 }
 function useRebSkill(h,e,slot){
@@ -3051,8 +3059,8 @@ function useRebSkill(h,e,slot){
  if(sk.kind==='ultimate')bubble(h,`${sk.icon} ${sk.name}!`,2.2);
  ring(h.x,h.y-3,sk.kind==='ultimate'?'#ff8ce0':'#8ff0ff',sk.kind==='ultimate'?52:30);
  playAct(h,'skill',.7);
- if(sk.kind==='ultimate'){const at=sp==='dog'||sp==='bear'?h:e;pxFx(ULT_FX[sp],at.x,at.y-4,60,1300);}
- else pxFx(SKILL_FX[sp],e.x,e.y-3,24,880);
+ if(sk.kind==='ultimate'){const at=sp==='dog'||sp==='bear'?h:e;pxFx(ULT_FX[sp],at.x,at.y-4,34,1300);}
+ else pxFx(SKILL_FX[sp],e.x,e.y-3,15,880);
  const aoe=(c,r,mul,stun=0,crit=false)=>{ring(c.x,c.y,'#ffd75e',r*2.2);
   for(const t of skillNear(h,side,c,r)){if(stun){t.stun=Math.max(t.stun||0,stun);t.el.classList.add('stun');}hitEnemy(h,t,skillHit(h,mul),crit);}};
  const selfHeal=f=>{h.hp=Math.min(h.maxHp,h.hp+h.maxHp*f);pop(h,'회복','info');pxFx('heal',h.x,h.y-3,20,880);};
@@ -3132,7 +3140,7 @@ function useEnemySkill(e,h){
   const target=e.aggro&&canChase(e,e.aggro)?e.aggro:null;
   if(!target)return;
   const sp=e.def[0];
-  {const at=sp==='wolf'?e:target;pxFx(FOE_FX[sp],at.x,at.y-3,e.boss?34:24,880);}
+  {const at=sp==='wolf'?e:target;pxFx(FOE_FX[sp],at.x,at.y-3,e.boss?22:15,880);}
   if(sp==='wolf'){
    ring(e.x,e.y,sk.color,52);lunge(e,0,-3,.25);
    for(const o of heroesNear(e,radius))hurtHero(e,o,mul);
@@ -3174,7 +3182,7 @@ function useRulerSkill(e,s){
   if(e!==rulerUnit||e.hp<=0)return;
   if(e.castBroken||e.stun>0){pop(e,'스킬 중단!','info');return;}
   const ts=heroesNear(e,k.radius);if(!ts.length)return;
-  pxFx(RULER_FX[sk.kind],e.x,e.y-6,Math.min(92,k.radius*2.2),1300);
+  pxFx(RULER_FX[sk.kind],e.x,e.y-6,Math.min(48,k.radius*1.3),1300);
   shake(e.x,2.2,e.y,true); // 화면 흔들림은 지배자 스킬 발동 시 1회
   ring(e.x,e.y,k.color,Math.round(k.radius*2.2));
   const hit=(o,stun)=>{if(e!==rulerUnit||!inCombatField(e,o))return;hurtHero(e,o,sk.mul);
@@ -3772,7 +3780,7 @@ function updateGroundNames(){
    el.style.left=((x+90)/5.4)+'%';el.style.top=((y+100)/3.6)+'%';world.insertBefore(el,$('deco'));}
   const name=PLACE[side],b=$(ZONE_BTN[side]);
   if(el.textContent!==name)el.textContent=name;
-  if(b.textContent!==name)b.textContent=name;
+  const short=name.replace(/\s+/g,'');if(b.textContent!==short)b.textContent=short;b.title=name;
  }
 }
 
@@ -3895,7 +3903,7 @@ function gearAccSlot(d){
 // 투구·신발은 아직 게임에 없어서 추후 확장 칸으로 표시
 const accSlot=(icon,label)=>`<div class="ehslot empty" title="아직 없는 장비 칸이에요"><i>${icon}</i>${label}<span>추후 확장</span></div>`;
 const cell=(k,v)=>`<div>${k}<b>${v}</b></div>`;
-const HERO_TABS={stat:'정보',skill:'스킬&특성',adv:'전직',enhance:'강화',inv:'인벤토리',skin:'스킨'};
+const HERO_TABS={stat:'정보',skill:'스킬',adv:'전직',enhance:'강화',inv:'인벤토리',skin:'스킨'};
 let advTierSel=1,advNodeSel=null;
 const TAB_BODY={
  inv(h){
@@ -3973,8 +3981,8 @@ const TAB_BODY={
   const base=`<div class="skillrow"><div class="ic">✨</div><div class="bd"><span class="kind base">기본</span> ${sp.skill}
    <small>${sp.job} 스킬 · ${sp.desc} · 재사용 대기 ${SKILL_CD[0]}~${SKILL_CD[1]}초 · 마나 ${MANA_COST.base} · 자동 발동</small>${cdBar(left,h.skillMax)}</div></div>`;
   const free=spEarned(d)-spSpent(d);
-  const tree=`<div>🌿 스킬 트리 · 남은 스킬 포인트 ${free} (획득 ${spEarned(d)})</div>`+skillNodes(d).map(n=>{const r=d.sk?.[n.id]||0;
-   return `<div class="skillrow"><div class="ic">${n.icon}</div><div class="bd">${n.name} ${r}/${SK_MAX}<small>랭크당 ${modText(n.mods)}</small></div>${btn(r>=SK_MAX?'MAX':'+1','spUp',h.uid+':'+n.id,r<SK_MAX&&free>0?'gold':'off')}</div>`;}).join('');
+  const tree=`<div style="font-size:max(3.8cqw,14px);font-weight:900">🌿 스킬 포인트 <span style="color:#c07f16">${free}점 사용 가능</span> <small>(획득 ${spEarned(d)} · 사용 ${spSpent(d)} · 5레벨마다 1점, 전직마다 5점)</small></div><div class="sub" style="margin:0">아래 스킬의 <b>포인트 쓰기</b>를 누르면 1점씩 투자돼요. 노드당 최대 ${SK_MAX}랭크.</div>`+skillNodes(d).map(n=>{const r=d.sk?.[n.id]||0;
+   return `<div class="skillrow"><div class="ic">${n.icon}</div><div class="bd">${n.name} ${r}/${SK_MAX}<small>랭크당 ${modText(n.mods)}</small></div>${btn(r>=SK_MAX?'MAX':'포인트 쓰기 +1','spUp',h.uid+':'+n.id,r<SK_MAX&&free>0?'gold':'off')}</div>`;}).join('');
   const rows=REB_SKILLS[d.sp].map((s,i)=>{
    const own=d.reb>i;
    const cd=s.kind==='passive'?null:(h.rebCd[i]??0),max=s.kind==='passive'?0:(h.rebMax[i]||s.cd);
@@ -3982,7 +3990,7 @@ const TAB_BODY={
     <span class="kind ${s.kind}">${REB_SKILL_KIND[s.kind]}</span> ${s.name} <small style="display:inline">환생 ${i+1}회${own?' · 습득':''}</small>
     <small>${s.desc}${s.cd?` · 재사용 대기 ${s.cd}초 · 마나 ${MANA_COST[s.kind]} · 자동 발동`:''}</small>
     ${own&&cd!==null?cdBar(cd,max):''}</div></div>`;}).join('');
-  return `<div>♻ 환생 ${Math.min(d.reb,REBIRTH_MAX)}/${REBIRTH_MAX}회</div>${base}${rows}${tree}`;
+  return `${tree}<div style="margin-top:1cqw">♻ 환생 ${Math.min(d.reb,REBIRTH_MAX)}/${REBIRTH_MAX}회 · 환생 스킬</div>${base}${rows}`;
  },
  skin(h){
   const d=h.d,worn=d.skin||'',sel=previewSkin??worn;
@@ -4608,7 +4616,7 @@ const ACT={
  spUp:a=>{const i=a.indexOf(':'),h=heroes.find(x=>x.uid===+a.slice(0,i)),id=a.slice(i+1);if(!h)return;const d=h.d;
   if(!skillNodes(d).some(n=>n.id===id)||(d.sk?.[id]||0)>=SK_MAX)return;
   if(spEarned(d)-spSpent(d)<1)return toast('스킬 포인트가 부족해요 (5레벨마다 1점 · 전직마다 5점)',true);
-  d.sk=d.sk||{};d.sk[id]=(d.sk[id]||0)+1;const old=h.maxHp;h.maxHp=heroMaxHp(h);h.hp=d.ghost?0:Math.min(h.maxHp,h.hp+Math.max(0,h.maxHp-old));save();},
+  d.sk=d.sk||{};d.sk[id]=(d.sk[id]||0)+1;const node=skillNodes(d).find(n=>n.id===id);toast(`${d.name} ${node.name} ${d.sk[id]}/${SK_MAX}랭크! 남은 스킬 포인트 ${spEarned(d)-spSpent(d)}점`,true);const old=h.maxHp;h.maxHp=heroMaxHp(h);h.hp=d.ghost?0:Math.min(h.maxHp,h.hp+Math.max(0,h.maxHp-old));save();},
  advPick:a=>{advHero=+a;},
  advGo:a=>{advHero=+a;openSheet('facility','adv');},
  token:i=>{const r=TOKEN_RECIPE[+i];if(!r||!built('adv'))return;
