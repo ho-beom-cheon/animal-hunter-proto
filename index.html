@@ -447,7 +447,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .lot.advlot i,.lot.halllot i,.lot.treelot i{position:absolute;inset:8% 0 auto;text-align:center;font-style:normal;font-size:8cqw;letter-spacing:1cqw;text-shadow:.5cqw .5cqw 0 rgba(0,0,0,.4)}
 .lot.treelot{background:radial-gradient(ellipse at 50% 38%,#8fe07a 0 30%,#4f9e3c 52%,#2f6a28 66%,#8fbf5c 68%)}
 /* 능력치 4단계 색 */
-.s0{color:#1c1c1c!important}.s1{color:#1593d8!important}.s2{color:#8a35c9!important}.s3{color:#ee7600!important}
+.s0{color:#1c1c1c!important}.s1{color:#1593d8!important}.s2{color:#8a35c9!important}.s3{color:#ee7600!important}.s4{color:#e83224!important}
 .statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:.6cqw 2cqw;font-size:max(3cqw,11px);font-weight:800}
 .statgrid div{display:flex;justify-content:space-between;gap:1cqw;background:#f1e1bb;border-radius:1.2cqw;padding:.3cqw 1.4cqw;white-space:nowrap}
 /* 건물 진열 선반 · 담당 NPC */
@@ -709,6 +709,7 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 .ncard .info .statgrid b.s1{color:#6fc7f2!important}
 .ncard .info .statgrid b.s2{color:#c99af2!important}
 .ncard .info .statgrid b.s3{color:#ffb04a!important}
+.ncard .info .statgrid b.s4{color:#ff4b3a!important;text-shadow:0 0 1.2cqw rgba(255,60,40,.75)}
 
 .herotitle{font-size:7cqw;line-height:1.1;white-space:nowrap;text-shadow:2px 2px 0 #000}
 /* 등급 연출: 뽑았을 때 레어·레전드 느낌 */
@@ -765,6 +766,7 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 .statgrid b.s1,.s1{color:#6fc7f2!important}
 .statgrid b.s2,.s2{color:#c99af2!important}
 .statgrid b.s3,.s3{color:#ffb04a!important}
+.statgrid b.s4,.s4{color:#ff4b3a!important;text-shadow:0 0 1.2cqw rgba(255,60,40,.75)}
 .ehlv{color:#c9b48a!important}.ehdps{color:#c9b48a!important}.ehdps b{color:#ffe9a8!important}
 .ehladder span{background:#241708!important;border-color:#5a4526!important;color:#8a7550!important}
 
@@ -1406,6 +1408,11 @@ const forgeBoost=()=>1+((S?.b?.forge||1)-1)*.02; // 대장간 레벨당 장비 �
 const pct=n=>Math.round(n*10)/10;
 const gearEffect=(k,v)=>{const p=gearPow(v)*forgeBoost();return k==='weapon'?`공격력 +${pct(p*8)}%`:k==='armor'?`최대 체력 +${pct(p*8)}%`:`공격·체력 +${pct(p*4)}%`;};
 const gearT=(d,k)=>d.equip?d.equip[k]:-1;
+/* 장비 등급은 캐릭터 등급과 같은 체계(NORMAL~GOD)로 맞춘다.
+   제작 단계 0~5가 각 등급, 6·7단계와 특별판은 GOD 등급의 상위 장비다. */
+const gearGradeOf=v=>v<0?-1:Math.min(GRADES.length-1,gearTierOf(v));
+const gearGradeName=v=>v<0?'':GRADES[gearGradeOf(v)].name;
+const gearGradeChip=v=>v<0?'':`<span style="color:${GRADES[gearGradeOf(v)].color};font-weight:900">${gearGradeName(v)}</span>`;
 const gearMul=(d,k,unit)=>1+gearPow(gearT(d,k))*unit*forgeBoost();
 const gearAtkMul=d=>gearMul(d,'weapon',.08)*gearMul(d,'acc',.04);
 const gearHpMul=d=>gearMul(d,'armor',.08)*gearMul(d,'acc',.04);
@@ -1424,7 +1431,8 @@ function wantGear(d,budget){
  const out=[];
  if(!built('weapon'))return out;
  for(const k in GEAR_KINDS)for(const v of GEAR_VALUES){
-  if(gearPow(v)<=gearPow(gearT(d,k)))break;
+  if(gearGradeOf(v)!==d.grade)continue; // 자기 등급과 맞는 장비만 산다
+  if(gearPow(v)<=gearPow(gearT(d,k)))continue;
   const price=gearPrice(k,v);
   if((S.shopStock[k][stockKey(v)]||0)>0&&price<=budget){out.push([k,v,price]);budget-=price;break;}
  }
@@ -1883,11 +1891,27 @@ function rollStats(sp,grade){
   return [k,Math.round(clamp(rnd(lo,hi)+bonus,.85,1.3)*100)/100];}));
 }
 const meanStats=sp=>Object.fromEntries(STAT_KEYS.map(k=>[k,STAT_PRIMARY[sp].includes(k)?1.07:1])); // 옛 헌터: 종 평균
-const statCls=v=>{const r=Math.round(v*100);return r>=115?'s3':r>=108?'s2':r>=100?'s1':'s0';}; // 검정→하늘→보라→주황
+/* 능력치 색 5단계: 보통 → 좋음 → 우수 → 전설 → 신화(빨강) */
+const STAT_TIERS=[{name:'보통',min:0},{name:'좋음',min:100},{name:'우수',min:108},{name:'전설',min:115},{name:'신화',min:122}];
+const statTierOf=v=>{const r=Math.round(v*100);return r>=122?4:r>=115?3:r>=108?2:r>=100?1:0;};
+const statCls=v=>'s'+statTierOf(v);
+const STAT_LABEL={hp:'체력',hunger:'배고픔',energy:'에너지',atk:'공격력',def:'방어력',critDmg:'치명 피해',crit:'치명타율',aspd:'공격속도',int:'지능',mana:'마나'};
+/* 캐릭터 등급 기준: 능력치 총합(%) 또는 우수 이상 개수 중 하나를 채우면 그 등급 이상으로 오른다.
+   RARE 총합 1060/우수 6개 · UNIQUE 1080/7개 · EPIC 1100/8개 · LEGEND 1120/9개 · GOD 1140/10개.
+   등급은 내려가지 않는다(기존 캐릭터에도 불러올 때 반영). */
+const GRADE_STAT_NEED=[null,{sum:1060,good:6},{sum:1080,good:7},{sum:1100,good:8},{sum:1120,good:9},{sum:1140,good:10}];
+const statSumPct=d=>STAT_KEYS.reduce((a,k)=>a+Math.round(stOf(d,k)*100),0);
+const statGoodCount=d=>STAT_KEYS.filter(k=>statTierOf(stOf(d,k))>=2).length;
+function statGradeFloor(d){const sum=statSumPct(d),good=statGoodCount(d);let g=0;
+ for(let i=1;i<GRADES.length;i++)if(sum>=GRADE_STAT_NEED[i].sum||good>=GRADE_STAT_NEED[i].good)g=i;
+ return g;}
+function applyStatGrade(d){const before=d.grade||0,floor=statGradeFloor(d);
+ if(floor>before){d.grade=floor;if(d.gradeUpFrom===undefined)d.gradeUpFrom=before;return floor;}
+ return null;}
 const INT_BASE={cat:40,dog:45,hamster:80,rabbit:50,bear:30};
 function statGrid(d){
  const row=(label,k,v)=>`<div>${label}<b class="${statCls(stOf(d,k))}">${v}</b></div>`;
- return `<div class="statgrid">${row('♥ 체력','hp',fmt(maxHpOf(d)))}${row('⚔ 공격력','atk',fmt(atkOf(d)))}${row('⛨ 방어력','def',Math.round(defOf(d)*100)+'%')}${row('🐾 공격속도','aspd',(1/atkGap(d)).toFixed(2))}${row('✦ 치명타율','crit',Math.round(critOf(d)*100)+'%')}${row('💢 치명 피해','critDmg',Math.round(critDmgOf(d)*100)+'%')}${row('📘 지능','int',Math.round(INT_BASE[d.sp]*stOf(d,'int')))}${row('🔵 마나','mana',maxManaOf(d))}${row('🍴 배고픔','hunger',Math.round(100*stOf(d,'hunger')))}${row('⚡ 에너지','energy',Math.round(100*stOf(d,'energy')))}</div>`;
+ return `<div class="statgrid">${row('♥ '+STAT_LABEL.hp,'hp',fmt(maxHpOf(d)))}${row('⚔ '+STAT_LABEL.atk,'atk',fmt(atkOf(d)))}${row('⛨ '+STAT_LABEL.def,'def',Math.round(defOf(d)*100)+'%')}${row('🐾 '+STAT_LABEL.aspd,'aspd',(1/atkGap(d)).toFixed(2))}${row('✦ '+STAT_LABEL.crit,'crit',Math.round(critOf(d)*100)+'%')}${row('💢 '+STAT_LABEL.critDmg,'critDmg',Math.round(critDmgOf(d)*100)+'%')}${row('📘 '+STAT_LABEL.int,'int',Math.round(INT_BASE[d.sp]*stOf(d,'int')))}${row('🔵 '+STAT_LABEL.mana,'mana',maxManaOf(d))}${row('🍴 '+STAT_LABEL.hunger,'hunger',Math.round(100*stOf(d,'hunger')))}${row('⚡ '+STAT_LABEL.energy,'energy',Math.round(100*stOf(d,'energy')))}</div>`;
 }
 
 /* ---------- 세이브의 헌터 성장 필드 정규화 (주민·방문·아레나 팀 공통) ---------- */
@@ -2584,6 +2608,7 @@ xp:0,gear:0,assign:'left',sat:100,sta:100,mood:90,hp:1,loot:0,lootV:0,purse:0,sk
 function newHeroData(sp,grade,lv=1){
  const d={sp,name:freshName(sp),grade,lv,xp:0,reb:0,gear:0,assign:'left',sat:100,sta:100,mood:90,hp:0,loot:0,lootV:0,purse:0,skin:'',ghost:false,adv:'',locked:false,bag:[],potions:[],equip:noEquip(),
   transcend:0,advStages:[],sk:{},st:rollStats(sp,grade),vr:Math.random()*VARIANTS[sp].length|0};
+ applyStatGrade(d); // 능력치 총합·우수 이상 개수가 기준을 넘으면 등급 상승
  d.hp=maxHpOf(d);return d;
 }
 function updateTag(h){
@@ -3454,7 +3479,7 @@ function showGradeReveal(d,onDone){
  el.innerHTML=`<div class="rays" style="background:repeating-conic-gradient(from 0deg,${g.color}55 0 9deg,transparent 9deg 24deg)"></div>
  <div class="gname2" style="color:${g.color}">${g.name}</div>
  <div class="pic2">${dressHTML(d.sp,d.skin,`height:34cqw;width:${34*BODY[d.sp][0]}cqw`,d.reb,d.vr)}</div>
- <div class="who">${d.name} · ${SPECIES[d.sp].job}</div><div class="tap">눌러서 확인</div>`;
+ <div class="who">${d.name} · ${SPECIES[d.sp].job}</div>${d.gradeUpFrom!==undefined&&d.gradeUpFrom<d.grade?`<div class="tap" style="color:${g.color}">능력치 총합 ${statSumPct(d)}% · 우수 이상 ${statGoodCount(d)}개로 ${GRADES[d.gradeUpFrom].name} → ${g.name} 등급 상승!</div>`:''}<div class="tap">눌러서 확인</div>`;
  el.classList.add('show');
  el.onclick=()=>{el.classList.remove('show');el.onclick=null;if(onDone)onDone();};
  if(typeof sfx==='function')sfx(d.grade>=3?'levelup':'coin');
@@ -3810,15 +3835,18 @@ const EQUIP={
  rabbit:{weapon:['bow','버들가지 활'],armor:['herb','클로버 조끼']},
  bear:{weapon:['axe','통나무 도끼'],armor:['armor','이끼 모피갑옷']}};
 function slot(d,kind){
- const g=GRADES[d.grade],[icon,base]=EQUIP[d.sp][kind],w=kind==='weapon';
+ const [icon,base]=EQUIP[d.sp][kind],w=kind==='weapon';
  const eff=d.gear*(w?6:3),t=gearT(d,kind),name=t>=0?gearName(kind,t):base;
- const info=[t>=0?`장비 ${gearEffect(kind,t)}`:'',eff?`강화 ${w?'공격':'체력'} +${eff}%`:''].filter(Boolean);
- return `<button class="ehslot${gradeCls(d.grade)}" style="border-color:${g.color}" data-act="tab" data-arg="enhance" title="${name} +${d.gear} · ${info.join(' · ')||'보너스 없음'}">${d.gear?`<em>+${d.gear}</em>`:''}<i><img class="iico" src="assets-pixel/items/${t>=0?GEAR_FILE[kind]:icon}.png" alt=""></i><span>${name}</span><span class="gs">${info.join('<br>')||'보너스 없음'}</span></button>`;
+ const gg=t>=0?gearGradeOf(t):d.grade; // 기본 장비는 캐릭터 등급, 제작 장비는 장비 등급
+ const info=`<span style="color:${GRADES[gg].color};font-weight:900">${GRADES[gg].name}</span>${t>=0&&gg!==d.grade?' · 다름':''}${eff?`<br>강화 +${eff}%`:''}`;
+ const title=`${GRADES[gg].name} ${name} +${d.gear}${t>=0?' · '+gearEffect(kind,t):''}${eff?` · 강화 ${w?'공격':'체력'} +${eff}%`:''}`;
+ return `<button class="ehslot${gradeCls(gg)}" style="border-color:${GRADES[gg].color}" data-act="tab" data-arg="enhance" title="${title}">${d.gear?`<em>+${d.gear}</em>`:''}<i><img class="iico" src="assets-pixel/items/${t>=0?GEAR_FILE[kind]:icon}.png" alt=""></i><span>${name}</span><span class="gs">${info}</span></button>`;
 }
 function gearAccSlot(d){
  const t=gearT(d,'acc');
- if(t<0)return `<div class="ehslot empty" title="대장간에서 장신구를 만들어 장비 상점에 진열하면 헌터가 사서 껴요"><i><img class="iico" src="assets-pixel/items/ring.png" alt="" style="opacity:.35"></i>장신구<span>없음</span></div>`;
- return `<div class="ehslot" style="border-color:${GRADES[d.grade].color};cursor:default" title="${gearName('acc',t)} · ${gearEffect('acc',t)}"><i><img class="iico" src="assets-pixel/items/ring.png" alt=""></i><span>${gearName('acc',t)}</span><span class="gs">${gearEffect('acc',t)}</span></div>`;
+ if(t<0)return `<div class="ehslot empty" title="대장간에서 ${GRADES[d.grade].name} 등급 장신구를 만들어 장비 상점에 진열하면 헌터가 사서 껴요"><i><img class="iico" src="assets-pixel/items/ring.png" alt="" style="opacity:.35"></i>장신구<span>${GRADES[d.grade].name} 없음</span></div>`;
+ const gg=gearGradeOf(t);
+ return `<div class="ehslot${gradeCls(gg)}" style="border-color:${GRADES[gg].color};cursor:default" title="${GRADES[gg].name} ${gearName('acc',t)} · ${gearEffect('acc',t)}"><i><img class="iico" src="assets-pixel/items/ring.png" alt=""></i><span>${gearName('acc',t)}</span><span class="gs"><span style="color:${GRADES[gg].color};font-weight:900">${GRADES[gg].name}</span>${gg!==d.grade?' · 다름':''}</span></div>`;
 }
 // 투구·신발은 아직 게임에 없어서 추후 확장 칸으로 표시
 const accSlot=(icon,label)=>`<div class="ehslot empty" title="아직 없는 장비 칸이에요"><i>${icon}</i>${label}<span>추후 확장</span></div>`;
@@ -3849,8 +3877,9 @@ const TAB_BODY={
    ${bar(uiIcon('mana','🔵')+' 마나',h.mana/h.maxMana*100,'#4a7fe0',Math.round(h.mana)+'/'+h.maxMana)}
    ${bar(uiIcon('hunger','🍴')+' 배고픔',100-d.sat,'#f2a83b',Math.round(100-d.sat)+'%')}
    ${bar(uiIcon('energy','⚡')+' 에너지',d.sta,'#5aa7d6',Math.round(d.sta)+'%')}</div>
+  <div>능력치 총합 <b>${statSumPct(d)}%</b> · 우수 이상 <b>${statGoodCount(d)}개</b>${d.grade<5?` · 다음 <span style="color:${GRADES[d.grade+1].color};font-weight:900">${GRADES[d.grade+1].name}</span>까지 총합 ${Math.max(0,GRADE_STAT_NEED[d.grade+1].sum-statSumPct(d))}% 또는 우수 이상 ${Math.max(0,GRADE_STAT_NEED[d.grade+1].good-statGoodCount(d))}개`:' · 최고 등급'}</div>
   ${statGrid(d)}
-  <div>능력치 색: <span class="s0">보통</span> → <span class="s1">좋음</span> → <span class="s2">우수</span> → <span class="s3">최상</span></div>
+  <div>능력치 색: <span class="s0">보통</span> → <span class="s1">좋음</span> → <span class="s2">우수</span> → <span class="s3">전설</span> → <span class="s4">신화</span></div>
   ${d.job?`<div>📋 ${jobText(d.job)}</div>`:''}${d.potions.length?`<div>🧪 ${d.potions.map(potionName).join(' · ')}</div>`:''}`;
  },
  adv(h){
@@ -3879,11 +3908,14 @@ const TAB_BODY={
  enhance(h){
   const d=h.d,max=S.b.forge*3,stone=bestStone(),stones=STONE_IDS.reduce((a,id)=>a+(S.items[id]||0),0);
   const tr=d.transcend||0,ts=S.items.tstone||0;
-  const transcend=`<div class="skillrow"><div class="ic">✴️</div><div class="bd">초월 ${tr}/20단계<small>1단계마다 공격력·최대 체력 +3% · 지금 +${tr*3}% · 보유 초월석 ${ts}개</small></div>${btn(tr>=20?'MAX':'초월하기','transcend',h.uid,tr<20&&ts>0?'gold':'off')}</div>`;
+  const transcend=`<div class="skillrow"><div class="ic">✴️</div><div class="bd">초월 ${tr}/20단계<small>1단계마다 공격력·최대 체력 +3% · 지금 +${tr*3}% · 보유 초월석 ${ts}개</small></div>${btn(tr>=20?'MAX':'초월하기','transcend',h.uid,tr<20&&ts>0?'gold':'off')}</div>`
+   +`<div>✴️ 초월석으로 능력치 색 올리기 <small>1개마다 한 단계 · 총합 ${statSumPct(d)}% · 우수 이상 ${statGoodCount(d)}개${d.grade<5?` · ${GRADES[d.grade+1].name}까지 총합 ${Math.max(0,GRADE_STAT_NEED[d.grade+1].sum-statSumPct(d))}% 또는 우수 ${Math.max(0,GRADE_STAT_NEED[d.grade+1].good-statGoodCount(d))}개`:' · 최고 등급'}</small></div>`
+   +STAT_KEYS.map(k=>{const tier=statTierOf(stOf(d,k));
+     return `<div class="skillrow"><div class="ic">✴️</div><div class="bd">${STAT_LABEL[k]} <b class="s${tier}">${STAT_TIERS[tier].name}</b> ${Math.round(stOf(d,k)*100)}%<small>${tier>=4?'신화 최고 단계':`초월석 1개 → <b class="s${tier+1}">${STAT_TIERS[tier+1].name}</b> ${STAT_TIERS[tier+1].min}%`}</small></div>${btn(tier>=4?'신화':'한 단계 올리기','transcendStat',h.uid+':'+k,tier<4&&ts>0?'gold':'off')}</div>`;}).join('');
   const row=(ic,t,sub,r)=>`<div class="skillrow"><div class="ic">${ic}</div><div class="bd">${t}<small>${sub}</small></div><b>${r}</b></div>`;
   const [wIcon,wName]=EQUIP[d.sp].weapon,[aIcon,aName]=EQUIP[d.sp].armor;
-  const gn=(k,base)=>gearT(d,k)>=0?`${gearName(k,gearT(d,k))} (${gearEffect(k,gearT(d,k))})`:base;
-  return transcend+row('💍',`장신구 · ${gn('acc','없음')}`,'장비 상점에서 헌터가 직접 사요','')
+  const gn=(k,base)=>gearT(d,k)>=0?`${gearGradeName(gearT(d,k))} ${gearName(k,gearT(d,k))} (${gearEffect(k,gearT(d,k))})`:`${GRADES[d.grade].name} ${base}`;
+  return transcend+row('💍',`장신구 · ${gn('acc','없음')}`,`자기 등급(${GRADES[d.grade].name}) 장비만 장비 상점에서 직접 사요`,'')
    +row(wIcon,`무기 · ${gn('weapon',wName)}`,`+${d.gear} / +${max}${d.gear?` · 공격력 +${d.gear*6}%`:' · 강화 보너스 없음'}`,`+${d.gear}`)
    +row(aIcon,`방어구 · ${gn('armor',aName)}`,`+${d.gear} / +${max}${d.gear?` · 최대 체력 +${d.gear*3}%`:' · 강화 보너스 없음'}`,`+${d.gear}`)
    +row('⚒️','대장간 강화',`무기와 방어구가 함께 강화돼요${d.gear<max?` · 다음 ${fmt(forgePrice(d))} G`:''}`,`+${d.gear}`)
@@ -3991,7 +4023,7 @@ function makeArenaOpponent(tierIdx){
    lv:clamp(Math.round(avgLv+lvOff+rnd(-2,2)),1,REBIRTH_LV),reb:clamp(Math.round(avgReb+rnd(-1,1)+(tierIdx-1)*.5),0,REBIRTH_MAX),
    gear:Math.max(0,Math.round(avgLv/4+rnd(-1,2))),mood:90,adv:'',skin:'',ghost:false};
   if(d.reb>=REBIRTH_MAX&&Math.random()<.7){const n=pick(ADV_TREE[sp]);d.advStages=[n.id];if(d.lv>60)d.advStages.push(pick(n.next).id);}
-  d.st=rollStats(sp,d.grade);
+  d.st=rollStats(sp,d.grade);applyStatGrade(d);
   return d;});
  const rawPower=teamPower(teamData,false),myPower=teamPower(team.map(h=>h.d),false)||rawPower;
  const scale=clamp(myPower*[.8,.98,1.15][tierIdx]/rawPower,.45,1.7);
@@ -4156,7 +4188,7 @@ ${rows}`;
   const t=selTier();
   const vals=t>=SPECIAL_MIN_TIER?[t,t+10]:[t];
   const sections=Object.entries(GEAR_KINDS).map(([k,g])=>`<div style="margin-top:2cqw">${g.icon} ${g.label}</div>`+vals.map(v=>{const c=S.shopStock[k][stockKey(v)]||0;
-   return `<div class="row"><div class="nm irow"><button class="ibtn" data-act="itemInfo" data-arg="gear:${k}:${v}">${gearImg(k)}</button><span>${gearName(k,v)}<small>${gearEffect(k,v)} · ${fmt(gearPrice(k,v))} G</small></span></div><div style="font-weight:900">${c?`진열 ${c}개`:'품절'}</div></div>`;}).join('')).join('');
+   return `<div class="row"><div class="nm irow"><button class="ibtn" data-act="itemInfo" data-arg="gear:${k}:${v}">${gearImg(k)}</button><span>${gearGradeChip(v)} ${gearName(k,v)}<small>${gearEffect(k,v)} · ${fmt(gearPrice(k,v))} G · ${gearGradeName(v)} 헌터용</small></span></div><div style="font-weight:900">${c?`진열 ${c}개`:'품절'}</div></div>`;}).join('')).join('');
   return `<div class="money">${cell('공격력 보너스',bBonus('weapon')>0?'+'+Math.round(bBonus('weapon')*3)+'%':'없음')}${cell('건물 레벨',l+'단계')}</div>
 ${tierRow()}${sections}
   <div class="btns">${btn('⚒ 대장간에서 제작하기','facOpen','forge')}</div>`;
@@ -4164,7 +4196,7 @@ ${tierRow()}${sections}
  forge(l){
   const t=selTier(),specials=t>=SPECIAL_MIN_TIER?[0,1]:[0];
   const rows=Object.entries(GEAR_KINDS).map(([k,g])=>specials.map(s=>{const v=s?t+10:t,r=recipeOf(k,t,!!s),why=craftLack(k,t,!!s);
-   return `<div class="row"><div class="nm irow"><button class="ibtn" data-act="itemInfo" data-arg="gear:${k}:${v}">${gearImg(k)}</button><span>${gearName(k,v)}<small>${gearEffect(k,v)} · 진열 ${S.shopStock[k][stockKey(v)]||0}개<br>${matLine(r.mats)} · 대장간 Lv.${r.forge}${why?`<br><b style="color:#c0392b">${why}</b>`:''}</small></span></div>${btn('제작','craft',`${k}:${t}:${s}`,why?'off':'gold')}</div>`;}).join('')).join('');
+   return `<div class="row"><div class="nm irow"><button class="ibtn" data-act="itemInfo" data-arg="gear:${k}:${v}">${gearImg(k)}</button><span>${gearGradeChip(v)} ${gearName(k,v)}<small>${gearEffect(k,v)} · ${gearGradeName(v)} 헌터용 · 진열 ${S.shopStock[k][stockKey(v)]||0}개<br>${matLine(r.mats)} · 대장간 Lv.${r.forge}${why?`<br><b style="color:#c0392b">${why}</b>`:''}</small></span></div>${btn('제작','craft',`${k}:${t}:${s}`,why?'off':'gold')}</div>`;}).join('')).join('');
   return `<div class="money">${cell('최대 강화','+'+l*3)}${cell('🔶 강화석',STONE_IDS.reduce((a,id)=>a+(S.items[id]||0),0)+'개')}${cell('🛡️ 보호석',(S.items.guard||0)+'개')}</div>
   <div style="margin-top:2cqw">🔨 장비 제작</div>${tierRow()}${rows}`;
  },
@@ -4315,7 +4347,7 @@ const PANELS={
   const q=S.visitorQueue;
   const card=v=>{const d=v.d,sp=SPECIES[d.sp],c=recruitCost(d.grade),ck='dismiss'+v.id;
    return `<div class="ncard" style="border-color:${GRADES[d.grade].color}"><div class="pic">${dressHTML(d.sp,d.skin,`height:25cqw;width:${25*BODY[d.sp][0]}cqw`,d.reb,d.vr)}</div>
-   <div class="info">${gradeChip(d.grade)}<b>${d.name}</b><br>${variantOf(d.sp,d.vr).name} · ${sp.job}${statGrid(d)}<span class="coin"></span> ${fmt(c)} · ${v.paid?'초대 (기다려요)':visitTime(v.life)+' 뒤 떠남'}</div>
+   <div class="info">${gradeChip(d.grade)}<b>${d.name}</b><br>${variantOf(d.sp,d.vr).name} · ${sp.job}${d.gradeUpFrom!==undefined&&d.gradeUpFrom<d.grade?`<br><b style="color:${GRADES[d.grade].color}">능력치로 ${GRADES[d.gradeUpFrom].name} → ${GRADES[d.grade].name} 상승</b>`:''}${statGrid(d)}총합 ${statSumPct(d)}% · 우수 이상 ${statGoodCount(d)}개<br><span class="coin"></span> ${fmt(c)} · ${v.paid?'초대 (기다려요)':visitTime(v.life)+' 뒤 떠남'}</div>
    <div class="btns">${btn('영입','recruit',v.id,hasRecruitRoom()&&S.gold>=c?'gold':'off')}${btn(confirmKey===ck?'확인':'보내기','dismiss',v.id,'danger')}</div></div>`;};
   if(sheetArg!=null){
    const invited=q.find(v=>v.id===sheetArg);
@@ -4419,10 +4451,13 @@ const PANELS={
    <p>고양이 도적은 섀도우 스트라이크로 적 뒤로 순간이동해 3연속 베고, 강아지 기사는 실드 차지로 주변 적을 기절시키며 회복해요. 햄스터 마법사는 스타버스트로 넓은 범위를, 토끼 궁수는 멀티샷으로 화살 4발을 여러 적에게 쏘고, 곰 버서커는 어스 스매시로 주변을 내려치며 체력이 낮으면 광폭화해요. 햄스터는 다른 헌터보다 작아요.</p>
    <p>등급은 NORMAL · RARE · UNIQUE · EPIC · LEGEND · GOD 순으로 강해요. 주민 목록에서 헌터를 누르면 스테이터스 창이 열리고, 거기서 장비·인벤토리(가방 50칸, 실제 아이템 표시)·스킬·스킨을 보고 환생과 동작 지시(배치·따라가기)를 할 수 있어요. 배치 창에서는 카드를 끌어서 사냥터와 마을 사이를 옮길 수 있어요.</p>`)
   +sec('📊 개체 능력치와 생김새',`<p>헌터는 모집할 때마다 능력치 10종(체력·배고픔·에너지·공격력·방어력·치명 피해·치명타율·공격속도·지능·마나)이 다르게 정해져요. 기준의 85~115%를 바탕으로 직업 주력 능력치와 높은 등급일수록 더 잘 나와요. 주력은 고양이 치명타율·치명 피해·공격속도, 강아지 체력·방어, 햄스터 지능·마나, 토끼 공격력·치명타율·공격속도, 곰 체력·공격력이에요. 배고픔·에너지가 높으면 덜 닳아요.</p>
-   <p>숫자 색: <span class="s0">검정 = 보통(100% 미만)</span> · <span class="s1">하늘 = 좋음(100~107%)</span> · <span class="s2">보라 = 우수(108~114%)</span> · <span class="s3">주황 = 최상(115% 이상)</span>. 털색·무늬·액세서리도 개체마다 달라요. 예전부터 있던 헌터는 종 평균 능력치를 받아요.</p>
+   <p>숫자 색: <span class="s0">보통(100% 미만)</span> · <span class="s1">하늘 좋음(100~107%)</span> · <span class="s2">보라 우수(108~114%)</span> · <span class="s3">주황 전설(115~121%)</span> · <span class="s4">빨강 신화(122% 이상)</span>. 털색·무늬·액세서리도 개체마다 달라요. 예전부터 있던 헌터는 종 평균 능력치를 받아요.</p>
+   <p>캐릭터 등급은 능력치 총합과 우수 이상 개수로도 올라요: RARE 총합 1060% 또는 우수 이상 6개, UNIQUE 1080%·7개, EPIC 1100%·8개, LEGEND 1120%·9개, GOD 1140%·10개예요. 지금 있는 캐릭터에도 이 기준이 반영되고, 등급은 내려가지 않아요.</p>
+   <p>장비 등급도 캐릭터 등급과 같은 NORMAL · RARE · UNIQUE · EPIC · LEGEND · GOD 체계예요. 헌터는 자기 등급과 맞는 장비만 장비 상점에서 사요. 등급이 오르면 새 등급 장비를 다시 맞춰 사요.</p>
    <p>스킬은 마나를 써요(기본 ${MANA_COST.base}, 환생 액티브 ${MANA_COST.active}, 궁극기 ${MANA_COST.ultimate}). 마나는 시간이 지나면 차고, 부족하면 스킬을 기다려요. 포션 상점의 마나 포션으로도 채워요. 지능은 햄스터의 스킬 피해와 마나량을 늘리고, 곰은 체력이 60% 아래로 낮을수록 더 강해져요.</p>`)
   +sec('✴️ 강화석과 초월석',`<p>강화석은 장비 강화용이에요. 몬스터가 지금 난이도 등급의 강화석(낡은~태초 8종)을 떨어뜨리고, 네임드·보스·지배자는 더 자주, 더 많이 줘요. 대장간 강화 때 가장 높은 등급부터 써서 비용을 20%~70% 깎아요. 없으면 전액이에요. 재료 상점에서 매입을 켜고 끌 수 있어요(기본 켜짐). 예전 '강화석'은 '강화석' 등급으로 쳐요.</p>
-   <p>초월석은 헌터 능력치 강화용이에요. 몬스터는 떨어뜨리지 않고, 상점 초월석 팩(3,300원·임시 결제), 아레나 승리, 일일 목표(세 번째)·업적 보상, 원정에서 얻어요. 스테이터스 창 강화 탭에서 1개씩 써서 초월해요. 1단계마다 공격력·최대 체력 +3%, 최대 20단계예요.</p>`)
+   <p>초월석은 헌터 능력치 강화용이에요. 몬스터는 떨어뜨리지 않고, 상점 초월석 팩(3,300원·임시 결제), 아레나 승리, 일일 목표(세 번째)·업적 보상, 원정에서 얻어요. 스테이터스 창 강화 탭에서 1개씩 써서 초월해요. 1단계마다 공격력·최대 체력 +3%, 최대 20단계예요.</p>
+   <p>초월석 1개로 능력치 하나의 색을 한 단계 올릴 수도 있어요(보통→좋음→우수→전설→신화). 올린 능력치는 다음 단계 최소값이 되고, 총합이나 우수 이상 개수가 기준을 채우면 캐릭터 등급도 바로 올라요.</p>`)
   +sec('⚔️ 사냥터와 적',`<div class="helpimgs"><figure style="flex:1"><img class="bgimg" src="assets-v2/hunt-bg.webp" alt="사냥터"></figure></div>
    <div class="helpimgs">${img('monsters/t1s0-move1','늑대')}${img('monsters/t1s1-move1','여우')}${img('monsters/t1s3-move1','뱀')}${img('monsters/t1s2-move1','멧돼지')}</div>
    <p>사냥터는 숲(Lv.1~25) · 깊은 숲(Lv.25~50) · 설원(Lv.50~75) · 용암(Lv.75~100) 네 곳이에요. 몬스터는 배정된 헌터 수준에 맞춰 등장해요. 권장 레벨보다 낮은 헌터를 보내면 위험해요. 사냥터마다 작은 동상이 하나씩 있어요. 동상을 누르면 그 사냥터 몬스터 수가 쉬움 5마리 → 보통 9마리 → 어려움 14마리 순으로 바뀌고, 어려움에서 쉬움으로 내려오면 30초 동안 다시 바꿀 수 없어요. 난이도는 🗺️ 메뉴의 ⚔️ 버튼에서 쉬움·보통·어려움·매우 어려움·극한·헬1·헬2·헬3 각 10단계, 모두 80단계 중에 골라요. 새 등급은 환생한 헌터 수와 모든 건물의 최소 레벨 조건을 채우면 열리고, 한 번 열린 등급은 다시 잠기지 않아요. 난이도는 자동으로 오르지 않으니 직접 올려주세요. 단계가 오를수록 적 체력·공격과 보상이 올라요. 등급이 오르면 사냥터 이름과 몬스터·필드 보스도 모두 더 강한 것으로 바뀌어요.</p>
@@ -4490,7 +4525,7 @@ sheet.addEventListener('change',e=>{const sel=e.target.closest?.('[data-tierpick
 function showItemInfo(arg){
  let file,name,lines=[];
  if(arg.startsWith('gear:')){const[,k,v]=arg.split(':');file=GEAR_FILE[k];name=gearName(k,+v);
-  lines=[GEAR_KINDS[k].label,gearEffect(k,+v),`가격 ${fmt(gearPrice(k,+v))} G`,`진열 ${S.shopStock[k][stockKey(+v)]||0}개`];}
+  lines=[`${gearGradeName(+v)} 등급 ${GEAR_KINDS[k].label} · 같은 등급 헌터용`,gearEffect(k,+v),`가격 ${fmt(gearPrice(k,+v))} G`,`진열 ${S.shopStock[k][stockKey(+v)]||0}개`];}
  else if(arg.startsWith('potion:')){const id=arg.slice(7),type=potionType(id);file=POTION_FILE[type];name=POTIONS[type].names[potionTier(id)];
   lines=[potionEffect(id),`가격 ${fmt(POTION_PRICE[potionTier(id)])} G`,`재고 ${S.potionStock[id]||0}개`];}
  else if(ITEMS[arg]){file=itemFile(arg);name=ITEMS[arg][1];
@@ -4518,6 +4553,17 @@ const ACT={
   if(!(S.items.tstone>0))return toast('초월석이 부족해요 (상점·아레나·일일 목표·업적·원정)',true);
   S.items.tstone--;d.transcend=(d.transcend||0)+1;h.maxHp=heroMaxHp(h);h.hp=h.maxHp;
   fxEl('pillar',h.x,h.y,900);ring(h.x,h.y,'#8ff0ff',30);toast(`${d.name} 초월 ${d.transcend}단계!`,true);save();},
+ transcendStat:a=>{const i=a.indexOf(':'),h=heroes.find(x=>x.uid===+a.slice(0,i)),k=a.slice(i+1);if(!h||!STAT_KEYS.includes(k))return;const d=h.d,busy=busyReason(h);if(busy)return toast(busy,true);
+  if(!(S.items.tstone>0))return toast('초월석이 부족해요 (상점·아레나·일일 목표·업적·원정)',true);
+  const tier=statTierOf(stOf(d,k));if(tier>=4)return toast(`${STAT_LABEL[k]}은 이미 신화 단계예요`,true);
+  S.items.tstone--;d.st=d.st||{};d.st[k]=STAT_TIERS[tier+1].min/100;
+  d.transcend=Math.min(20,(d.transcend||0)+1);
+  const up=applyStatGrade(d);
+  h.maxHp=heroMaxHp(h);h.hp=d.ghost?0:h.maxHp;h.maxMana=maxManaOf(d);h.mana=h.maxMana;updateTag(h);
+  fxEl('pillar',h.x,h.y,900);ring(h.x,h.y,up?GRADES[d.grade].color:'#ff5a48',up?42:30);
+  toast(up?`${d.name} ${STAT_LABEL[k]} ${STAT_TIERS[tier].name} → ${STAT_TIERS[tier+1].name}! 총합 ${statSumPct(d)}% · 우수 이상 ${statGoodCount(d)}개로 ${GRADES[d.grade].name} 등급 상승!`
+   :`${d.name} ${STAT_LABEL[k]} ${STAT_TIERS[tier].name} → ${STAT_TIERS[tier+1].name}! 총합 ${statSumPct(d)}% · 우수 이상 ${statGoodCount(d)}개`,true);
+  save();},
  spUp:a=>{const i=a.indexOf(':'),h=heroes.find(x=>x.uid===+a.slice(0,i)),id=a.slice(i+1);if(!h)return;const d=h.d;
   if(!skillNodes(d).some(n=>n.id===id)||(d.sk?.[id]||0)>=SK_MAX)return;
   if(spEarned(d)-spSpent(d)<1)return toast('스킬 포인트가 부족해요 (5레벨마다 1점 · 전직마다 5점)',true);
@@ -5110,6 +5156,8 @@ function parseSave(text){
    d.skin=(s.skins.includes(h.skin)&&skinFits(h.skin,h.sp))?h.skin:'';
    // 전직·초월·스킬·능력치·변형 (잘못된 값은 복구, 옛 d.adv 는 1차 전직으로)
    Object.assign(d,normBuild({...h,name:d.name},h.sp));
+   if(Number.isInteger(h.gradeUpFrom)&&h.gradeUpFrom>=0&&h.gradeUpFrom<d.grade)d.gradeUpFrom=h.gradeUpFrom;else delete d.gradeUpFrom;
+   applyStatGrade(d); // 지금 캐릭터에도 능력치 총합·개수 등급 기준 반영
    // 가방: 실제 아이템 배열. 옛 저장은 loot 개수만큼 뼈로 채움
    d.bag=Array.isArray(h.bag)?h.bag.filter(id=>Object.hasOwn(ITEMS,id)).slice(0,bagCap(1))
      :Array.from({length:int(h.loot,0,bagCap(1),0)},()=>'bone');
@@ -5163,7 +5211,7 @@ function parseSave(text){
    const normTeam=t=>Array.isArray(t)?t.filter(d=>d&&SPECIES[d.sp]).slice(0,5).map(d=>({...normBuild(d,d.sp),
      name:(typeof d.name==='string'&&d.name)?d.name.slice(0,16):'헌터',grade:int(d.grade,0,5,0),
      lv:int(d.lv,1,REBIRTH_LV,1),reb:int(d.reb,0,REBIRTH_MAX,0),gear:int(d.gear,0,60,0),
-     mood:90,skin:'',ghost:false})):[];
+     mood:90,skin:'',ghost:false})).map(d=>{applyStatGrade(d);return d;}):[];
    if(pnd&&typeof pnd==='object'&&pnd.opp&&typeof pnd.opp==='object'&&normTeam(pnd.opp.team).length
      &&pnd.reward&&num(pnd.reward.gold)&&num(pnd.reward.gems)&&num(pnd.delta)){
     s.arenaPending={opp:{name:String(pnd.opp.name||'봇').slice(0,16),
