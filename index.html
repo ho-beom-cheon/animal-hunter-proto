@@ -562,9 +562,21 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .zones button .pxicon{width:4.4cqw;height:4.4cqw;vertical-align:-1.1cqw;margin-right:.4cqw}
 #speedBtn .pxicon{width:4.2cqw;height:4.2cqw;vertical-align:-.9cqw}
 .lot.unbuilt::after{content:'건설'}
+
+/* ===== 맵 한 장 그림 (2026-12-25 그래픽 대수술) =====
+   타일 반복 대신 월드 전체를 한 장의 그림으로 그림. 구역/길/벽/장식 레이어는 끔. */
+#mapPainting{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:0}
+#world .area,#world .area.town,#world .zone.hunt{background:none!important;background-image:none!important;box-shadow:none!important;-webkit-mask-image:none!important;mask-image:none!important}
+.zone.hunt>*{display:none!important}
+.wall,.wallh,.road,.plaza,.raid-road,.raid-gate{display:none!important}
+#decoCanvas{display:none!important}
+#town .pad{display:none}
+.lot.unbuilt{background:none!important;border:none!important;box-shadow:none!important}
+.lot.unbuilt::before{display:none!important}
 </style></head><body>
 <main id="stage">
 <div id="shaker"><div id="world">
+ <img id="mapPainting" src="assets-pixel/map-world.jpg" alt="" draggable="false" decoding="async">
  <div class="area wild" style="left:0;top:0;width:100%;height:100%"></div>
  <div class="area wild snow" style="left:1.667%;top:0;width:65%;height:33.333%"></div>
  <div class="area wild" style="left:0;top:29.333%;width:33.333%;height:41.334%"></div>
@@ -1592,12 +1604,9 @@ function syncPixel(){
  for(const k of [...pxCache.keys()]){const m=k.match(/^(?:monsters\/t|grounds\/(?:mx-|px-)?[\w-]+-t)(\d)/);if(m&&+m[1]!==t+1)pxCache.delete(k);}
  for(let s=0;s<4;s++)for(const f of MOB_FRAMES)pxImg(mobPath(`t${t+1}s${s}`,f));
  for(const sp of Object.keys(SPECIES))for(const f of HERO_FRAMES)pxImg(heroPath(sp,f));
- const zone=c=>document.querySelector('.zone.hunt'+c);
- setGround(zone('.snow'),`grounds/mx-farleft-t${t+1}.png`,'96cqw');
- setGround(zone(':not(.snow):not(.deep):not(.lava):not(.ruler)'),`grounds/mx-left-t${t+1}.png`,'96cqw');
- setGround(zone('.deep'),`grounds/mx-right-t${t+1}.png`,'96cqw');
- setGround(zone('.lava'),`grounds/mx-farright-t${t+1}.png`,'96cqw');
- setGround(zone('.ruler'),'grounds/raid.png','hall');
+ // 맵 한 장 그림: 난이도가 오르면 전체 색조가 어둡고 붉어짐 (타일 교체 없음)
+ const TIER_FILTER=['none','saturate(1.08)','saturate(1.12) contrast(1.04)','saturate(1.1) contrast(1.07) brightness(.97)','contrast(1.1) brightness(.94) hue-rotate(-6deg)','contrast(1.13) brightness(.9) hue-rotate(-12deg) saturate(1.15)','contrast(1.16) brightness(.86) hue-rotate(-18deg) saturate(1.2)','contrast(1.2) brightness(.82) hue-rotate(-24deg) saturate(1.3)'];
+ const mp=document.getElementById('mapPainting');if(mp)mp.style.filter=TIER_FILTER[t]||'none';
 }
 // 건물 그림: 지은 건물만 받음. 회관·여관·대장간은 Lv.10부터 고급 외형
 const BLD_ADV_LV=10;
