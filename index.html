@@ -52,7 +52,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .r-banner.l{left:16.5%}.r-banner.r{right:16.5%}
 /* 화로: 단상 양옆 불꽃 */
 .r-brazier{top:52%;width:9%;height:15%;transform:translateX(-50%) scaleY(1.04);transform-origin:50% 100%}
-.r-brazier::before{content:'';position:absolute;left:50%;bottom:30%;width:6.5cqw;height:8.5cqw;transform:translateX(-50%);background:url(assets-pixel/deco/flame.png) center/contain no-repeat;image-rendering:pixelated;animation:rflame 2.2s ease-in-out infinite alternate}
+.r-brazier::before{content:'';position:absolute;left:50%;bottom:30%;width:6.5cqw;height:8.5cqw;transform:translateX(-50%);background:url(assets-pixel/deco/flame.png) center/contain no-repeat;animation:rflame 2.2s ease-in-out infinite alternate}
 .r-brazier::after{content:'';position:absolute;left:8%;right:8%;bottom:0;height:42%;border-radius:12% 12% 46% 46%/10% 10% 70% 70%;background:linear-gradient(180deg,#6a4a1e,#3a2810);border:.5cqw solid #c9973f;box-shadow:0 1.2cqw 2.4cqw rgba(0,0,0,.65)}
 .r-brazier.l{left:24%}.r-brazier.r{left:76%}
 @keyframes rflame{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.14) translateY(-.6cqw)}}
@@ -64,7 +64,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .zone.hunt.ruler.px .r-carpet,.zone.hunt.ruler.px .r-dais,.zone.hunt.ruler.px .r-throne,.zone.hunt.ruler.px .r-pillar,.zone.hunt.ruler.px .r-banner{display:none}
 /* 전당 서쪽 입구 기둥 + 화로 */
 .raid-gate{position:absolute;pointer-events:none;width:3.4cqw;height:9cqw;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;border-radius:1cqw;background:repeating-linear-gradient(90deg,#241638 0 22%,#4c3870 22% 48%,#6a5296 48% 66%,#2c1c48 66%);border:.45cqw solid #c9973f;box-shadow:0 1.2cqw 2cqw rgba(0,0,0,.6);z-index:60}
-.raid-gate::before{content:'';position:absolute;left:50%;top:-5.2cqw;width:4.2cqw;height:5.4cqw;transform:translateX(-50%);background:url(assets-pixel/deco/flame.png) center/contain no-repeat;image-rendering:pixelated;animation:rflame 2.2s ease-in-out infinite alternate}
+.raid-gate::before{content:'';position:absolute;left:50%;top:-5.2cqw;width:4.2cqw;height:5.4cqw;transform:translateX(-50%);background:url(assets-pixel/deco/flame.png) center/contain no-repeat;animation:rflame 2.2s ease-in-out infinite alternate}
 .plaza{position:absolute;pointer-events:none;border:none;border-radius:50%/58% 62% 38% 42%;background:radial-gradient(30cqw 14cqw at 32% 38%,#ecd3a0 0 52%,transparent 74%),radial-gradient(circle at 50% 40%,#e8cd96 0 1.6cqw,transparent 3cqw) 0 0/9cqw 8cqw,#dec08a;box-shadow:inset 0 0 4cqw rgba(150,110,52,.6),0 1cqw 3cqw rgba(60,40,10,.35)}
 .lot{position:absolute;border:none;border-radius:21% 27% 19% 25%/33% 38% 29% 35%;box-shadow:0 2.2cqw 3.4cqw rgba(20,36,8,.55),inset 0 -2cqw 3cqw rgba(30,50,14,.35);background-repeat:no-repeat;background-color:#7fb24c;cursor:pointer;transform-origin:50% 100%}
 .wall,.wallh{display:none}
@@ -515,7 +515,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 /* 장식 흩뿌리기 */
 .tabs .b,.assignrow .b{white-space:normal!important;word-break:keep-all;line-height:1.25}
 .hcard b,.hcard small,.ccard b,.ccard small{white-space:normal!important;overflow:visible!important;word-break:keep-all}
-.deco-item{position:absolute;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;pointer-events:none;image-rendering:pixelated}
+.deco-item{position:absolute;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;pointer-events:none}
 
 /* ---------- 퀄리티 대수술 R1: 가까운 카메라에 맞춘 밀도·그림자·UI 장식 ---------- */
 /* 바닥: 작은 타일 + 풀/돌 점 디테일, 픽셀 선명하게 (흐릿한 확대 제거) */
@@ -808,7 +808,7 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 
 /* 지배자 전당 입구: 큰 나무 방벽 + 대문 (레이드 때 활짝 열림) */
 #gateTrees{position:absolute;inset:0;pointer-events:none}
-#gateTrees img{position:absolute;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;image-rendering:pixelated;filter:brightness(.78) saturate(1.05) drop-shadow(0 .8cqw .7cqw rgba(8,14,6,.55))}
+#gateTrees img{position:absolute;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;filter:brightness(.78) saturate(1.05) drop-shadow(0 .8cqw .7cqw rgba(8,14,6,.55))}
 #rulerGate{position:absolute;left:64.07%;top:23.61%;width:34cqw;aspect-ratio:720/707;z-index:85;transform:translate(-50%,-100%) skewY(23deg) scaleX(.9) scaleY(1.04);transform-origin:50% 100%;pointer-events:none}
 #rulerGate::before{content:'';position:absolute;left:50%;bottom:-1cqw;width:108%;height:6.5cqw;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(10,12,8,.55) 0 42%,rgba(10,12,8,.24) 62%,transparent 76%)}
 #rulerGate img{position:absolute;image-rendering:pixelated}
@@ -4923,11 +4923,11 @@ for(const im of document.querySelectorAll('#gateTrees img'))im.style.zIndex=Math
    put(x,y,pickA(kinds),smin+sr()*(smax-smin));}};
  belt(116,-8,116,108,5.4,['tree','tree2','pine','bush'],8,12,[[116,57,9]]);          // 마을-숲
  belt(244,-6,244,108,5.4,['deeppine','deadtree','deepbush','crystal'],8,12,[[244,57,9]]); // 마을-깊은 숲
- belt(122,-12,234,-12,5.4,['snowpine','snowpine','snowrock','tree'],8,12,[[180,-12,9]]);  // 마을-설원
+ belt(122,-12,234,-12,5.4,['snowpine','snowpine2','snowrock','snowdead'],8,12,[[180,-12,9]]);  // 마을-설원
  belt(122,112,238,112,5.4,['lavarock','lavarock2','flame','rock'],7,10.5,[[180,112,9]]);  // 마을-용암
- belt(-84,-12,112,-12,5.4,['snowpine','tree','snowrock'],8,12);                        // 숲-설원
+ belt(-84,-12,112,-12,5.4,['snowpine','snowpine2','snowrock'],8,12);                        // 숲-설원
  belt(274,-12,444,-12,5.4,['deeppine','deadtree','deepbush'],8,12);                  // 깊은 숲-전당 (레이드 입구 쪽 비움)
- belt(238,-94,238,-22,5.4,['snowpine','deadtree','snowrock'],8,12);                  // 설원-전당
+ belt(238,-94,238,-22,5.4,['snowpine','snowdead','snowrock'],8,12);                  // 설원-전당
  belt(-84,108,112,108,5.4,['lavarock','tree','lavarock2'],7,11);                       // 숲-용암
  belt(248,108,444,108,5.4,['lavarock','deeppine','lavarock2'],7,11);                 // 깊은 숲-용암
  // 구역 안쪽도 촘촘히 (큰 장식 + 작은 장식 2층, 길·건물·광장·동상·문 앞은 피함)
@@ -4937,24 +4937,24 @@ for(const im of document.querySelectorAll('#gateTrees img'))im.style.zIndex=Math
   (x,y)=>(x>165&&x<195)||(x>148&&x<212&&y>49&&y<65)||inSlot(x,y,-5)||near(x,y,[[180,-8],[180,108],[124,57],[236,57]],12));
  scatter(120,240,-8,108,54,['flower','flower2','flower3','grass','grass','mushroom','pebble','stump'],2.8,5.2,
   (x,y)=>(x>166&&x<194&&!(y>48&&y<66))||inSlot(x,y,0));
- scatter(-84,232,-94,-16,52,['snowpine','snowpine','snowrock','snowman'],6,12,(x,y)=>near(x,y,[[164,-26],[180,-16]],12));
- scatter(-84,232,-94,-16,40,['pebble','snowman','snowrock'],3,5.5,(x,y)=>near(x,y,[[164,-26]],10));
+ scatter(-84,232,-94,-16,52,['snowpine','snowpine2','snowrock','snowman','snowcrystal','snowbush','snowdead'],6,12,(x,y)=>near(x,y,[[164,-26],[180,-16]],12));
+ scatter(-84,232,-94,-16,40,['pebble','snowman','snowrock','icecrystal','snowbush'],3,5.5,(x,y)=>near(x,y,[[164,-26]],10));
  scatter(-84,112,-6,102,64,['tree','pine','tree2','bush','stump'],6,12.5,(x,y)=>near(x,y,[[104,44],[112,57]],12));
  scatter(-84,112,-6,102,64,['grass','flower','flower2','mushroom','pebble','bush'],2.8,5.5,(x,y)=>near(x,y,[[104,44]],9));
- scatter(248,444,-6,102,64,['deeppine','deadtree','deepbush','crystal','deeppine'],6,12.5,(x,y)=>near(x,y,[[256,44],[248,57]],12));
- scatter(248,444,-6,102,64,['mushroom','crystal','pebble','deepbush','flower3'],2.8,5.5,(x,y)=>near(x,y,[[256,44]],9));
- scatter(-84,444,114,194,52,['lavarock','lavarock2','flame','emberrock'],5.5,11,(x,y)=>near(x,y,[[164,126],[180,116]],12));
- scatter(-84,444,114,194,56,['emberrock','flame','pebble'],2.8,5.5,(x,y)=>near(x,y,[[164,126]],9));
+ scatter(248,444,-6,102,64,['deeppine','deadtree','deepbush','crystal','deeppine','deeprock','deeproots'],6,12.5,(x,y)=>near(x,y,[[256,44],[248,57]],12));
+ scatter(248,444,-6,102,64,['deepmush','deepmush2','crystal','pebble','deepbush'],2.8,5.5,(x,y)=>near(x,y,[[256,44]],9));
+ scatter(-84,444,114,194,52,['lavarock','lavarock2','flame','emberrock','obsidian','lavaball','chartree'],5.5,11,(x,y)=>near(x,y,[[164,126],[180,116]],12));
+ scatter(-84,444,114,194,56,['emberrock','flame','pebble','lavapool'],2.8,5.5,(x,y)=>near(x,y,[[164,126]],9));
  cullAt=null;cullDeco();
  // 장식 캔버스: 월드 전체를 한 장으로 그려 정적 레이어로 둠 (유닛 이동 시 재페인트 없음)
  const cv=document.createElement('canvas');cv.id='decoCanvas';
- cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated';
+ cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';
  $('deco').prepend(cv);
  const imgs={};let drawT=0;
  const drawDeco=()=>{if(!stageW)measureStage();
   const sc=stageW>520?.5:.75,W=Math.round(5.4*stageW*sc),H=Math.round(3.6*stageH*sc);
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
-  const g=cv.getContext('2d');g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;
+  const g=cv.getContext('2d');g.clearRect(0,0,W,H);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   const sorted=[...decoDraw].sort((a,b)=>a.y-b.y);
   for(const d of sorted){const im=imgs[d.kind];if(!im||!im.complete||!im.naturalWidth)continue;
    const w=d.size/100*stageW*sc,h=w*im.naturalHeight/im.naturalWidth*1.04;
