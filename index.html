@@ -1452,7 +1452,7 @@ const SKINS={
  ranger:{name:'숲지기',icon:'🍃',job:'rabbit',gold:2500,hat:'🌿',acc:'🦉',aura:'rgba(90,220,90,.6)',filter:'sepia(.35) hue-rotate(35deg) saturate(1.5)',img:null},
  viking:{name:'바이킹',icon:'🪓',job:'bear',gold:2500,hat:HATS.viking,acc:'🍖',aura:'rgba(255,140,40,.55)',filter:'contrast(1.15) saturate(1.4) brightness(.95)',img:null}};
 // 직업별 [가로/세로 비율, 머리 위 x%, y%]
-const BODY={cat:[247/320,52,14],dog:[239/320,52,13],hamster:[290/320,48,22],rabbit:[209/320,55,36],bear:[231/320,55,17]};
+const BODY={cat:[221/320,50,16],dog:[256/320,50,15],hamster:[275/320,54,30],rabbit:[209/320,55,36],bear:[231/320,55,17]};
 const skinFits=(id,sp)=>Object.hasOwn(SKINS,id)&&(!SKINS[id].job||SKINS[id].job===sp);
 const skinPrice=k=>k.gems?`<span class="gem"></span> ${k.gems}`:`<span class="coin"></span> ${fmt(k.gold)}`;
 /* ---------- 픽셀 아이콘: 화면에 나오는 이모지를 도트 아이콘으로 바꿈 (데이터는 그대로, 표시할 때만) ---------- */
@@ -1938,7 +1938,7 @@ function syncApo(){
 }
 function tickApo(dt){
  if(!apo)return;tickBubble(apo,dt);apo.talk-=dt;
- if(apo.talk<=0){apo.talk=rnd(14,24);bubble(apo,pick(['포션 있어요~','약초 냄새 좋죠?','다치기 전에 챙겨 가요!','마나 포션도 달여요']),2.2);}
+ if(apo.talk<=0){apo.talk=rnd(14,24);bubble(apo,pick(['포션 있어요','약초 냄새 좋죠','다치기 전에 챙겨 가요','마나 포션도 달여요']),2.2);}
 }
 const skillCdMul=h=>(1-Math.min(.3,bBonus('training')*.02))*(1+passiveMods(h.d).skillCd); // 훈련장 + 패시브
 
@@ -2415,7 +2415,7 @@ function gainXp(h,n){
  if(up){
   h.maxHp=heroMaxHp(h);h.hp=h.maxHp;updateTag(h);
   if(onView(h))sfx('level');pxFx('level-up',h.x,h.y-4,14,900);ring(h.x,h.y,'#fff27a',22);pop(h,'LEVEL UP!','lvup');
-  if(d.lv>=REBIRTH_LV&&d.reb<REBIRTH_MAX){const nx=nextRebSkill(d);bubble(h,'환생할 수 있어! ♻',3);toast(`${d.name} Lv.${REBIRTH_LV} 달성! 환생 가능 · ${REB_SKILL_KIND[nx.kind]} 「${nx.name}」 습득`);}
+  if(d.lv>=REBIRTH_LV&&d.reb<REBIRTH_MAX){const nx=nextRebSkill(d);bubble(h,'환생할 수 있어!',3);toast(`${d.name} Lv.${REBIRTH_LV} 달성! 환생 가능 · ${REB_SKILL_KIND[nx.kind]} 「${nx.name}」 습득`);}
  }
 }
 // 원정·레이드·유령(부활 중 포함) 중에는 환생·전직·작별·원정·배치 변경을 막는다
@@ -2447,8 +2447,8 @@ function setAssign(h,a){
  h.d.assign=a;h.target=null;h.route=null;h.wanderDoor=null;
  if(a!=='village'&&h.d.job&&h.d.job.side!==a)h.d.job=null; // 다른 사냥터 의뢰는 반납하고 다음 귀환 때 새로 수령
  if(h.state!=='return'&&h.state!=='facility'){
-  if(a==='village'){h.state='wander';h.wait=0;h.tx=PLAZA.x+rnd(-12,12);h.ty=GATE_Y+rnd(-1,4);bubble(h,'마을에서 쉴게!');}
-  else{h.state='toField';bubble(h,PLACE[a]+'으로 출발!');}
+  if(a==='village'){h.state='wander';h.wait=0;h.tx=PLAZA.x+rnd(-12,12);h.ty=GATE_Y+rnd(-1,4);bubble(h,'마을에서 쉴게');}
+  else{h.state='toField';bubble(h,PLACE[a]+' 출발!');}
  }
  return true;
 }
@@ -2534,7 +2534,7 @@ function summonMinions(r){
   setupEnemy(m,def,false,null,false,r.dlv);place(m);enemies.push(m);
   ring(m.x,m.y-3,'#c05aff',22);
  }
- if(n>0){ring(r.x,r.y-4,'#ff5a4a',52);bubble(r,'나와라, 나의 하수인들!',2);}
+ if(n>0){ring(r.x,r.y-4,'#ff5a4a',52);bubble(r,'하수인들, 나와라!',2);}
 }
 function removeEnemy(e){
  const i=enemies.indexOf(e);
@@ -2656,7 +2656,7 @@ function killEnemy(h,e){
  d.bag.push(...lootOf(e,n).filter(id=>Object.hasOwn(ITEMS,id)).slice(0,added));
  d.loot=d.bag.length;
  d.lootV+=Math.round((8+e.baseLv*5)*rm*added);
- if(added<n)bubble(h,sellCount(d)>=10?'가방이 가득! 팔러 가자':'가방이 가득 찼어…',2.2);
+ if(added<n)bubble(h,'가방이 가득 찼어',2.2);
  progressJobs(h,e);
  const q=S.quest;
  if(q.n>=q.goal){
@@ -2694,7 +2694,7 @@ function becomeGhost(h){
  h.el.classList.add('ghost');h.el.classList.remove('hit');setWalk(h,false);
  for(const e of enemies)if(e.aggro===h)e.aggro=null;
  updateTag(h);ring(h.x,h.y-3,'#8fd8ff',30);pop(h,'👻 사망','info');
- bubble(h,'👻 유령이 됐어… 부활의 샘으로 갈게',3.4);
+ bubble(h,'유령이 됐어. 부활의 샘으로 갈게',3.4);
  toast(`👻 ${d.name} 사망! 유령이 되어 부활의 샘으로 가요`,true);
  save();
 }
@@ -2927,7 +2927,7 @@ function acceptBoardQuest(h){
  const need=kind==='hunt'?4+l:1;
  const reward=Math.round(JOB_BASE[side]*(kind==='boss'?6:kind==='named'?3:1)*(1+bBonus('board')*.1)*Math.min(2,rewardMul())*(useLink('board')?1.2:1));
  d.job={kind,side,need,prog:0,reward,gems:kind==='boss'?5:kind==='named'?3:1};
- bubble(h,`📋 의뢰 수령! ${jobText(d.job)}`,2.6);
+ bubble(h,'의뢰 수령!',2.6);
  return true;
 }
 // 처치 시 의뢰 진행: 일반 사냥은 막타 헌터, 보스·네임드는 레이드 인정 헌터만 진행 인정
@@ -2942,7 +2942,7 @@ function progressJobs(h,e){
   j.prog++;
   if(j.prog>=j.need){
    o.d.purse+=Number.isFinite(j.reward)?j.reward:0;addGems(Number.isFinite(j.gems)?j.gems:(j.kind==='boss'?5:j.kind==='named'?3:1));S.jobsDone=(S.jobsDone||0)+1;
-   bubble(o,'📋 의뢰 완료!',2.6);ring(o.x,o.y-4,'#ffd75e',18);
+   bubble(o,'의뢰 완료!',2.6);ring(o.x,o.y-4,'#ffd75e',18);
    o.d.job=null;
   }
  }
@@ -2981,10 +2981,10 @@ const FEES={food:18,hospital:22,inn:25,tavern:15};
 function useFacility(h,key){
  const d=h.d;
  if(key==='hall'){ // 마을회관: 무료 기본 식사·휴식·치료 (느림)
-  d.sat=100;d.sta=100;d.mood=Math.max(d.mood,70);h.maxHp=heroMaxHp(h);h.hp=h.maxHp;bubble(h,'마을회관에서 푹 쉬었다 🏡');return;}
+  d.sat=100;d.sta=100;d.mood=Math.max(d.mood,70);h.maxHp=heroMaxHp(h);h.hp=h.maxHp;bubble(h,'푹 쉬었다');return;}
  if(key==='trade'){
   const bag=d.bag||[],sold=bag.filter(canSell);
-  if(!sold.length){bubble(h,'팔 수 있는 게 없네…');return;}
+  if(!sold.length){bubble(h,'팔 게 없네');return;}
   const gross=tradeGross(d),cut=Math.floor(gross*TRADE_FEE),share=sold.length/bag.length;
   d.purse+=gross-cut+(useLink('trade')?Math.floor(gross*.05):0);
   for(const id of sold)S.items[id]=(S.items[id]||0)+1; // 판 재료는 마을 재고(제작 재료)로
@@ -2995,7 +2995,7 @@ function useFacility(h,key){
  }
  if(key==='weapon'){
   const picks=wantGear(d,d.purse);
-  if(!picks.length){bubble(h,'구경 잘 했다~');return;}
+  if(!picks.length){bubble(h,'구경 잘 했다');return;}
   for(const [k,v,price] of picks){S.shopStock[k][stockKey(v)]--;d.purse-=price;d.equip[k]=v;addGold(price,h);}
   const old=h.maxHp;h.maxHp=heroMaxHp(h);h.hp=Math.min(h.maxHp,h.hp+Math.max(0,h.maxHp-old));
   if(useLink('weapon'))d.mood=clamp(d.mood+10,0,100);
@@ -3004,7 +3004,7 @@ function useFacility(h,key){
  }
  if(key==='potion'){
   const picks=wantPotions(d,d.purse);
-  if(!picks.length){bubble(h,'구경 잘 했다~');return;}
+  if(!picks.length){bubble(h,'구경 잘 했다');return;}
   const off=useLink('potion')?.9:1;
   for(const [id,price] of picks){const p=Math.round(price*off);S.potionStock[id]--;d.purse-=p;d.potions.push(id);addGold(p,h);}
   bubble(h,`🧪 포션 ${picks.length}개 구매!`,2.6);ring(h.x,h.y-4,'#ff9df0',18);
@@ -3020,10 +3020,10 @@ function useFacility(h,key){
  if(key==='board'){acceptBoardQuest(h);return;}
  const paid=Math.max(0,Math.min(d.purse,feeOf(key)));
  d.purse-=paid;if(paid>0)addGold(paid,h);
- if(key==='food'){d.sat=100;if(useLink('food'))d.mood=clamp(d.mood+10,0,100);bubble(h,'냠냠 맛있다 🍲');}
+ if(key==='food'){d.sat=100;if(useLink('food'))d.mood=clamp(d.mood+10,0,100);bubble(h,'맛있다!');}
  else if(key==='hospital'){h.maxHp=heroMaxHp(h);h.hp=h.maxHp;bubble(h,'다 나았다!');}
- else if(key==='inn'){d.sta=100;h.hp=Math.min(h.maxHp,h.hp+h.maxHp*.2);if(useLink('inn'))h.restT=90;bubble(h,'푹 잤다 💤');}
- else{d.mood=100;if(useLink('tavern'))gainXp(h,10+d.lv*2);bubble(h,'캬~ 신난다 🍺');}
+ else if(key==='inn'){d.sta=100;h.hp=Math.min(h.maxHp,h.hp+h.maxHp*.2);if(useLink('inn'))h.restT=90;bubble(h,'푹 잤다');}
+ else{d.mood=100;if(useLink('tavern'))gainXp(h,10+d.lv*2);bubble(h,'신난다!');}
 }
 // 마을 대기 헌터의 자율 생활: 전리품 판매, 식사, 치료, 주점
 function villageNeeds(h){
@@ -3037,8 +3037,8 @@ function villageNeeds(h){
  if(!d.job)q.push('board');
  return facRoute(q);
 }
-const BUSY={hall:'🏡 마을회관에서 쉬는 중…',trade:'🪙 흥정 중…',weapon:'⚔ 장비 고르는 중…',food:'🍖 우물우물…',hospital:'❤ 치료 중…',inn:'💤 쿨쿨…',tavern:'🍺 건배!',forge:'🔨 뚝딱뚝딱…',board:'📋 의뢰 고르는 중…',potion:'🧪 포션 고르는 중…'};
-const CHAT=['오늘도 평화롭다~','장비 바꾸고 싶다','숲에 가고 싶다','촌장님 안녕!','날씨 좋다'];
+const BUSY={hall:'쉬는 중',trade:'흥정 중',weapon:'장비 고르는 중',food:'식사 중',hospital:'치료 중',inn:'자는 중',tavern:'건배!',forge:'손질 중',board:'의뢰 고르는 중',potion:'포션 고르는 중'};
+const CHAT=['오늘도 평화롭다','장비 바꾸고 싶다','숲에 가고 싶다','촌장님, 안녕!','날씨 좋다'];
 
 function updateHero(h,dt){
  if(h.state!=='wander')h.wanderDoor=null;
@@ -3054,7 +3054,7 @@ function updateHero(h,dt){
   const spot=built('spring')?FAC.spring:FAC.hall; // 샘이 없으면 마을회관에서 느리게 부활
   const tx=spot.x+h.lane*.8,ty=spot.y+(h.uid%3)*.25; // 현재 배치된 건물 앞으로, 여럿이 겹치지 않게
   if(travel(h,tx,ty,dt,walk*1.55,built('spring')?'spring':'hall')){h.state='revive';h.wait=built('spring')?reviveSec()*(useLink('spring')?.75:1):9;h.fxT=0;setWalk(h,false);
-   bubble(h,built('spring')?'💧 부활의 샘…':'🏡 마을회관에서 회복 중…',h.wait);ring(h.x,h.y-3,'#8fd8ff',30);}
+   bubble(h,'회복 중',h.wait);ring(h.x,h.y-3,'#8fd8ff',30);}
   return;
  }
  if(h.state==='revive'){ // 샘에 머무는 동안 물빛이 차오르고, 시간이 지나면 부활
@@ -4001,7 +4001,7 @@ const PANELS={
   <div class="tabbody${heroTab==='skin'?' skintab':heroTab==='skill'?' skilltab':heroTab==='inv'?' invtab':''}">${TAB_BODY[heroTab](h)}</div>
   ${advBox}
   <div class="btns assignrow">${assignBtns(h,true)}</div>
-  <div class="btns">${btn(!nx?'♻ 환생 완료 (5/5)':max?`♻ 환생 · ${REB_SKILL_KIND[nx.kind]} 습득`:`♻ Lv.${d.lv}/${REBIRTH_LV} 환생 · ${REB_SKILL_KIND[nx.kind]}`,'rebirth',h.uid,max&&nx?'gold':'off')}${btn('목록','open','characters')}${btn('따라가기','find',h.uid)}${btn(confirmKey==='fire'+h.uid?'정말 작별? 한 번 더':'작별하기','fire',h.uid,'danger')}</div>`];
+  <div class="btns">${btn(!nx?'♻ 환생 완료 (5/5)':max?`♻ 환생 · ${REB_SKILL_KIND[nx.kind]} 습득`:`♻ Lv.${d.lv}/${REBIRTH_LV} 환생 · ${REB_SKILL_KIND[nx.kind]}`,'rebirth',h.uid,max&&nx?'gold':'off')}${btn('목록','open','characters')}${btn('따라가기','find',h.uid)}${btn(confirmKey==='fire'+h.uid?'확인':'작별하기','fire',h.uid,'danger')}</div>`];
  },
  characters(){
   // 전원을 카드로: 환생 가능한 주민을 맨 앞에, 그다음 등급·레벨 순. 누르면 스테이터스 창
@@ -4073,7 +4073,7 @@ const PANELS={
   const card=v=>{const d=v.d,sp=SPECIES[d.sp],c=recruitCost(d.grade),ck='dismiss'+v.id;
    return `<div class="ncard" style="border-color:${GRADES[d.grade].color}"><div class="pic">${dressHTML(d.sp,d.skin,`height:12cqw;width:${12*BODY[d.sp][0]}cqw`,d.reb,d.vr)}</div>
    <div class="info">${gradeChip(d.grade)}<b>${d.name}</b><br>${variantOf(d.sp,d.vr).name} · ${sp.job}${statGrid(d)}<span class="coin"></span> ${fmt(c)} · ${v.paid?'초대 (기다려요)':visitTime(v.life)+' 뒤 떠남'}</div>
-   <div class="btns">${btn('영입','recruit',v.id,hasRecruitRoom()&&S.gold>=c?'gold':'off')}${btn(confirmKey===ck?'정말요?':'보내기','dismiss',v.id,'danger')}</div></div>`;};
+   <div class="btns">${btn('영입','recruit',v.id,hasRecruitRoom()&&S.gold>=c?'gold':'off')}${btn(confirmKey===ck?'확인':'보내기','dismiss',v.id,'danger')}</div></div>`;};
   if(sheetArg!=null){
    const invited=q.find(v=>v.id===sheetArg);
    if(!invited)return null;
@@ -4162,7 +4162,7 @@ const PANELS={
   <div class="sub" style="margin-top:2cqw">🗿 사냥터 몬스터 수는 각 사냥터의 작은 동상을 눌러 바꿔요 (쉬움 5 · 보통 9 · 어려움 14마리).</div>
   <div class="sub" style="margin-top:2cqw">💾 ${lastSavedAt?`마지막 저장 ${new Date(lastSavedAt).toLocaleTimeString('ko-KR')}`:'아직 저장 기록이 없어요'} · 자동 저장은 5초마다 돼요.</div>
   <div class="btns">${btn('지금 저장','save')}</div>
-  <div class="btns">${btn(confirmKey==='reset'?'정말 처음부터? 다시 누르면 삭제':'게임 초기화','reset','','danger')}</div>`];
+  <div class="btns">${btn(confirmKey==='reset'?'확인':'게임 초기화','reset','','danger')}</div>`];
  },
  help(){
   const img=(src,label)=>`<figure><img src="assets-pixel/${src}.png" alt="${label}"><figcaption>${label}</figcaption></figure>`;
@@ -4208,7 +4208,7 @@ const PANELS={
  corrupt(){
   return ['저장 데이터가 손상됐어요',
   `<div class="sub">원본을 지키기 위해 <b>저장을 멈췄어요</b>. 지금 플레이는 저장되지 않아요.<br>원본을 복사해 두거나, 원본을 따로 보관한 뒤 새로 시작할 수 있어요.</div>
-  <div class="btns">${btn('원본 복사','copyRaw')}${btn(confirmKey==='fresh'?'정말 새로 시작? 다시 누르기':'보관 후 새로 시작','fresh','','danger')}</div>`];
+  <div class="btns">${btn('원본 복사','copyRaw')}${btn(confirmKey==='fresh'?'확인':'보관 후 새로 시작','fresh','','danger')}</div>`];
  },
  offline(){
   const o=offlineInfo;if(!o)return null;
