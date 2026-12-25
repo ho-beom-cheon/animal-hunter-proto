@@ -3,12 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>숲속 동물 헌터 마을</title>
 <style>
-@font-face{font-family:'GmarketSans';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff');font-weight:700;font-display:swap}
-@font-face{font-family:'GmarketSans';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff');font-weight:500;font-display:swap}
 @import url('https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css');
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden}
-body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,'Malgun Gothic',sans-serif;display:flex;justify-content:center;align-items:center;height:100dvh}
+body{background:#14220f;font-family:'Galmuri11',sans-serif;display:flex;justify-content:center;align-items:center;height:100dvh}
 /* 9:16 프레임 */
 #stage::after{content:'';position:absolute;inset:0;z-index:12;pointer-events:none;background:radial-gradient(115% 88% at 50% 42%,transparent 52%,rgba(10,8,20,.42) 100%),linear-gradient(rgba(24,20,52,.16),transparent 26%,transparent 74%,rgba(8,6,18,.3))}
 #stage{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);position:relative;width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9));overflow:hidden;overflow:clip;touch-action:pan-x pan-y;background:#5d8f3e;box-shadow:0 0 60px #000;container-type:size;color:#5b3a17}
@@ -667,11 +665,11 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 
 /* ===== 다크 우드·골드 게임 UI 테마 ===== */
 #sheet{background:linear-gradient(180deg,#38250f,#241708 55%,#1c1106);border:.65cqw solid #c9973f;border-radius:3.6cqw;color:#f7e8c3;box-shadow:0 14px 36px rgba(0,0,0,.75),inset 0 0 0 .45cqw rgba(0,0,0,.45),inset 0 1.2cqw 0 rgba(255,220,150,.14)}
-.shead{font-family:'GmarketSans','Pretendard Variable',sans-serif;font-size:4.8cqw;color:#ffe9a8;text-shadow:0 .45cqw 0 #000,0 0 2.4cqw rgba(0,0,0,.6);border-bottom:.45cqw solid rgba(201,151,63,.5);padding-bottom:1.8cqw;margin:0 3cqw;padding-left:0;padding-right:0}
+.shead{font-family:'Galmuri11',sans-serif;font-size:4.8cqw;color:#ffe9a8;text-shadow:0 .45cqw 0 #000,0 0 2.4cqw rgba(0,0,0,.6);border-bottom:.45cqw solid rgba(201,151,63,.5);padding-bottom:1.8cqw;margin:0 3cqw;padding-left:0;padding-right:0}
 .close{background:radial-gradient(circle at 35% 30%,#8a2a1a,#5c1708);border:.5cqw solid #e8b95c;color:#ffe9b0;box-shadow:0 .8cqw 2cqw rgba(0,0,0,.6),inset 0 .7cqw 0 rgba(255,255,255,.25)}
 .row{border-bottom:.35cqw solid rgba(201,151,63,.28)}
 .stats div,.money div{background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.28));border:.4cqw solid rgba(201,151,63,.45);border-radius:1.8cqw;color:#e8d5a8;box-shadow:inset 0 .8cqw 1.6cqw rgba(0,0,0,.5)}
-.money b,.stats b{color:#fff3c4;font-family:'GmarketSans','Pretendard Variable',sans-serif}
+.money b,.stats b{color:#fff3c4;font-family:'Galmuri11',sans-serif}
 .b{background:linear-gradient(180deg,#5a3d1c,#3c270e);border:.5cqw solid #a87c34;color:#ffe9b0;box-shadow:inset 0 .8cqw 0 rgba(255,230,170,.22),0 .8cqw 1.8cqw rgba(0,0,0,.5);text-shadow:0 .3cqw .6cqw #000}
 .b.on{background:linear-gradient(180deg,#7fae3a,#4c7a1e);border-color:#b8e986;color:#fff}
 .b.gold{background:linear-gradient(180deg,#ffedb0,#f2b62c 55%,#d98f14);border-color:#fff3c4;color:#4a2c08;text-shadow:none}
@@ -687,15 +685,15 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .diffgrid button{background:linear-gradient(180deg,#5a3d1c,#3c270e);border-color:#a87c34;color:#ffe9b0}
 .upreq .ok{color:#9fe870}.upreq .no{color:#ff8a70}
 .qbar{background:rgba(0,0,0,.5);border:.35cqw solid rgba(201,151,63,.5)}
-.helpsec h3{font-family:'GmarketSans','Pretendard Variable',sans-serif;color:#ffe9a8}
+.helpsec h3{font-family:'Galmuri11',sans-serif;color:#ffe9a8}
 #itemPop .card{background:linear-gradient(180deg,#38250f,#1c1106);border:.7cqw solid #c9973f;color:#f7e8c3}
-#itemPop .card h3{font-family:'GmarketSans','Pretendard Variable',sans-serif;color:#ffe9a8}
-#splash .logo{font-family:'GmarketSans','Pretendard Variable',sans-serif}
-.menu,.zones button,.pill,.lv{font-family:'GmarketSans','Pretendard Variable',sans-serif}
+#itemPop .card h3{font-family:'Galmuri11',sans-serif;color:#ffe9a8}
+#splash .logo{font-family:'Galmuri11',sans-serif}
+.menu,.zones button,.pill,.lv{font-family:'Galmuri11',sans-serif}
 
 /* ===== UI 도트체 통일·테두리/배경 정리 (2026-12-25) ===== */
-body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif!important}
-#splash .logo,.shead,.menu,.zones button,.pill,.lv,.helpsec h3{font-family:'Galmuri14','Galmuri11',sans-serif!important}
+body,button,input,select,textarea{font-family:'Galmuri11',sans-serif!important}
+#splash .logo,.shead,.menu,.zones button,.pill,.lv,.helpsec h3{font-family:'Galmuri11',sans-serif!important}
 .top .lv,.top .pill{background:rgba(24,16,8,.72)!important;border:none!important;border-radius:1.2cqw!important;box-shadow:none!important;color:#f3e5c3!important;text-shadow:1px 1px 0 #000}
 .iconbtn,.hud2 .hbtn{background:rgba(24,16,8,.78)!important;border:none!important;border-radius:1.6cqw!important;box-shadow:inset 0 -1cqw 0 rgba(0,0,0,.45)!important;color:#f3e5c3!important;text-shadow:1px 1px 0 #000}
 .bottom{background:linear-gradient(transparent,rgba(14,10,5,.88) 45%)!important}
@@ -724,7 +722,7 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 #gradeReveal.show{display:flex}
 #gradeReveal .rays{position:absolute;left:50%;top:42%;width:170cqw;height:170cqw;transform:translate(-50%,-50%);border-radius:50%;opacity:.5;animation:raysSpin 9s linear infinite}
 @keyframes raysSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-#gradeReveal .gname2{position:relative;font-family:'Galmuri14',sans-serif;font-size:13cqw;line-height:1;text-shadow:3px 3px 0 #000,0 0 6cqw currentColor;animation:gradePop .45s cubic-bezier(.2,1.6,.4,1)}
+#gradeReveal .gname2{position:relative;font-family:'Galmuri11',sans-serif;font-size:13cqw;line-height:1;text-shadow:3px 3px 0 #000,0 0 6cqw currentColor;animation:gradePop .45s cubic-bezier(.2,1.6,.4,1)}
 #gradeReveal .who{position:relative;font-size:6cqw;color:#fff3c4;text-shadow:2px 2px 0 #000;margin-top:1cqw}
 #gradeReveal .pic2{position:relative;margin-top:2cqw;animation:gradePop .55s cubic-bezier(.2,1.6,.4,1)}
 @keyframes gradePop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
@@ -853,35 +851,24 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 /* 소품 접지: 옅은 그림자만 */
 .deco-item{filter:brightness(.94) saturate(.96)}
 
-/* ===== 하단 메뉴 업그레이드: 이블헌터식 목재·황금 프레임 바 (2026-12-25) ===== */
-.bottom{padding:1.6cqw 1.8cqw calc(1.6cqw + env(safe-area-inset-bottom))!important;
- background:linear-gradient(180deg,rgba(20,12,5,0),rgba(20,12,5,.55) 18%,#241708 34%,#180e04)!important;
- border-top:.7cqw solid #c9973f;box-shadow:0 -1.2cqw 3cqw rgba(0,0,0,.55),inset 0 .5cqw 0 rgba(255,230,170,.35)}
-.zones{gap:1cqw;margin-bottom:1.2cqw}
-.zones button{height:7cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .4cqw;border-radius:2cqw!important;border:.5cqw solid #8a6428!important;
- background:linear-gradient(180deg,#4a3418,#2c1c0a)!important;color:#e8dcc0!important;
- box-shadow:inset 0 .6cqw 0 rgba(255,230,180,.28),inset 0 -1cqw 0 rgba(0,0,0,.5),0 .8cqw 1.6cqw rgba(0,0,0,.5)!important;
- font-size:2.05cqw!important;letter-spacing:-.04em;text-shadow:1px 1px 0 #000!important}
-.zones button::before{content:'';display:inline-block;vertical-align:-.15cqw;width:1.1cqw;height:1.1cqw;margin-right:.35cqw;border-radius:50%;
- box-shadow:0 0 1.4cqw currentColor,inset 0 -.5cqw .8cqw rgba(0,0,0,.45)}
-#z0{color:#bfe6ff!important}#z0::before{background:#dff4ff}
-#z1{color:#b8e986!important}#z1::before{background:#7ec850}
-#z2{color:#ffe9a0!important}#z2::before{background:#f2b62c}
-#z3{color:#c9a8ff!important}#z3::before{background:#8a5adf}
-#z4{color:#ffb08a!important}#z4::before{background:#ff6a2a}
-#z5{color:#ff9ad5!important}#z5::before{display:none}
-.zones button.on{background:linear-gradient(180deg,#ffe9a0,#e0a83c 62%,#c07f16)!important;border-color:#fff3c4!important;
- color:#3a2206!important;box-shadow:inset 0 .6cqw 0 rgba(255,255,255,.75),0 0 3cqw rgba(255,200,60,.65),0 .8cqw 1.6cqw rgba(0,0,0,.5)!important;text-shadow:none!important}
-.navrow{gap:1.6cqw}
-.menu{height:12.2cqw!important;border-radius:2.6cqw!important;border:.65cqw solid #d9a84e!important;
- background:linear-gradient(180deg,#7a5226,#4a2f12 55%,#33200c)!important;color:#fff3c4!important;
- box-shadow:inset 0 .9cqw 0 rgba(255,236,180,.5),inset 0 -1.6cqw 0 rgba(0,0,0,.5),0 1.4cqw 2.6cqw rgba(0,0,0,.65)!important;
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4cqw}
-.menu .pxicon{width:8.4cqw!important;height:8.4cqw!important;filter:drop-shadow(0 .7cqw .6cqw rgba(0,0,0,.65))}
-.menu small{font-size:max(3.3cqw,11px)!important;line-height:1.05;color:#fff3c4!important;text-shadow:1px 1px 0 #000,0 .5cqw 1cqw rgba(0,0,0,.8)}
-.menu:active{transform:translateY(.5cqw);background:linear-gradient(180deg,#8f6130,#553716 55%,#3d2710)!important}
-.menu.on{border-color:#fff3c4!important;box-shadow:inset 0 .9cqw 0 rgba(255,255,255,.6),0 0 3.4cqw rgba(255,200,60,.7),0 1.4cqw 2.6cqw rgba(0,0,0,.65)!important}
-.badge{width:4cqw;height:4cqw;right:-1cqw;top:-1.2cqw;box-shadow:0 .5cqw 1.2cqw rgba(0,0,0,.6)}
+/* ===== 하단 메뉴 단순화: 아이콘 작게, 배경 평평하게, 구역 버튼은 글만 (2026-12-25) ===== */
+.bottom{padding:1.2cqw 1.8cqw calc(1.4cqw + env(safe-area-inset-bottom))!important;
+ background:rgba(24,22,18,.94)!important;border-top:.4cqw solid rgba(255,255,255,.14);box-shadow:none}
+.zones{gap:.8cqw;margin-bottom:1cqw}
+.zones button{height:6.4cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .3cqw;border-radius:1.4cqw!important;
+ border:.35cqw solid rgba(255,255,255,.16)!important;background:transparent!important;color:#d8d2c4!important;box-shadow:none!important;
+ font-size:2.3cqw!important;letter-spacing:0;text-shadow:none!important;font-weight:700}
+.zones button::before{display:none!important;content:none!important}
+.zones button.on{background:#e8e2d2!important;border-color:#e8e2d2!important;color:#26221a!important;box-shadow:none!important;text-shadow:none!important}
+.navrow{gap:1.2cqw}
+.menu{height:10cqw!important;border-radius:1.6cqw!important;border:.35cqw solid rgba(255,255,255,.16)!important;
+ background:rgba(255,255,255,.05)!important;color:#ece7da!important;box-shadow:none!important;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5cqw}
+.menu .pxicon{width:4.6cqw!important;height:4.6cqw!important;filter:none}
+.menu small{font-size:max(3.1cqw,11px)!important;line-height:1.05;color:#ece7da!important;text-shadow:none;font-weight:700}
+.menu:active{transform:none;background:rgba(255,255,255,.12)!important}
+.menu.on{border-color:rgba(255,255,255,.5)!important;box-shadow:none!important}
+.badge{width:3.4cqw;height:3.4cqw;right:-.7cqw;top:-.9cqw;box-shadow:none}
 
 /* 스크롤바: 웹형 기본 대신 게임 목재·황금 톤으로 얇게 */
 *{scrollbar-width:thin;scrollbar-color:#c9973f rgba(36,23,8,.35)}
@@ -895,6 +882,9 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 #stage:has(#sheet.full.show) .bottom{visibility:hidden}
 .tabbody.advtab{height:auto;flex:1 1 auto;min-height:0}
 .tabbody.skintab{height:auto!important;flex:1 1 auto;min-height:0}
+
+/* 폰트 하나로 고정: 이블헌터 타이쿤식 도트 폰트 Galmuri11만 사용 (2026-12-25) */
+*,body,button,input,select,textarea{font-family:'Galmuri11',sans-serif!important}
 </style></head><body>
 <main id="stage">
 <div id="shaker"><div id="world">
@@ -957,7 +947,7 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
   <button id="z2" data-act="cam" data-arg="170,46">마을</button>
   <button id="z3" data-act="cam" data-arg="354,50">깊은 숲</button>
   <button id="z4" data-act="cam" data-arg="180,150">용암</button>
-  <button id="z5" data-act="cam" data-arg="300,-50"><img class="pxicon" src="assets-pixel/ui/trident.png" alt="">지배자</button>
+  <button id="z5" data-act="cam" data-arg="300,-50">지배자</button>
  </div>
  <div class="navrow">
   <button class="menu" data-act="open" data-arg="characters"><img class="pxicon" src="assets-pixel/ui/residents.webp" onerror="this.onerror=null;this.src='assets-pixel/ui/paw.png'" alt=""><small>주민</small><i class="badge" id="charBadge"></i></button>
