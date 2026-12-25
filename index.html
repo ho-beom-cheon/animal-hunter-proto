@@ -48,7 +48,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .r-banner.l{left:16.5%}.r-banner.r{right:16.5%}
 /* 화로: 단상 양옆 불꽃 */
 .r-brazier{top:52%;width:9%;height:15%;transform:translateX(-50%) scaleY(1.19);transform-origin:50% 100%}
-.r-brazier::before{content:'';position:absolute;left:50%;bottom:30%;width:6.5cqw;height:8.5cqw;transform:translateX(-50%);background:url(assets-pixel/deco/flame.png) center/contain no-repeat;image-rendering:pixelated;animation:rflame 1.1s ease-in-out infinite alternate}
+.r-brazier::before{content:'';position:absolute;left:50%;bottom:30%;width:6.5cqw;height:8.5cqw;transform:translateX(-50%);background:url(assets-pixel/deco/flame.png) center/contain no-repeat;image-rendering:pixelated;animation:rflame 2.2s ease-in-out infinite alternate}
 .r-brazier::after{content:'';position:absolute;left:8%;right:8%;bottom:0;height:42%;border-radius:12% 12% 46% 46%/10% 10% 70% 70%;background:linear-gradient(180deg,#6a4a1e,#3a2810);border:.5cqw solid #c9973f;box-shadow:0 1.2cqw 2.4cqw rgba(0,0,0,.65)}
 .r-brazier.l{left:24%}.r-brazier.r{left:76%}
 @keyframes rflame{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.14) translateY(-.6cqw)}}
@@ -60,7 +60,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .zone.hunt.ruler.px .r-carpet,.zone.hunt.ruler.px .r-dais,.zone.hunt.ruler.px .r-throne,.zone.hunt.ruler.px .r-pillar,.zone.hunt.ruler.px .r-banner{display:none}
 /* 전당 서쪽 입구 기둥 + 화로 */
 .raid-gate{position:absolute;pointer-events:none;width:3.4cqw;height:9cqw;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;border-radius:1cqw;background:repeating-linear-gradient(90deg,#241638 0 22%,#4c3870 22% 48%,#6a5296 48% 66%,#2c1c48 66%);border:.45cqw solid #c9973f;box-shadow:0 1.2cqw 2cqw rgba(0,0,0,.6);z-index:60}
-.raid-gate::before{content:'';position:absolute;left:50%;top:-5.2cqw;width:4.2cqw;height:5.4cqw;transform:translateX(-50%);background:url(assets-pixel/deco/flame.png) center/contain no-repeat;image-rendering:pixelated;animation:rflame 1.1s ease-in-out infinite alternate}
+.raid-gate::before{content:'';position:absolute;left:50%;top:-5.2cqw;width:4.2cqw;height:5.4cqw;transform:translateX(-50%);background:url(assets-pixel/deco/flame.png) center/contain no-repeat;image-rendering:pixelated;animation:rflame 2.2s ease-in-out infinite alternate}
 .plaza{position:absolute;pointer-events:none;border:none;border-radius:50%/58% 62% 38% 42%;background:radial-gradient(30cqw 14cqw at 32% 38%,#ecd3a0 0 52%,transparent 74%),radial-gradient(circle at 50% 40%,#e8cd96 0 1.6cqw,transparent 3cqw) 0 0/9cqw 8cqw,#dec08a;box-shadow:inset 0 0 4cqw rgba(150,110,52,.6),0 1cqw 3cqw rgba(60,40,10,.35)}
 .lot{position:absolute;border:none;border-radius:21% 27% 19% 25%/33% 38% 29% 35%;box-shadow:0 2.2cqw 3.4cqw rgba(20,36,8,.55),inset 0 -2cqw 3cqw rgba(30,50,14,.35);background-repeat:no-repeat;background-color:#7fb24c;cursor:pointer;transform-origin:50% 100%}
 .wall,.wallh{display:none}
@@ -138,7 +138,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .unit img{display:block;image-rendering:pixelated}
 .unit .bob{transform-origin:50% 100%}
 .unit .face{transform-origin:50% 100%}/* 방향 반전(scaleX)에 트랜지션을 걸면 1→-1 사이에서 가로폭이 0까지 접혀 카드 뒤집듯 보임. 즉시 반전 */
-.unit.hit .face{filter:brightness(1.55) saturate(.75)}
+.unit.hit .face{filter:brightness(1.16) saturate(.92)}
 .unit.stun .face{filter:grayscale(.7) brightness(1.05) contrast(1.1)}
 .tag{position:absolute;left:50%;top:-.4cqw;transform:translate(-50%,-100%);background:rgba(30,20,8,.55);color:#fff;border-radius:99px;padding:.15cqw 1.1cqw;font-size:max(2.3cqw,9px);font-weight:800;white-space:nowrap}
 .tag b{color:#ffd75e}
@@ -158,7 +158,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .boss .tag{font-size:2.8cqw;color:#ffd0c8;border:.3cqw solid #ff6a55}
 .named .hp{width:15cqw;height:1.8cqw}
 .named .hp i{background:linear-gradient(90deg,#ffd75e,#ff9d2e)}
-.named .tag{font-size:2.7cqw;color:#ffe9a8;background:rgba(70,40,0,.85);border:.35cqw solid #ffd75e;box-shadow:0 0 2.4cqw #ffd75e99}
+.named .tag{font-size:2.7cqw;color:#ffe9a8;background:rgba(70,40,0,.85);border:.35cqw solid #ffd75e}
 .named .shadow{background:radial-gradient(ellipse,rgba(255,190,40,.65),transparent 70%)}
 /* 죽어도 투명해지지 않음: 쓰러진 모습 그대로 보이고 이름표·체력바·말풍선만 숨김 */
 .unit.dead .tag,.unit.dead .hp,.unit.dead .bubble{display:none}
@@ -171,7 +171,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .unit.ghost .bubble{background:#eaf7ff;border-color:#7fc4e8}
 /* 부활의 샘 건물: 그림 자산이 없어 CSS로 그린 분수. 유령이 건물 앞에 닿으면 머물다 부활 */
 .lot.springlot{background:radial-gradient(ellipse at 50% 55%,#cdbb8e 0 62%,#8fbf5c 76%)}
-.springlot .water{position:absolute;inset:14% 12% 10%;border-radius:50%;background:radial-gradient(ellipse at 50% 42%,#d8f6ff 0 22%,#7fd4f2 48%,#2e8fc4 78%,#1c6a9c);border:.8cqw solid #b7aa92;box-shadow:0 0 3.4cqw rgba(110,210,255,.85),inset 0 0 2.6cqw rgba(255,255,255,.75);animation:springGlow 1.8s ease-in-out infinite alternate}
+.springlot .water{position:absolute;inset:14% 12% 10%;border-radius:50%;background:radial-gradient(ellipse at 50% 42%,#d8f6ff 0 22%,#7fd4f2 48%,#2e8fc4 78%,#1c6a9c);border:.8cqw solid #b7aa92;box-shadow:0 0 3.4cqw rgba(110,210,255,.85),inset 0 0 2.6cqw rgba(255,255,255,.75);animation:springGlow 3.6s ease-in-out infinite alternate}
 .springlot .water::before{content:'';position:absolute;left:44%;bottom:45%;width:12%;height:70%;border-radius:99px 99px 0 0;background:linear-gradient(#ffffff,#9fdcf5 60%,#4aa8d8)}
 .springlot .water::after{content:'';position:absolute;left:28%;right:28%;top:-22%;height:36%;border-radius:50%;border-top:.8cqw dashed #e8fbff}
 @keyframes springGlow{from{box-shadow:0 0 2cqw rgba(110,210,255,.55),inset 0 0 2cqw rgba(255,255,255,.6)}to{box-shadow:0 0 4.4cqw rgba(110,210,255,.95),inset 0 0 3.2cqw rgba(255,255,255,.9)}}
@@ -186,7 +186,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .proj.magic{background:radial-gradient(circle,#fff,#b46bff 55%,transparent 72%);width:3.8cqw;height:3.8cqw}
 .ring{position:absolute;z-index:110;border:.8cqw solid #ffdc78;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);animation:ring .55s ease-out forwards}
 @keyframes ring{from{width:4cqw;height:2.4cqw;opacity:1}to{width:var(--w,28cqw);height:calc(var(--w,28cqw)*.55);opacity:0}}
-.slash{position:absolute;z-index:120;width:10cqw;height:1.2cqw;background:linear-gradient(90deg,transparent,#fff,#c7a6ff,transparent);pointer-events:none;animation:slash .3s ease-out forwards}
+.slash{opacity:.4;position:absolute;z-index:120;width:8cqw;height:1.2cqw;background:linear-gradient(90deg,transparent,#fff,#c7a6ff,transparent);pointer-events:none;animation:slash .3s ease-out forwards}
 @keyframes slash{from{transform:translate(-50%,-50%) rotate(var(--r)) scaleX(.2)}to{transform:translate(-50%,-50%) rotate(var(--r)) scaleX(1.5);opacity:0}}
 .pillar{position:absolute;z-index:115;width:10cqw;height:22cqw;transform:translate(-50%,-100%);background:linear-gradient(transparent,rgba(255,235,120,.85));border-radius:50%;pointer-events:none;animation:pillar .9s ease-out forwards}
 @keyframes pillar{from{opacity:1;transform:translate(-50%,-100%) scale(1,.3)}to{opacity:0;transform:translate(-50%,-110%) scale(.6,1.2)}}
@@ -456,9 +456,9 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .unit .dress img.px{position:absolute;left:50%;bottom:0;width:auto;max-width:none;transform:translateX(-50%)}
 .enemy .face{position:relative}
 .enemy .face img.px{position:absolute;left:50%;bottom:0;max-width:none;transform:translateX(-50%)}
-.pxfx{opacity:.88;position:absolute;z-index:118;pointer-events:none;transform:translate(-50%,-65%) scaleY(1.19);image-rendering:pixelated}
+.pxfx{opacity:.55;position:absolute;z-index:118;pointer-events:none;transform:translate(-50%,-65%) scaleY(1.19);image-rendering:pixelated}
 .area.town{background:url(assets-pixel/grounds/left-t1.jpg) center/cover no-repeat,#6fa348;image-rendering:pixelated}
-.zone.hunt{image-rendering:pixelated}
+.zone.hunt{}
 .zone.hunt.ruler.px>div{display:none}
 .lot img.bld{position:absolute;left:50%;bottom:0;height:140%;width:auto;max-width:none;transform:translateX(-50%) rotate(calc(-1 * var(--rot,0deg)));image-rendering:pixelated;filter:drop-shadow(0 1cqw 1cqw rgba(0,0,0,.45))}
 .lot.haspx{background:none!important;border-color:transparent!important;box-shadow:none!important}
@@ -468,7 +468,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .zone.hunt,.area.town{-webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent),linear-gradient(0deg,transparent,#000 20%,#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent),linear-gradient(0deg,transparent,#000 20%,#000 80%,transparent);mask-composite:intersect}
 .zone.hunt{box-shadow:inset 0 0 14cqw rgba(0,0,0,.38);background-color:#6f9e46}
 .zone.hunt.snow{background-color:#dfeef7}.zone.hunt.lava{background-color:#3a1c10}.zone.hunt.deep{background-color:#44565a}.zone.hunt.ruler{background-color:#1c0f2e}
-.area.town{background:url(assets-pixel/grounds/left-t1.jpg) center/72cqw repeat,#6fa348;image-rendering:pixelated;box-shadow:inset 0 0 14cqw rgba(46,84,26,.5)}
+.area.town{background:url(assets-pixel/grounds/left-t1.jpg) center/72cqw repeat,#6fa348;box-shadow:inset 0 0 14cqw rgba(46,84,26,.5)}
 #stage:has(#sheet.show) #toast{opacity:0;visibility:hidden}
 .road,.plaza{-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 55%,transparent 98%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 55%,transparent 98%);opacity:.88}
 .portrait{background:radial-gradient(80% 46% at 50% 88%,#9ccb62 0 55%,transparent 72%),linear-gradient(#a8dcff 0 58%,#cdeec0 78%,#86b954)}
@@ -1505,7 +1505,7 @@ const FOE_FX={wolf:'buff',fox:'ice',snake:'poison',boar:'fire'};
 const RULER_FX={quake:'fire',barrage:'lightning',drain:'poison',curse:'poison',nova:'fire'};
 function pxFx(name,x,y,w,life=900){
  const path=`effects/${name}.gif`;
- if(pxFxCount>=8||pxBad.has(path))return;
+ if(pxFxCount>=4||pxBad.has(path))return;
  const im=document.createElement('img');im.className='pxfx';im.alt='';
  im.onerror=()=>{pxBad.add(path);im.remove();};im.src=PX+path;
  im.style.left=(x/3.6)+'%';im.style.top=((y+100)/3)+'%';im.style.width=w+'cqw';
@@ -1839,7 +1839,7 @@ function shake(x,power=1,y=camY,rulerSkill=false){
  const p=power*1.2;
  shaker.animate([{transform:'translate(0,0)'},{transform:`translate(${p}cqw,${-p}cqw)`},{transform:`translate(${-p}cqw,${p*.6}cqw)`},{transform:`translate(${p*.5}cqw,0)`},{transform:'translate(0,0)'}],{duration:240});
 }
-function flash(u,fromX){u.el.classList.add('hit');after(.12,()=>u.el.classList.remove('hit'));
+function flash(u,fromX){u.el.classList.add('hit');after(.07,()=>u.el.classList.remove('hit'));
  u.hitT=.28;u.kbX=(fromX===undefined?(u.flip?1:-1):(u.x<fromX?-1:1))*(u.boss?.7:u.named?1:1.5);}
 function lunge(u,dx,dy,back=.18){ // 예비동작 → 빠르게 뻗음 → 천천히 복귀
  if(!u.body.animate){u.body.style.transform=`translate(${dx}cqw,${dy*1.78}cqw)`;after(back,()=>u.body.style.transform='');return;}
@@ -2180,15 +2180,15 @@ function hitEnemy(h,e,dmg,crit){
  if(e.evadeT>0&&Math.random()<.4){pop(e,'회피','info');return;} // 여우 그림자 분신 중
  e.dmgBy.set(h,(e.dmgBy.get(h)||0)+Math.min(dmg,Math.max(e.hp,0))); // 막타 초과분은 인정 데미지에서 제외
  e.hp-=dmg;e.hitters.add(h);flash(e,h.x);if(!e.aggro&&!e.origin&&canChase(e,h))e.aggro=h;
- pop(e,(crit?'치명타 ':'')+fmt(dmg),crit?'crit':'dmg');
- if(crit||animT-(e.hitFxT||0)>.3){e.hitFxT=animT;pxFx(crit?'critical':'hit',e.x,e.y-3,crit?13:9,500);}
+ if(crit||animT-(e.popT||0)>.45){e.popT=animT;pop(e,(crit?'치명타 ':'')+fmt(dmg),crit?'crit':'dmg');}
+ if(crit){pxFx('critical',e.x,e.y-3,10,450);}
  if(e.hp<=0)killEnemy(h,e);
 }
 function hurtHero(e,h,mul=1){
  if(h.d.ghost||h.state==='expedition')return; // 유령은 더 맞지 않음
  const def=defOf(h.d);
  const dmg=e.atk*rnd(.8,1.2)*mul*(e.buffT>0?1.25:1)*(1-def)*(isProtected(h.d)?.5:1)*(h.guardT>0?.35:1);
- h.hp-=dmg;h.d.mood=clamp(h.d.mood-.7,0,100);flash(h,e.x);pop(h,'-'+Math.max(1,Math.round(dmg)),'hurt');
+ h.hp-=dmg;h.d.mood=clamp(h.d.mood-.7,0,100);flash(h,e.x);if(animT-(h.popT||0)>.6){h.popT=animT;pop(h,'-'+Math.max(1,Math.round(dmg)),'hurt');}
  if(h.hp<=0)becomeGhost(h); // 죽으면 유령이 되어 부활의 샘으로 가야 함
 }
 /* 사망 → 유령 → 마을 광장 부활의 샘 → 부활. 다쳐서 병원 가는 것(returnReason)과는 별개 */
@@ -2240,7 +2240,7 @@ function useSkill(h,e){
  const sp=h.d.sp,side=e.side;
  bubble(h,SPECIES[sp].skill+'!',1.4);
  playAct(h,'skill',.6);
- {const at=sp==='bear'?h:e;after(.15,()=>pxFx(SKILL_FX[sp],at.x,at.y-3,20,900));}
+ {const at=sp==='bear'?h:e;after(.15,()=>pxFx(SKILL_FX[sp],at.x,at.y-3,14,700));}
  if(sp==='dog')after(.2,()=>pxFx('heal',h.x,h.y-3,12,800));
  if(sp==='cat'){
   const f=fieldOf(side);h.x=clamp(e.x+(e.x<h.x?-5:5),f.xmin,f.xmax);h.y=clamp(e.y,f.ymin,f.ymax);h.px=h.x;h.py=h.y;h.spawnT=0;setFacing(h,e.x-h.x);ring(h.x,h.y-3,'#9a7bff',16);
@@ -2279,7 +2279,7 @@ function useRebSkill(h,e,slot){
  ring(h.x,h.y-3,sk.kind==='ultimate'?'#ff8ce0':'#8ff0ff',sk.kind==='ultimate'?52:30);
  playAct(h,'skill',.7);
  if(sk.kind==='ultimate'){const at=sp==='dog'||sp==='bear'?h:e;pxFx(ULT_FX[sp],at.x,at.y-4,40,1400);}
- else pxFx(SKILL_FX[sp],e.x,e.y-3,20,900);
+ else pxFx(SKILL_FX[sp],e.x,e.y-3,14,700);
  const aoe=(c,r,mul,stun=0,crit=false)=>{ring(c.x,c.y,'#ffd75e',r*2.2);
   for(const t of skillNear(h,side,c,r)){if(stun){t.stun=Math.max(t.stun||0,stun);t.el.classList.add('stun');}hitEnemy(h,t,skillHit(h,mul),crit);}};
  const selfHeal=f=>{h.hp=Math.min(h.maxHp,h.hp+h.maxHp*f);pop(h,'회복','info');pxFx('heal',h.x,h.y-3,12,800);};
@@ -2359,7 +2359,7 @@ function useEnemySkill(e,h){
   const target=e.aggro&&canChase(e,e.aggro)?e.aggro:null;
   if(!target)return;
   const sp=e.def[0];
-  {const at=sp==='wolf'?e:target;pxFx(FOE_FX[sp],at.x,at.y-3,e.boss?28:20,900);}
+  {const at=sp==='wolf'?e:target;pxFx(FOE_FX[sp],at.x,at.y-3,e.boss?20:14,700);}
   if(sp==='wolf'){
    ring(e.x,e.y,sk.color,52);lunge(e,0,-3,.25);
    for(const o of heroesNear(e,radius))hurtHero(e,o,mul);
