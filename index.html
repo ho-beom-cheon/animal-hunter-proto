@@ -9,7 +9,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 /* 9:16 프레임 */
 #stage{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);position:relative;width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9));overflow:hidden;overflow:clip;touch-action:pan-x pan-y;background:#5d8f3e;box-shadow:0 0 60px #000;container-type:size;color:#5b3a17}
 #shaker{position:absolute;inset:0}
-#world{position:absolute;top:0;left:0;width:360%;height:300%;transform-origin:0 0;touch-action:none;cursor:grab;will-change:transform}
+#world{position:absolute;top:0;left:0;width:360%;height:300%;transform-origin:0 0;touch-action:none;cursor:grab}
 #world.dragging{cursor:grabbing}
 /* 구역: 이블헌터식 기울어진 카메라 — 땅은 유기적인 덩어리, 각진 타일·격자 없음 */
 .area{position:absolute;pointer-events:none}
@@ -132,7 +132,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .upreq .ok{color:#2f7d32}.upreq .no{color:#c0392b}
 /* 카메라 확대/축소: 핀치·스크롤로만 (버튼 없음) */
 /* 유닛 */
-.unit{position:absolute;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;pointer-events:none;contain:layout style}
+.unit{position:absolute;left:0;top:0;transform-origin:50% 100%;pointer-events:none;contain:layout style}
 .unit .shadow{position:absolute;left:50%;bottom:-1cqw;transform:translateX(-50%);width:85%;height:2.6cqw;border-radius:50%;background:radial-gradient(ellipse,rgba(20,35,8,.55),transparent 70%)}
 .unit .body{position:relative}
 .unit img{display:block;image-rendering:pixelated}
@@ -144,7 +144,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .tag b{color:#ffd75e}
 .tag i{font-style:normal;color:#8ff0ff}
 .hp{position:absolute;left:50%;top:-4.5cqw;transform:translateX(-50%);width:8.5cqw;height:1.3cqw;background:rgba(0,0,0,.55);border:.25cqw solid rgba(255,255,255,.75);border-radius:99px;overflow:hidden}
-.hp i{display:block;height:100%;width:100%;background:#69d84f}
+.hp i{display:block;height:100%;width:100%;background:#69d84f;transform-origin:0 50%}
 .enemy .hp i{background:#e84c3d}
 .enemy .tag{background:rgba(90,15,10,.72);font-size:max(2.3cqw,9px)}
 /* 몬스터는 이름이 위, 체력바는 이름 밑(머리 바로 위) — 체력바가 이름을 가리지 않게 */
@@ -1546,14 +1546,14 @@ function playAct(u,type,dur){if(type==='atk'&&u.act?.type==='skill')return;u.act
 function showFrame(u,img,path,ref){
  if(u.frame===path||!pxReady(ref)||!pxReady(path))return;
  u.frame=path;img.src=PX+path;
- const r=pxImg(ref),k=clamp(pxImg(path).naturalHeight/r.naturalHeight,.75,1.35); // 무기를 든 프레임은 그만큼 크게
+ const r=pxImg(ref),walkF=/walk|move/.test(path),k=walkF?1:clamp(pxImg(path).naturalHeight/r.naturalHeight,.9,1.15); // 걷기 프레임은 높이 고정(펀쭉 방지), 공격만 살짝 크게
  if(u.d)img.style.height=(k*100)+'%';
  else{img.style.height=(u.imgH*k)+'cqw';u.face.style.width=(u.imgH*r.naturalWidth/r.naturalHeight)+'cqw';}
 }
 function animSprite(u,dt,moving,phase){
  let act=u.act;
  if(act){act.t+=dt;if(act.t>=act.dur||u.el.classList.contains('dead'))act=u.act=null;}
- const img=u.face.querySelector('img.px');if(!img)return;
+ let img=u.imgEl;if(!img||!img.isConnected){img=u.imgEl=u.face.querySelector('img.px');}if(!img)return;
  const step=1+Math.floor((((phase%(Math.PI*2))+Math.PI*2)%(Math.PI*2))/(Math.PI*2)*4)%4;
  const actF=n=>act.type+(1+Math.min(n-1,Math.floor(act.t/act.dur*n)));
  if(u.d){
@@ -1679,7 +1679,7 @@ function animateUnit(u){
  u.px=u.x;u.py=u.y;
  const speed=dt>0?dist/dt:0,target=clamp(speed/14,0,1);
  u.moveAmt+=(target-u.moveAmt)*Math.min(1,dt*7); // 붙고 빠지는 속도를 부드럽게
- if(dist>0)u.phase+=dist/g.stride*Math.PI;      // 거리만큼만 걸음이 진행
+ if(dist>0)u.phase+=Math.min(dist,34*dt)/g.stride*Math.PI; // 배속에서도 걸음 위상은 실제 시간 기준 상한(스트로브 방지)
  const m=u.moveAmt,ph=u.phase;
  // 발 모션: 이동 거리에 맞춰 걷기 프레임, 공격·스킬 중에는 동작 프레임. 유령은 발을 안 움직임
  animSprite(u,dt,m>.06&&u.state!=='ghost'&&u.state!=='revive',ph);
@@ -1722,30 +1722,40 @@ function animateUnit(u){
  if(u.state==='ghost'||u.state==='revive'){ // 유령: 땅에서 떠서 천천히 오르내림
   lift+=1.15+Math.sin(animT*2.4+u.seed)*.38;rot+=Math.sin(animT*1.6+u.seed)*2.2;
  }
- u.bob.style.transform=`translate(${ox.toFixed(2)}cqw,${(-lift).toFixed(2)}cqw) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+ const cqw=stageW/100,bobT=`translate(${(ox*cqw).toFixed(1)}px,${(-lift*cqw).toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+ if(u._bobT!==bobT){u._bobT=bobT;u.bob.style.transform=bobT;}
  // 그림자는 몸이 뜰수록 작고 옅어짐
- const sh=1-clamp(lift*.16,0,.4);
- u.shadow.style.transform=`translateX(-50%) scale(${sh.toFixed(3)},1)`;
- u.shadow.style.opacity=(1-clamp(lift*.22,0,.45)).toFixed(2);
+ const sh=1-clamp(lift*.16,0,.4),shT=`translateX(-50%) scale(${sh.toFixed(3)},1)`,shO=(1-clamp(lift*.22,0,.45)).toFixed(2);
+ if(u._shT!==shT){u._shT=shT;u.shadow.style.transform=shT;}
+ if(u._shO!==shO){u._shO=shO;u.shadow.style.opacity=shO;}
 }
 function place(u){
  const vsx=(u.x-(cam+50))*zoom/100+.5,vsy=(u.y-camY)*zoom*TILT/100+.5;
  if(vsx<-.32||vsx>1.32||vsy<-.32||vsy>1.32){u.px=u.x;u.py=u.y;if(u._vis!==false){u._vis=false;u.el.style.visibility='hidden';}return;} // 화면 밖 유닛은 DOM 갱신·페인트 생략
  if(u._vis===false){u._vis=true;u.el.style.visibility='';}
- u.el.style.left=(u.x/3.6)+'%';u.el.style.top=((u.y+100)/3)+'%';u.el.style.zIndex=Math.round(u.y+100);
+ if(!stageW)measureStage();
+ const tr=`translate3d(${(u.x/100*stageW).toFixed(1)}px,${((u.y+100)/100*stageH).toFixed(1)}px,0) translate(-50%,-100%) scaleY(1.19)`;
+ if(u._tr!==tr){u._tr=tr;u.el.style.transform=tr;}
+ const zi=Math.round(u.y+100);if(u._zi!==zi){u._zi=zi;u.el.style.zIndex=zi;}
  // 이름표·말풍선이 화면 가장자리에서 잘리지 않게 안쪽으로 밀고, 겹치면 한 단 위로
  const sx=(u.x-(cam+50))*zoom/100+.5;
- // 화면 밖 몬스터와 헌터의 이름표 숨김
  if(u.side||u.d){
   const sy=(u.y-camY)*zoom*TILT/100+.5;
-  const off=u.tagEl.style.display==='none';
-  u.tagEl.style.display=(off?(sx<-.05||sx>1.05||sy<-.05||sy>1.05):(sx<-.1||sx>1.1||sy<-.1||sy>1.1))?'none':'';
+  const off=u._tagOff;
+  const hide=off?(sx<-.05||sx>1.05||sy<-.05||sy>1.05):(sx<-.1||sx>1.1||sy<-.1||sy>1.1);
+  if(hide!==off){u._tagOff=hide;u.tagEl.style.display=hide?'none':'';}
  }
  const shift=(u.tagShift||0)+(u.side?0:sx<.14?(.14-sx)*100/Math.max(zoom,.001):sx>.86?-(sx-.86)*100/Math.max(zoom,.001):0);
  const lift=u.tagLift||0;
- u.tagEl.style.transform=`translate(calc(-50% + ${shift.toFixed(1)}cqw),calc(-100% - ${lift}cqw))`;
- u.bubbleEl.style.transform=`translate(calc(-50% + ${shift.toFixed(1)}cqw),calc(-30% - ${lift}cqw))`;
- if(u.maxHp){u.hpBar.style.width=clamp(u.hp/u.maxHp*100,0,100)+'%';u.hpBox.style.display=((u.boss||u.named||u.hp<u.maxHp*.999)&&!u.el.classList.contains('visitor'))?'':'none';}
+ if(u._tagSh!==shift||u._tagLf!==lift){u._tagSh=shift;u._tagLf=lift;
+  u.tagEl.style.transform=`translate(calc(-50% + ${shift.toFixed(1)}cqw),calc(-100% - ${lift}cqw))`;
+  u.bubbleEl.style.transform=`translate(calc(-50% + ${shift.toFixed(1)}cqw),calc(-30% - ${lift}cqw))`;}
+ if(u.maxHp){
+  const pct=Math.round(clamp(u.hp/u.maxHp*100,0,100));
+  if(u._hpPct!==pct){u._hpPct=pct;u.hpBar.style.transform=`scaleX(${pct/100})`;}
+  const show=(u.boss||u.named||u.hp<u.maxHp*.999)&&!u.el.classList.contains('visitor');
+  if(u._hpShow!==show){u._hpShow=show;u.hpBox.style.display=show?'':'none';}
+ }
  animateUnit(u);
 }
 function moveToward(u,tx,ty,dt,spd,final=true){
@@ -2868,31 +2878,33 @@ let tagDeclutterT=0;
 // 이름표 겹침 관리: 건물 라벨·HUD를 가리거나 서로 겹치면 낮은 우선순위(일반 몬스터부터) 이름표를 숨김.
 // 우선순위 방문 헌터 > 보스/지배자 > 네임드 > 헌터 > 일반 몬스터. 이름 자체는 유지(겹침이 풀리면 다시 표시).
 function declutterTags(){
- const sr=stage.getBoundingClientRect(),wr=world.getBoundingClientRect();
- const townRect={left:wr.left+wr.width/3,right:wr.left+wr.width*2/3,
-  top:wr.top+wr.height/3,bottom:wr.top+wr.height*2/3};
+ // 화면 좌표(cqw 단위, x:0~100, y:0~177)로 추정해 겹침 판정. getBoundingClientRect를 쓰면
+ // 매번 강제 레이아웃이 걸려 프레임이 무너지므로 수학 계산만 한다.
+ const ar=stageH&&stageW?stageH/stageW:16/9;
+ const rectOf=(wx,wy,tw,th)=>{const cx=50+(wx-(cam+50))*zoom,cy=50*ar+(wy-camY)*zoom*TILT*ar;
+  return {left:cx-tw/2,right:cx+tw/2,top:cy-th,bottom:cy,width:tw,height:th};};
  const overlap=(a,b)=>{const w=Math.min(a.right,b.right)-Math.max(a.left,b.left),
-  h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);return w>2&&h>2?w*h:0;};
- // 보호 영역: 상단 HUD 2줄 + 건물 라벨 (마을 첫 화면에서 건물 이름이 읽히게)
- const prot=[...document.querySelectorAll('.top,.hud2,.bottom')].map(el=>el.getBoundingClientRect());
- for(const k in facEls){const r=facEls[k].getBoundingClientRect();
-  if(r.right>sr.left&&r.left<sr.right&&r.bottom>sr.top&&r.top<sr.bottom)prot.push(r);}
+  h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);return w>0&&h>0?w*h:0;};
+ const prot=[{left:0,right:100,top:0,bottom:17},{left:0,right:100,top:100*ar-15,bottom:100*ar}]; // 상단 HUD·하단 메뉴
+ for(const k in FAC){if(!built(k))continue;const f=FAC[k];
+  const r=rectOf(130+f.px+f.w/2,f.py+f.h-2.2,(FAC[k].name.length*3.4+4)*zoom,4.4*zoom);
+  if(r.right>0&&r.left<100&&r.bottom>0&&r.top<100*ar)prot.push(r);}
  const prio=u=>u===visitor?100:(u.boss||u.ruler)?90:u.named?80:u.d?70:10;
  const all=[...heroes,...enemies,...(visitor?[visitor]:[])]
   .filter(u=>u.el.style.display!=='none'&&!u.el.classList.contains('dead'))
   .sort((a,b)=>prio(b)-prio(a)||b.y-a.y);
  const kept=[];
  for(const u of all){
-  const r=u.tagEl.getBoundingClientRect();
-  const onScreen=r.right>sr.left&&r.left<sr.right&&r.bottom>sr.top&&r.top<sr.bottom&&r.width>0;
-  let hide=u.side&&(!insideField(u.side,u.x,u.y)||
-   (r.right>townRect.left&&r.left<townRect.right&&r.bottom>townRect.top&&r.top<townRect.bottom));
+  const txt=u.tagEl.textContent||'';
+  let tw=2.4;for(const ch of txt)tw+=ch.charCodeAt(0)>0x2000?2.8:1.6;
+  const r=rectOf(u.x+(u.tagShift||0),u.y,tw*zoom,(u.h*1.18+3.4+(u.tagLift||0))*zoom);
+  const onScreen=r.right>0&&r.left<100&&r.bottom>0&&r.top<100*ar;
+  let hide=!!(u.side&&(!insideField(u.side,u.x,u.y)||(u.x>118&&u.x<242&&u.y>-2&&u.y<102)));
   if(onScreen&&!hide){
    const area=Math.max(1,r.width*r.height);
-   if(prot.some(pr=>overlap(r,pr)>area*.2))hide=true; // HUD·건물 라벨 침범 금지
-   else if(kept.some(kr=>overlap(r,kr)>area*.5))hide=true; // 낮은 우선순위가 먼저 숨음
+   if(prot.some(pr=>overlap(r,pr)>area*.2))hide=true;
+   else if(kept.some(kr=>overlap(r,kr)>area*.5))hide=true;
   }
-  // 히스테리시스: 경계에서 숨겼다 보였다 반복(깜빡임) 방지
   if(hide){u.tagHideN=(u.tagHideN||0)+1;u.tagShowN=0;}else{u.tagShowN=(u.tagShowN||0)+1;u.tagHideN=0;}
   const vis=u.tagEl.style.visibility;
   if(hide&&u.tagHideN>=2&&vis!=='hidden')u.tagEl.style.visibility='hidden';
@@ -2929,7 +2941,7 @@ function layoutTags(){
   else if(u.tagLvPend===wantLv){u.tagLv=wantLv;u.tagLvPend=null;} // 2회 연속 같은 단일 때만 이동(점프 깜빡임 방지)
   else u.tagLvPend=wantLv;
   u.tagLift=u.tagLv*3.35;u.tagShift=sh;
-  u.tagEl.classList.toggle('crowd',u.tagLv>=2);
+  const crowd=u.tagLv>=2;if(u._crowd!==crowd){u._crowd=crowd;u.tagEl.classList.toggle('crowd',crowd);}
   placed.push({x:sx+sh*zoom,y:sy-u.tagLv*step,w});
  }
 }
@@ -4177,11 +4189,9 @@ for(const k in FAC){
 /* 마을 광장 표지판은 띄우지 않음 */
 /* ---------- 장식 흩뿌리기 (결정적 의사난수, 길·건물 자리 피함) ---------- */
 {let seed=1234567;const sr=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
- const put=(x,y,kind,size)=>{const d=document.createElement('img');d.className='deco-item';d.alt='';d.draggable=false;d.decoding='async';
-  d.src='assets-pixel/deco/'+kind+'.png';
-  if(kind==='stump')size*=.6;d.style.left=(x/3.6)+'%';d.style.top=((y+100)/3)+'%';d.style.width=size+'cqw';
-  if(sr()<.5)d.style.transform='translate(-50%,-100%) scale(-1,1) scaleY(1.19)';
-  d.style.zIndex=Math.round(y+100)+2;$('deco').appendChild(d);decoItems.push({el:d,x,y,s:size,vis:true})};
+ const decoDraw=[];
+ const put=(x,y,kind,size)=>{if(kind==='stump')size*=.6;
+  decoDraw.push({x,y,kind,size,flip:sr()<.5})}; // 장식은 캔버스 한 장에 구워 DOM·페인트 비용 제거
  const pickA=a=>a[sr()*a.length|0];
  const scatter=(xmin,xmax,ymin,ymax,n,kinds,smin,smax,avoid)=>{let placed=0,guard=0;
   while(placed<n&&guard++<n*30){const x=xmin+sr()*(xmax-xmin),y=ymin+sr()*(ymax-ymin);
@@ -4219,6 +4229,28 @@ for(const k in FAC){
  scatter(6,354,114,194,38,['lavarock','lavarock2','flame','emberrock'],5.5,11,(x,y)=>near(x,y,[[164,126],[180,116]],12));
  scatter(6,354,114,194,42,['emberrock','flame','pebble'],2.8,5.5,(x,y)=>near(x,y,[[164,126]],9));
  cullAt=null;cullDeco();
+ // 장식 캔버스: 월드 전체를 한 장으로 그려 정적 레이어로 둠 (유닛 이동 시 재페인트 없음)
+ const cv=document.createElement('canvas');cv.id='decoCanvas';
+ cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated';
+ $('deco').prepend(cv);
+ const imgs={};let drawT=0;
+ const drawDeco=()=>{if(!stageW)measureStage();
+  const sc=stageW>520?.5:.75,W=Math.round(3.6*stageW*sc),H=Math.round(3*stageH*sc);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+  const g=cv.getContext('2d');g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;
+  const sorted=[...decoDraw].sort((a,b)=>a.y-b.y);
+  for(const d of sorted){const im=imgs[d.kind];if(!im||!im.complete||!im.naturalWidth)continue;
+   const w=d.size/100*stageW*sc,h=w*im.naturalHeight/im.naturalWidth*1.19;
+   const cx=d.x/100*stageW*sc,by=(d.y+100)/100*stageH*sc;
+   g.fillStyle='rgba(14,28,6,.35)';g.beginPath();
+   g.ellipse(cx,by-h*.02,w*.42,h*.045,0,0,Math.PI*2);g.fill();
+   g.save();g.translate(cx,by);if(d.flip)g.scale(-1,1);
+   g.drawImage(im,-w/2,-h,w,h);g.restore();}};
+ for(const d of decoDraw){if(imgs[d.kind])continue;const im=new Image();imgs[d.kind]=im;
+  im.onload=()=>{clearTimeout(drawT);drawT=setTimeout(drawDeco,60);};
+  im.src='assets-pixel/deco/'+d.kind+'.png';}
+ drawDeco();
+ let rsT=0;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(drawDeco,200);});
 }
 
 /* ---------- 사냥터 동상 (몬스터 수 조절) ---------- */
@@ -4540,8 +4572,8 @@ let last=0,uiT=0,saveT=0;
 function frame(now){
  const real=last?Math.min(.1,Math.max(0,(now-last)/1000)):0;last=now;
  const speed=Math.min(maxSpeed(),S.speed);
- let left=real*speed;
- animDt=left;animT+=left;
+ let left=Math.min(real*speed,.12); // 프레임이 밀려도 시뮬레이션이 폭주하지 않게 상한
+ animDt=real;animT+=real; // 모션은 실제 시간 기준(배속 스트로브 방지)
  while(left>0){const dt=Math.min(.05,left);update(dt,dt/speed);left-=dt;}
  if(camTarget&&!drag&&!pinch){
   const k=Math.min(1,real*6),t=camTarget;
