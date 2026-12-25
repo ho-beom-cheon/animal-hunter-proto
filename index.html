@@ -38,7 +38,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .r-dais{left:50%;top:47%;width:62%;height:34%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 42%,#5a4480 0 34%,#43305f 35% 58%,#2e1f47 59% 82%,#1d1230 83%);box-shadow:inset 0 0 0 .7cqw rgba(255,213,106,.85),inset 0 0 0 2.2cqw rgba(24,12,44,.55),inset 0 0 0 3cqw rgba(255,213,106,.45),0 2.4cqw 4cqw rgba(0,0,0,.65)}
 .r-dais::after{content:'';position:absolute;left:50%;top:50%;width:7cqw;height:7cqw;transform:translate(-50%,-50%) rotate(45deg);background:linear-gradient(135deg,#ffe49a,#c9973f);opacity:.55;box-shadow:0 0 0 .5cqw rgba(90,60,10,.6),0 .6cqw 1.4cqw rgba(0,0,0,.7)}
 /* 왕좌: 높은 등받이·황금 왕관 문양 */
-.r-throne{left:50%;top:9%;width:27%;height:36%;transform:translateX(-50%) scaleY(1.19);transform-origin:50% 100%;border-radius:46% 46% 12% 12%/34% 34% 8% 8%;background:linear-gradient(90deg,#241238,#4a2c6e 28%,#5f3a8a 50%,#4a2c6e 72%,#241238);border:.7cqw solid #c9973f;box-shadow:inset 0 0 0 1.4cqw rgba(16,6,32,.6),inset 0 -6cqw 6cqw rgba(0,0,0,.55),0 2cqw 4cqw rgba(0,0,0,.7)}
+.r-throne{left:50%;top:9%;width:27%;height:36%;transform:translateX(-50%) scaleY(1.04);transform-origin:50% 100%;border-radius:46% 46% 12% 12%/34% 34% 8% 8%;background:linear-gradient(90deg,#241238,#4a2c6e 28%,#5f3a8a 50%,#4a2c6e 72%,#241238);border:.7cqw solid #c9973f;box-shadow:inset 0 0 0 1.4cqw rgba(16,6,32,.6),inset 0 -6cqw 6cqw rgba(0,0,0,.55),0 2cqw 4cqw rgba(0,0,0,.7)}
 .r-throne::before{content:'';position:absolute;left:50%;top:3%;width:11cqw;height:6.5cqw;transform:translateX(-50%);background:linear-gradient(180deg,#ffe98a,#d9a83c 70%,#9a6c1c);clip-path:polygon(0 100%,0 35%,22% 70%,50% 8%,78% 70%,100% 35%,100% 100%);filter:drop-shadow(0 .7cqw 1cqw rgba(0,0,0,.7))}
 .r-throne::after{content:'';position:absolute;left:14%;right:14%;bottom:7%;height:26%;border-radius:18% 18% 10% 10%;background:linear-gradient(180deg,#7e2438,#571627);border:.55cqw solid rgba(255,213,106,.8);box-shadow:inset 0 1cqw 1.6cqw rgba(255,255,255,.16)}
 /* 대리석 기둥 + 황금 주두 */
@@ -51,7 +51,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .r-banner::after{content:'';position:absolute;left:50%;top:18%;width:3.6cqw;height:3.6cqw;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#ffe49a,#c9973f);box-shadow:0 0 0 .4cqw rgba(90,60,10,.55)}
 .r-banner.l{left:16.5%}.r-banner.r{right:16.5%}
 /* 화로: 단상 양옆 불꽃 */
-.r-brazier{top:52%;width:9%;height:15%;transform:translateX(-50%) scaleY(1.19);transform-origin:50% 100%}
+.r-brazier{top:52%;width:9%;height:15%;transform:translateX(-50%) scaleY(1.04);transform-origin:50% 100%}
 .r-brazier::before{content:'';position:absolute;left:50%;bottom:30%;width:6.5cqw;height:8.5cqw;transform:translateX(-50%);background:url(assets-pixel/deco/flame.png) center/contain no-repeat;image-rendering:pixelated;animation:rflame 2.2s ease-in-out infinite alternate}
 .r-brazier::after{content:'';position:absolute;left:8%;right:8%;bottom:0;height:42%;border-radius:12% 12% 46% 46%/10% 10% 70% 70%;background:linear-gradient(180deg,#6a4a1e,#3a2810);border:.5cqw solid #c9973f;box-shadow:0 1.2cqw 2.4cqw rgba(0,0,0,.65)}
 .r-brazier.l{left:24%}.r-brazier.r{left:76%}
@@ -63,7 +63,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .raid-road.diag{transform-origin:0 50%;opacity:.9;background:radial-gradient(circle at 50% 50%,rgba(255,213,106,.8) 0 .9cqw,transparent 2cqw) 0 0/6cqw 100%,linear-gradient(180deg,transparent,#8a6f4d 18% 82%,transparent);box-shadow:0 0 2.6cqw rgba(40,20,60,.55)}
 .zone.hunt.ruler.px .r-carpet,.zone.hunt.ruler.px .r-dais,.zone.hunt.ruler.px .r-throne,.zone.hunt.ruler.px .r-pillar,.zone.hunt.ruler.px .r-banner{display:none}
 /* 전당 서쪽 입구 기둥 + 화로 */
-.raid-gate{position:absolute;pointer-events:none;width:3.4cqw;height:9cqw;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;border-radius:1cqw;background:repeating-linear-gradient(90deg,#241638 0 22%,#4c3870 22% 48%,#6a5296 48% 66%,#2c1c48 66%);border:.45cqw solid #c9973f;box-shadow:0 1.2cqw 2cqw rgba(0,0,0,.6);z-index:60}
+.raid-gate{position:absolute;pointer-events:none;width:3.4cqw;height:9cqw;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;border-radius:1cqw;background:repeating-linear-gradient(90deg,#241638 0 22%,#4c3870 22% 48%,#6a5296 48% 66%,#2c1c48 66%);border:.45cqw solid #c9973f;box-shadow:0 1.2cqw 2cqw rgba(0,0,0,.6);z-index:60}
 .raid-gate::before{content:'';position:absolute;left:50%;top:-5.2cqw;width:4.2cqw;height:5.4cqw;transform:translateX(-50%);background:url(assets-pixel/deco/flame.png) center/contain no-repeat;image-rendering:pixelated;animation:rflame 2.2s ease-in-out infinite alternate}
 .plaza{position:absolute;pointer-events:none;border:none;border-radius:50%/58% 62% 38% 42%;background:radial-gradient(30cqw 14cqw at 32% 38%,#ecd3a0 0 52%,transparent 74%),radial-gradient(circle at 50% 40%,#e8cd96 0 1.6cqw,transparent 3cqw) 0 0/9cqw 8cqw,#dec08a;box-shadow:inset 0 0 4cqw rgba(150,110,52,.6),0 1cqw 3cqw rgba(60,40,10,.35)}
 .lot{position:absolute;border:none;border-radius:21% 27% 19% 25%/33% 38% 29% 35%;box-shadow:0 2.2cqw 3.4cqw rgba(20,36,8,.55),inset 0 -2cqw 3cqw rgba(30,50,14,.35);background-repeat:no-repeat;background-color:#7fb24c;cursor:pointer;transform-origin:50% 100%}
@@ -72,7 +72,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .sign small{display:block;color:#ffe49a;font-size:max(2.8cqw,11px)}
 .sign.mini{font-size:max(2.9cqw,11px);padding:.3cqw 2cqw;z-index:20}
 /* 사냥터 동상: 작게 세워 두고 누르면 몬스터 수 단계가 바뀜 */
-.statue{position:absolute;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;z-index:320;width:11cqw;text-align:center;cursor:pointer;background:none;border:none;padding:0;font-family:inherit}
+.statue{position:absolute;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;z-index:320;width:11cqw;text-align:center;cursor:pointer;background:none;border:none;padding:0;font-family:inherit}
 .statue .body{display:block;margin:0 auto;width:6.4cqw;height:8.6cqw;border-radius:46% 46% 18% 18%/58% 58% 14% 14%;background:linear-gradient(160deg,#cfd4d8,#8d979e 55%,#626d74);border:.45cqw solid #4c565d;box-shadow:inset -1.2cqw -1cqw 0 rgba(0,0,0,.22),0 1.2cqw 1.6cqw rgba(0,0,0,.4);position:relative}
 .statue .body::before{content:'🗿';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:5.2cqw;filter:grayscale(.4)}
 .statue .base{display:block;margin:-.4cqw auto 0;width:8.6cqw;height:2cqw;border-radius:1cqw;background:linear-gradient(#9aa3a9,#6b757c);border:.4cqw solid #4c565d;box-shadow:0 1cqw 1.4cqw rgba(0,0,0,.4)}
@@ -87,7 +87,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .diffgrid button{min-height:8.6cqw;padding:0;border:.4cqw solid #9a6a33;border-radius:1.6cqw;background:#fff;font-family:inherit;font-weight:900;font-size:max(2.9cqw,11px);color:#5b3a17;cursor:pointer}
 .diffgrid button.on{background:#6fbf4a;color:#fff;border-color:#4c8a2f}
 .diffgrid button.lock{opacity:.38}
-.fac{position:absolute;transform:translate(-50%,-30%) scaleY(1.19);transform-origin:50% 0;z-index:330;background:rgba(43,28,10,.82);border:.4cqw solid #e8b95c;border-radius:99px;color:#ffe9b0;font-weight:900;font-size:max(2.9cqw,11px);padding:1.2cqw 2.6cqw;white-space:nowrap;cursor:pointer}
+.fac{position:absolute;transform:translate(-50%,-30%) scaleY(1.04);transform-origin:50% 0;z-index:330;background:rgba(43,28,10,.82);border:.4cqw solid #e8b95c;border-radius:99px;color:#ffe9b0;font-weight:900;font-size:max(2.9cqw,11px);padding:1.2cqw 2.6cqw;white-space:nowrap;cursor:pointer}
 /* 이름표는 작게 보이되 누르는 영역은 약 11cqw */
 .fac::before{content:'';position:absolute;left:-1.5cqw;right:-1.5cqw;top:50%;height:11.5cqw;transform:translateY(-50%)}
 .fac b{color:#8ff07a;margin-left:.8cqw}
@@ -129,7 +129,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 @keyframes raidPulse{from{opacity:1}to{opacity:.7}}
 .hud2 #speedBtn{font-size:max(3cqw,11px)}
 /* 사냥터 이름 라벨: 월드 안에 이름만 작고 반투명하게 */
-.gname{position:absolute;transform:translate(-50%,-50%) scaleY(1.19);color:#fff;opacity:.75;font-weight:900;font-size:3.4cqw;white-space:nowrap;text-shadow:0 .4cqw 1cqw #000;pointer-events:none}
+.gname{position:absolute;transform:translate(-50%,-50%) scaleY(1.04);color:#fff;opacity:.75;font-weight:900;font-size:3.4cqw;white-space:nowrap;text-shadow:0 .4cqw 1cqw #000;pointer-events:none}
 .qbar{height:2.2cqw;background:#e3d2ab;border-radius:99px;overflow:hidden;margin:1cqw 0 2cqw}
 .qbar i{display:block;height:100%;background:#6fbf4a}
 .upreq{display:flex;flex-wrap:wrap;gap:.4cqw 1.8cqw;margin-top:1cqw;font-size:max(2.8cqw,11px);font-weight:800;line-height:1.5}
@@ -473,7 +473,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .unit .dress img.px{position:absolute;left:50%;bottom:0;width:auto;max-width:none;transform:translateX(-50%)}
 .enemy .face{position:relative}
 .enemy .face img.px{position:absolute;left:50%;bottom:0;max-width:none;transform:translateX(-50%)}
-.pxfx{opacity:.55;position:absolute;z-index:118;pointer-events:none;transform:translate(-50%,-65%) scaleY(1.19);image-rendering:pixelated}
+.pxfx{opacity:.55;position:absolute;z-index:118;pointer-events:none;transform:translate(-50%,-65%) scaleY(1.04);image-rendering:pixelated}
 .area.town{background:url(assets-pixel/grounds/left-t1.jpg) center/cover no-repeat,#6fa348;image-rendering:pixelated}
 .zone.hunt{}
 .zone.hunt.ruler.px>div{display:none}
@@ -513,7 +513,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 /* 장식 흩뿌리기 */
 .tabs .b,.assignrow .b{white-space:normal!important;word-break:keep-all;line-height:1.25}
 .hcard b,.hcard small,.ccard b,.ccard small{white-space:normal!important;overflow:visible!important;word-break:keep-all}
-.deco-item{position:absolute;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;pointer-events:none;image-rendering:pixelated}
+.deco-item{position:absolute;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;pointer-events:none;image-rendering:pixelated}
 
 /* ---------- 퀄리티 대수술 R1: 가까운 카메라에 맞춘 밀도·그림자·UI 장식 ---------- */
 /* 바닥: 작은 타일 + 풀/돌 점 디테일, 픽셀 선명하게 (흐릿한 확대 제거) */
@@ -596,6 +596,15 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .zone.hunt>*{display:none!important}
 .wall,.wallh,.road,.plaza,.raid-road,.raid-gate{display:none!important}
 #decoCanvas{display:none!important}
+#town,#deco,#statues,#facs{position:absolute;inset:0;z-index:10;pointer-events:none}
+#facs{z-index:20}#statues{z-index:15}
+#units{position:absolute;inset:0;z-index:500;pointer-events:none}
+#fx{position:absolute;inset:0;z-index:510;pointer-events:none}
+.unit .body,.unit img{visibility:visible!important;opacity:1}
+.unit.ghost .body{opacity:.58}
+.statue,.fac{pointer-events:auto}
+#well{z-index:12;position:absolute;left:48.15%;top:47%;width:26cqw;transform:translate(-50%,-94%) scaleY(1.04);transform-origin:50% 100%;pointer-events:none;filter:drop-shadow(0 1cqw .8cqw rgba(10,20,6,.55))}
+#well svg{display:block;width:100%;height:auto}
 #town .pad{display:none}
 .lot.unbuilt{background:none!important;border:none!important;box-shadow:none!important}
 .lot.unbuilt::before{display:none!important}
@@ -702,7 +711,22 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
  <div class="wallh" style="left:32.778%;top:29.333%;width:13.889%"></div><div class="wallh" style="left:53.333%;top:29.333%;width:13.889%"></div>
  <div class="wallh" style="left:32.778%;top:70.667%;width:13.889%"></div><div class="wallh" style="left:53.333%;top:70.667%;width:13.889%"></div>
  <!-- 사냥터 정보 표지판(이름·권장 레벨·헌터 수·보스 안내)은 표시하지 않음 -->
- <div id="deco"></div><div id="statues"></div><div id="facs"></div><div id="units"></div><div id="fx"></div>
+ <div id="well"><svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+<polygon points="60,2 112,30 8,30" fill="#7a3b22" stroke="#4a2110" stroke-width="3"/>
+<polygon points="60,8 100,29 20,29" fill="#9a5230"/>
+<rect x="18" y="28" width="7" height="42" fill="#6b4423" stroke="#3d240e" stroke-width="2"/>
+<rect x="95" y="28" width="7" height="42" fill="#6b4423" stroke="#3d240e" stroke-width="2"/>
+<rect x="18" y="36" width="84" height="7" fill="#8a5a2b" stroke="#3d240e" stroke-width="2"/>
+<line x1="60" y1="43" x2="60" y2="58" stroke="#d9c9a8" stroke-width="3"/>
+<polygon points="50,58 70,58 66,72 54,72" fill="#8a5a2b" stroke="#3d240e" stroke-width="2"/>
+<ellipse cx="60" cy="78" rx="46" ry="15" fill="#5d6a72" stroke="#39434a" stroke-width="3"/>
+<ellipse cx="60" cy="75" rx="38" ry="11" fill="#2e7fb8"/>
+<ellipse cx="48" cy="73" rx="14" ry="4" fill="#8fd4f2" opacity=".8"/>
+<path d="M14 78 L20 102 Q60 112 100 102 L106 78 Q60 94 14 78Z" fill="#7d8a92" stroke="#39434a" stroke-width="3"/>
+<path d="M28 88 L30 100 M48 92 L48 104 M72 92 L72 104 M92 88 L90 100" stroke="#4c585f" stroke-width="3"/>
+<path d="M18 84 Q60 96 102 84" fill="none" stroke="#4c585f" stroke-width="2"/>
+</svg></div>
+<div id="deco"></div><div id="statues"></div><div id="facs"></div><div id="units"></div><div id="fx"></div>
 </div></div>
 <div id="sun"></div>
 <div id="tierFx"></div>
@@ -974,10 +998,19 @@ const GATE_Y=PLAZA.y;           // 광장에서 어슬렁거리는 높이
 // 마을(x100~200,y0~100) 중심, 사냥터 동서남북. 키는 저장 호환용으로 유지
 // farleft=북쪽 설원, left=서쪽 숲, right=동쪽 깊은 숲, farright=남쪽 용암
 // 월드 가로 540(x -90~450): 숲(-90~78)·마을(78~260)·깊은 숲(260~450). 렌더링 오프셋 +90
-const FIELD={farleft:{xmin:-86,xmax:228,ymin:-96,ymax:-14,lv:'20~30'}, // 설원: 확장된 서쪽까지
- left:{xmin:-86,xmax:76,ymin:2,ymax:108,lv:'1~10'}, // 숲: 서쪽으로 90 확장 (강 제거로 전 구역 사냥 가능)
- right:{xmin:262,xmax:446,ymin:2,ymax:108,lv:'10~20'}, // 깊은 숲: 동쪽으로 90 확장
- farright:{xmin:-86,xmax:446,ymin:114,ymax:196,lv:'30~40'}}; // 용암: 양쪽 모서리까지 가로로 넓게
+const FIELD={farleft:{xmin:-76,xmax:218,ymin:-90,ymax:-32,lv:'20~30'}, // 설원: 남쪽 눈나무 벨트 위쪽까지만
+ left:{xmin:-76,xmax:60,ymin:12,ymax:98,lv:'1~10'}, // 숲: 동쪽 나무 벨트·남북 경계 안쪽만
+ right:{xmin:282,xmax:434,ymin:12,ymax:98,lv:'10~20'}, // 깊은 숲: 서쪽 나무 벨트 안쪽만
+ farright:{xmin:-76,xmax:434,ymin:132,ymax:188,lv:'30~40'}}; // 용암: 북쪽 검은 나무 벨트 아래쪽만
+/* 이동 불가 오브젝트(맵 그림의 빙하·수정·용암 돌·바위) 타원 [x,y,rx,ry]. 캐릭터·몬스터 모두 올라가지 못함 */
+const BLOCKED=[[-63,-52,16,9],[-4,-55,15,9],[72,-61,34,12],[126,-55,14,9],[164,-73,13,10],[-47,-24,13,8],[23,-24,12,8],
+ [40,41,11,8],[-63,41,11,8],[34,89,12,7],[-74,86,12,8],[299,35,12,8],[369,65,13,8],[266,89,11,7],
+ [-36,146,20,10],[45,164,22,11],[288,155,22,11],[385,146,20,10],[207,176,20,10],[407,179,18,10],[-47,185,18,9],
+ [335,-84,32,13],[318,-54,8,6],[356,-38,8,6]];
+const isBlocked=(x,y)=>BLOCKED.some(([cx,cy,rx,ry])=>((x-cx)/rx)**2+((y-cy)/ry)**2<1);
+function freePoint(f){for(let i=0;i<24;i++){const x=rnd(f.xmin,f.xmax),y=rnd(f.ymin,f.ymax);if(!isBlocked(x,y))return[x,y];}return[(f.xmin+f.xmax)/2,(f.ymin+f.ymax)/2];}
+function resolveBlocked(u){for(const[cx,cy,rx,ry]of BLOCKED){const dx=u.x-cx,dy=(u.y-cy)*1.7,d=Math.hypot(dx/rx,dy/(ry*1.7));
+ if(d<1&&d>0){u.x=cx+dx/d;u.y=cy+dy/d/1.7;}else if(d===0)u.y=cy+ry;}}
 const SIDES=Object.keys(FIELD);
 const inVillage=(x,y)=>x>78&&x<260&&y>-12&&y<112; // 마을 경계: 그림의 울타리 안쪽
 // 사냥터별 출입문 [연결된 길 마디, 문 위치]
@@ -1113,7 +1146,7 @@ const RULER_KINDS={
  nova:{label:'초광역 강타',radius:44,cast:1.8,color:'#ff4a4a'}};
 const MINION_SEC=30,MINION_MAX=8;
 const minionCount=t=>2+Math.floor(t/2);
-const RULER_FIELD={xmin:238,xmax:356,ymin:-96,ymax:-14,lv:'지배자'}; // 우측 상단 보스 전용 사냥터 (지배자만 있음)
+const RULER_FIELD={xmin:248,xmax:344,ymin:-90,ymax:-24,lv:'지배자'}; // 전당 안쪽(동쪽 나무·서쪽 기둥 제외) // 우측 상단 보스 전용 사냥터 (지배자만 있음)
 const fieldOf=side=>side==='ruler'?RULER_FIELD:FIELD[side];
 const rulerIndex=()=>Math.min(diffTier(),RULERS.length-1); // 선택한 난이도 등급에 따라 지배자 교체
 const rulerDef=()=>RULERS[rulerIndex()];
@@ -1423,7 +1456,7 @@ const diffAtkMul=(lv=diffLv())=>1+tierOfLv(lv)*.45+subOfLv(lv)*.045;
 // 사냥터 몬스터 수 3단계 (사냥터마다 동상을 눌러 바꿈, 보스·네임드는 별도)
 const MOB_LEVELS=[{name:'쉬움',n:5},{name:'보통',n:9},{name:'어려움',n:14}];
 const MOB_CD_SEC=30; // 어려움에서 한 번 더 눌러 쉬움으로 내려오면 변경 쿨타임 30초
-const STATUE_POS={left:[72,40],right:[272,46],farleft:[164,-26],farright:[164,126]}; // 사냥터마다 작은 동상 1개 (출입문 근처)
+const STATUE_POS={left:[54,40],right:[288,46],farleft:[164,-38],farright:[164,138]}; // 사냥터마다 작은 동상 1개 (출입문 근처)
 const mobLevelOf=side=>clamp(S?.mobBy?.[side]??1,0,MOB_LEVELS.length-1);
 const mobCdLeft=side=>Math.max(0,((S?.mobCd?.[side]||0)-Date.now())/1000);
 const LEFT_FACING={wolf:1,fox:1,boar:1,snake:1,cat:1,dog:1,bear:1}; // 원본이 왼쪽을 보는 스프라이트
@@ -2043,7 +2076,7 @@ function place(u){
  if(vsx<-.32||vsx>1.32||vsy<-.32||vsy>1.32){u.px=u.x;u.py=u.y;if(u._vis!==false){u._vis=false;u.el.style.visibility='hidden';}return;} // 화면 밖 유닛은 DOM 갱신·페인트 생략
  if(u._vis===false){u._vis=true;u.el.style.visibility='';}
  if(!stageW)measureStage();
- const tr=`translate3d(${((u.x+90)/100*stageW).toFixed(1)}px,${((u.y+100)/100*stageH).toFixed(1)}px,0) translate(-50%,-100%) scaleY(1.19)`;
+ const tr=`translate3d(${((u.x+90)/100*stageW).toFixed(1)}px,${((u.y+100)/100*stageH).toFixed(1)}px,0) translate(-50%,-100%) scaleY(1.04)`;
  if(u._tr!==tr){u._tr=tr;u.el.style.transform=tr;}
  const zi=Math.round(u.y+100);if(u._zi!==zi){u._zi=zi;u.el.style.zIndex=zi;}
  // 이름표·말풍선이 화면 가장자리에서 잘리지 않게 안쪽으로 밀고, 겹치면 한 단 위로
@@ -2072,14 +2105,17 @@ function moveToward(u,tx,ty,dt,spd,final=true){
  setFacing(u,dx);
  if(d<=Math.max(spd*dt,.8)){u.x=tx;u.y=ty;setWalk(u,false);return true;}
  const v=spd*dt*(final&&d<8?.45+.55*d/8:1); // 최종 목표 앞에서만 감속, 경유점은 그대로 통과
- u.x+=dx/d*v;u.y+=dy/d*v;setWalk(u,true);return false;
+ let nx=u.x+dx/d*v,ny=u.y+dy/d*v;
+ if(!u.onRoad&&isBlocked(nx,ny)){ // 오브젝트 위로 올라가지 않음: 축별로 미끄러져 돌아감
+  if(!isBlocked(nx,u.y))ny=u.y;else if(!isBlocked(u.x,ny))nx=u.x;else{nx=u.x;ny=u.y;}}
+ u.x=nx;u.y=ny;setWalk(u,true);return false;
 }
 // 배경의 도로와 같은 월드 좌표. 빈 부지도 연결해 건물 이동 후 옛 입구에서 나올 수 있게 한다.
 function slotDoor(i){
  const [x,y,w,h,,road]=SLOTS[i],cx=130+x+w/2;
  return [cx+(ROAD[road][0]>cx?7:-7),y+h+.8]; // 이어진 길 쪽 앞마당
 }
-const fieldEntry={left:[70,72],right:[267,56],farleft:[112,-20],farright:[147,121],ruler:[266,-34]};
+const fieldEntry={left:[54,72],right:[288,56],farleft:[112,-38],farright:[147,138],ruler:[266,-34]};
 function insideField(side,x,y){
  const f=fieldOf(side);
  return f&&x>=f.xmin&&x<=f.xmax&&y>=f.ymin&&y<=f.ymax;
@@ -2170,8 +2206,9 @@ function travel(u,tx,ty,dt,spd,door){
  while(r.path.length>1&&Math.hypot(r.path[0][0]-u.x,(r.path[0][1]-u.y)*1.7)<=.8){r.path.shift();r.best=Infinity;r.stall=0;}
  const [x,y]=r.path[0],d=Math.hypot(x-u.x,(y-u.y)*1.7);
  if(d<r.best){r.best=d;r.stall=0;}
- else if((r.stall+=dt)>2)r.path=[[tx,ty]];
- if(!moveToward(u,...r.path[0],dt,spd,r.path.length===1))return false;
+ else if((r.stall+=dt)>2){u.route=null;return travel(u,tx,ty,dt,spd,door);} // 막히면 길 다시 계산, 직선 지름길 없음
+ u.onRoad=true;const arrived=moveToward(u,...r.path[0],dt,spd,r.path.length===1);u.onRoad=false;
+ if(!arrived)return false;
  if(r.path.length===1)return true;
  r.path.shift();r.best=Infinity;r.stall=0;return false;
 }
@@ -2398,7 +2435,7 @@ function spawnHero(d,x,y){
  for(const i of [0,2,4])if(d.reb>i)u.rebCd[i]=u.rebMax[i]=i===4?rnd(14,20):rnd(4,8);
  if(x===undefined){
   if(d.assign==='village'){x=PLAZA.x+rnd(-12,12);y=GATE_Y+rnd(-1,4);}
-  else{const f=FIELD[d.assign];x=rnd(f.xmin,f.xmax);y=rnd(f.ymin+6,f.ymax-5);}
+  else{const f=FIELD[d.assign];[x,y]=freePoint(f);}
  }
  u.x=u.tx=x;u.y=u.ty=y;
  u.maxHp=maxHpOf(d);
@@ -2509,7 +2546,7 @@ function spawnNamed(side){
 }
 function makeEnemy(side,def,isBoss){
  const f=fieldOf(side),e=makeUnit(def[0],def[3],def[4],isBoss?'enemy boss':'enemy');
- e.side=side;e.x=e.tx=rnd(f.xmin,f.xmax);e.y=e.ty=rnd(f.ymin,f.ymax);
+ e.side=side;[e.x,e.y]=freePoint(f);e.tx=e.x;e.ty=e.y;
  e.cd=rnd(1,2);e.stun=0;e.aggro=null;e.respawn=0;e.speed=rnd(3,5);
  setupEnemy(e,def,isBoss);place(e);enemies.push(e);return e;
 }
@@ -3125,7 +3162,7 @@ function updateHero(h,dt){
     else if(h.skillCd<=0&&h.mana>=MANA_COST.base){h.mana-=MANA_COST.base;useSkill(h,e);h.skillCd=h.skillMax=rnd(...SKILL_CD)*skillCdMul(h);h.cd=Math.max(h.cd,.8);}
     else if(h.cd<=0){attack(h,e);h.cd=atkGap(d,buffVal(h,'swift'))*rnd(.9,1.15);}
    }
-  }else if(moveToward(h,h.tx,h.ty,dt,walk*.6)){h.tx=rnd(f.xmin,f.xmax);h.ty=rnd(f.ymin+6,f.ymax);}
+  }else if(moveToward(h,h.tx,h.ty,dt,walk*.6)){[h.tx,h.ty]=freePoint(f);}
  }else if(h.state==='toField'){
   const f=FIELD[d.assign]||FIELD.left;
   if(h.tx<f.xmin||h.tx>f.xmax||h.ty<f.ymin||h.ty>f.ymax){h.tx=rnd(f.xmin+10,f.xmax-10);h.ty=rnd(f.ymin+11,f.ymax-7);}
@@ -3205,7 +3242,7 @@ function updateEnemy(e,dt){
   e.pauseT-=dt;setWalk(e,false);
   if(Math.random()<dt*.7)setFacing(e,Math.random()<.5?-1:1);
  }else if(moveToward(e,e.tx,e.ty,dt,e.speed)||Math.random()<dt*.05){
-  const f=fieldOf(e.side);e.tx=rnd(f.xmin,f.xmax);e.ty=rnd(f.ymin,f.ymax);
+  const f=fieldOf(e.side);[e.tx,e.ty]=freePoint(f);
   e.pauseT=rnd(.7,2.4);
  }
  const f=fieldOf(e.side);e.x=clamp(e.x,f.xmin,f.xmax);e.y=clamp(e.y,f.ymin,f.ymax);
@@ -3282,6 +3319,8 @@ function update(dt,visitDt){
  for(let i=enemies.length-1;i>=0;i--)if(enemies[i])updateEnemy(enemies[i],dt);
  for(const h of heroes){updateHero(h,dt);h.d.hp=h.hp;}
  separateHeroes(dt);separateEnemies(dt);
+ for(const e of enemies)if(e.hp>0)resolveBlocked(e);
+ for(const h of heroes)if(h.state==='hunt'||h.state==='raid')resolveBlocked(h);
  tickApo(dt);
  {const q=S.visitorQueue;let gone=false;
   for(let i=q.length-1;i>=0;i--){const v=q[i];if(!v.paid&&(v.life-=visitDt)<=0){q.splice(i,1);gone=true;}}
@@ -4464,7 +4503,7 @@ addEventListener('pointercancel',()=>pressing=false);
 const ZOOM_MIN=.5,ZOOM_MAX=2.5; // 넓어진 맵 전체 보기용 축소
 let cam=120,camY=40,zoom=1.2,camTarget=null,drag=null,pinch=null;
 const decoItems=[];let cullAt=null; // 장식 컬링용 목록 {el,x,y,s} // 이블헌터식 가까운 카메라가 기본 (전체 보기는 핀치 축소/구역 재탭)
-const TILT=.84; // 이블헌터식 기울어진 카메라: 땅 세로 압축, 캐릭터·건물은 역보정으로 바로 세움
+const TILT=.96; // 이블헌터식 기울어진 카메라: 땅 세로 압축, 캐릭터·건물은 역보정으로 바로 세움
 const touches=new Map();
 // 배율에 맞춰 월드 밖이 보이지 않게 제한
 const camFit=(x,y,z)=>({x:clamp(x,50/z-140,400-50/z),y:clamp(y,-100+50/z,200-50/z),z}); // 월드 x -90~450
@@ -4523,7 +4562,7 @@ world.addEventListener('pointermove',e=>{
  if(Math.abs(dx)>8||Math.abs(dy)>12)drag.moved=true;
  if(drag.moved&&drag.bld){ // 건물 끌기 (화면은 고정)
   for(const el of [lotEls[drag.bld],facEls[drag.bld]]){el.classList.add('drag');
-   el.style.transform=`translate(${dx/zoom}px,${dy/(zoom*TILT)}px)`+(el===facEls[drag.bld]?' translate(-50%,-30%) scaleY(1.19)':' scaleY(1.19)');}
+   el.style.transform=`translate(${dx/zoom}px,${dy/(zoom*TILT)}px)`+(el===facEls[drag.bld]?' translate(-50%,-30%) scaleY(1.04)':' scaleY(1.04)');}
   for(const yd of yardEls[drag.bld]||[])yd.el.style.transform=`translate(${dx/zoom}px,${dy/(zoom*TILT)}px) `+yd.el.dataset.base;
  }else if(drag.moved){if(!stageW)measureStage();setCam(drag.cam-dx/stageW*100/zoom,drag.camY-dy/stageH*100/(zoom*TILT),zoom);slowHudSoon();}
 });
@@ -4623,13 +4662,20 @@ for(const k in FAC){
   if(kind==='fence')size=9.5;if(kind==='lamp')size=5.4;if(kind==='crystal')size=5.8;
   const d=document.createElement('img');d.className='deco-item yard-item';d.alt='';d.draggable=false;d.decoding='async';
   d.src='assets-pixel/deco/'+kind+'.png';d.style.width=size+'cqw';
-  const base=((seed+i)%2?'translate(-50%,-100%) scale(-1,1) scaleY(1.19)':'translate(-50%,-100%) scaleY(1.19)');
+  const base=((seed+i)%2?'translate(-50%,-100%) scale(-1,1) scaleY(1.04)':'translate(-50%,-100%) scaleY(1.04)');
   d.style.transform=base;d.dataset.base=base;
   $('deco').appendChild(d);
   const rec={el:d,x:0,y:0,s:size,vis:true};decoItems.push(rec);
   return {el:d,fx,fy,rec};
  });
 }
+/* 왼쪽 숲-마을 경계 울타리 제거: 나무 벨트로 덮어 숲 경계처럼 보이게 */
+for(let i=0;i<14;i++){const d=document.createElement('img');d.className='deco-item';d.alt='';d.draggable=false;d.decoding='async';
+ d.src='assets-pixel/deco/'+(i%3?'tree':'pine')+'.png';
+ const x=80+(i%2)*7,y=-2+i*8.4;
+ d.style.left=((x+90)/5.4)+'%';d.style.top=((y+100)/3)+'%';d.style.width=(15+(i%3)*2)+'cqw';
+ d.style.transform='translate(-50%,-100%) scaleY(1.04)';d.style.zIndex=11;
+ $('deco').appendChild(d);}
 /* 마을 광장 표지판은 띄우지 않음 */
 /* ---------- 장식 흩뿌리기 (결정적 의사난수, 길·건물 자리 피함) ---------- */
 {let seed=1234567;const sr=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
@@ -4684,7 +4730,7 @@ for(const k in FAC){
   const g=cv.getContext('2d');g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;
   const sorted=[...decoDraw].sort((a,b)=>a.y-b.y);
   for(const d of sorted){const im=imgs[d.kind];if(!im||!im.complete||!im.naturalWidth)continue;
-   const w=d.size/100*stageW*sc,h=w*im.naturalHeight/im.naturalWidth*1.19;
+   const w=d.size/100*stageW*sc,h=w*im.naturalHeight/im.naturalWidth*1.04;
    const cx=(d.x+90)/100*stageW*sc,by=(d.y+100)/100*stageH*sc;
    g.fillStyle='rgba(14,28,6,.35)';g.beginPath();
    g.ellipse(cx,by-h*.02,w*.42,h*.045,0,0,Math.PI*2);g.fill();
@@ -4726,7 +4772,7 @@ function drawLayout(layout){
   el.style.left=(220+px)/5.4+'%';el.style.top=(py+100)/3+'%';
   el.style.width=w/5.4+'%';el.style.height=h/3+'%';el.style.zIndex=Math.round(py+h+20); // 남쪽 건물이 북쪽 건물 앞에 그려짐 (#town 안에서만)
   tag.style.left=(220+px+w/2)/5.4+'%';tag.style.top=(py+h-2.2+100)/3+'%';tag.style.zIndex=Math.round(py+h+100)+1; // 이름표는 부지 밑변, 층은 그 y 기준(남쪽 헌터가 위로 지남)
-  el.style.setProperty('--rot',rot+'deg');el.style.transform=`rotate(${rot}deg) scaleY(1.19)`;tag.style.transform='translate(-50%,-30%) scaleY(1.19)';
+  el.style.setProperty('--rot',rot+'deg');el.style.transform=`rotate(${rot}deg) scaleY(1.04)`;tag.style.transform='translate(-50%,-30%) scaleY(1.04)';
   el.classList.remove('drag');tag.classList.remove('drag');
   for(const yd of yardEls[k]||[]){const wx=130+px+w*yd.fx,wy=py+h+yd.fy;
    yd.el.style.left=((wx+90)/5.4)+'%';yd.el.style.top=((wy+100)/3)+'%';
