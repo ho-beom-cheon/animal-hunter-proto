@@ -242,6 +242,8 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 #sbody{min-height:0;overflow-y:auto;padding:0 3cqw 3cqw;touch-action:pan-y;overscroll-behavior:contain}
 .close{width:11.5cqw;height:11.5cqw;flex:none;border-radius:50%;border:.5cqw solid #9a6a33;background:#fff;font-size:4cqw;font-weight:900;color:#5b3a17;cursor:pointer;font-family:inherit;padding:0}
 .sub{font-size:max(3.1cqw,12px);font-weight:700;opacity:.85;margin:0 0 2cqw;line-height:1.5}
+.guide{margin:1.2cqw 0;padding:1.6cqw;background:rgba(0,0,0,.28);border:.4cqw solid rgba(201,151,63,.35);border-radius:2cqw}
+.guide b{color:#ffe9a8}.guide p{margin:.7cqw 0!important}
 .helpsec{margin:0 0 3.5cqw}.helpsec h3{margin:0 0 1.2cqw;font-size:max(3.8cqw,14px)}.helpsec p{margin:0 0 1cqw;font-size:max(3.2cqw,12px);font-weight:600;line-height:1.6;opacity:.92}.helpimgs{display:flex;gap:2cqw;align-items:flex-end;margin:1.5cqw 0}.helpimgs figure{margin:0;text-align:center;font-size:max(2.8cqw,11px);font-weight:800}.helpimgs img{height:15cqw;max-height:72px;object-fit:contain;display:block;margin:0 auto}.helpimgs .bgimg{width:100%;height:auto;max-height:110px;object-fit:cover;border-radius:10px}
 .stat{display:flex;align-items:center;gap:2cqw;font-size:max(3.1cqw,12px);font-weight:800;margin:1cqw 0}
 .stat span{width:13cqw;flex:none;white-space:nowrap}
@@ -4518,6 +4520,38 @@ const PANELS={
    <p>난이도 등급이 오르면 몬스터의 종 자체가 더 강한 동물로 바뀌어요(네임드·보스는 같은 그림을 더 크게, 오라를 둘러 구분해요). ${DIFF.map((n,i)=>`${n}: ${TIER_BEASTS[i].map(b=>b[1]).join('·')}`).join(' / ')}.</p>
    <p>가끔 이름이 붙은 네임드 몬스터가 랜덤하게 나타나고, 사냥터마다 필드 보스가 주기적으로 출현해요. 네임드 이상은 스킬을 써요 — 늑대 계열 루나 하울, 여우 계열 팬텀 미러, 뱀 계열 베놈 스핏, 멧돼지 계열 어스 차지. 시전 예고가 뜰 때 기절시키면 스킬이 중단돼요. 보스는 체력이 30% 이하가 되면 광폭화해요.</p>
    <p>보상은 골드와 함께 재료·강화템이 나와요. 일반 몬스터 1~3개, 네임드 4~6개, 보스 7~10개이고, 실제 아이템이 막타 헌터의 가방(50칸)에 들어가요. 가방이 차면 더 쌓이지 않으니 재료 상점에 들러 팔아야 해요. 지금 난이도 등급의 가죽과 정수도 나오고, 네임드·보스·지배자는 정수를 꼭 줘요. 보석은 일반 몬스터가 주지 않고 네임드 3개, 보스 6개, 지배자 12개를 줘요.</p>`)
+  +sec('🎒 아이템 습득 가이드',`
+   <p><b>기본 규칙</b> — 아이템 이름의 등급은 지금 난이도 등급을 따라요. 쉬움에서 잡으면 쉬움 재료, 헬1에서 잡으면 헬1 재료가 나와요. 한 번 잡을 때 일반 1~3개, 네임드 4~6개, 필드 보스 7~10개, 지배자 11~15개가 막타 헌터 가방(50칸)에 들어가요. 가방이 차면 더 안 쌓이니 재료 상점에 들러 파세요. 매입을 켠 재료만 마을 재고로 쌓이고, 끈 재료는 가방에 남아요.</p>
+   <div class="guide"><b>사냥터별로 잘 나오는 재료</b>
+   ${[['left','숲'],['right','깊은 숲'],['farleft','설원'],['farright','용암']].map(([side,label])=>`<p>${label}(${PLACE[side]}): ${MAP_CATS[side].map(c=>MAT_CATS[c].icon+' '+MAT_CATS[c].name).join(' · ')}</p>`).join('')}
+   <p>지배자 사냥터: 지배자 전용 보상(아래) + 무작위 사냥터 재료</p></div>
+   <div class="guide"><b>몬스터 계열별로 잘 나오는 재료</b>
+   <p>늑대 계열: ${SPECIES_CATS.wolf.map(c=>MAT_CATS[c].name).join(' · ')}</p>
+   <p>여우 계열: ${SPECIES_CATS.fox.map(c=>MAT_CATS[c].name).join(' · ')}</p>
+   <p>멧돼지 계열: ${SPECIES_CATS.boar.map(c=>MAT_CATS[c].name).join(' · ')}</p>
+   <p>뱀 계열: ${SPECIES_CATS.snake.map(c=>MAT_CATS[c].name).join(' · ')}</p>
+   <p>난이도가 오르면 종은 바뀌어도 계열별 재료 종류는 같아요.</p></div>
+   <div class="guide"><b>일반 몬스터 드롭 확률 (1개당)</b>
+   <p>몬스터 계열 재료 40% · 사냥터 대표 재료 22% · 채집 재료 26% · 지금 등급 강화석 9% · 축복의 가루 3%</p>
+   <p>채집 재료는 어디서나 나와요: ${[...new Set(GATHER_POOL)].map(c=>MAT_CATS[c].name).join(' · ')} (광석·광물·나무·과일·약초·액체·가루가 더 자주, 보석·정수는 드물게)</p></div>
+   <div class="guide"><b>네임드 · 필드 보스 · 지배자</b>
+   <p>앞에서부터 확정으로 들어와요: 지금 등급 증표(네임드 50% 1개 · 보스 1개 · 지배자 2개), 강화석(네임드 70% 1개 · 보스 2개 · 지배자 3개), 사냥터 대표 재료 2개 이상, 정수(네임드 1개 · 보스·지배자 2~3개). 보석은 네임드 3개 · 보스 6개 · 지배자 12개예요.</p>
+   <p>남은 자리는 보석·정수 25% · 계열 재료 20% · 강화석 20% · 보호석/축복의 가루 10% · 환생석/특성 변경권 5% · 사냥터 재료 20%예요.</p>
+   <p>헬1부터는 특별 재료도 나와요. ${[5,6,7].map(t=>`${DIFF[t]}: 네임드 ${ITEMS[specialId(t,'n')][1]} · 보스 ${ITEMS[specialId(t,'b')][1]} · 지배자 ${ITEMS[specialId(t,'r')][1]}`).join(' / ')}. 특별 재료는 헬 등급 특수 장비 제작에 써요(무기=보스 재료, 방어구=네임드 재료, 장신구=지배자 재료).</p>
+   <p>증표는 ${DIFF.map((n,t)=>`${n} ${ITEMS['emb'+t][1]}`).join(' · ')} 순이고, 건물 업그레이드에 써요.</p></div>
+   <div class="guide"><b>재료 16종 — 난이도별 이름</b>
+   ${Object.values(MAT_CATS).map(c=>`<p>${c.icon} <b>${c.name}</b>: ${c.list.join(' → ')}</p>`).join('')}</div>
+   <div class="guide"><b>강화석 · 초월석 · 전직 증표</b>
+   <p>강화석은 ${DIFF.map((n,t)=>`${n} ${ITEMS['stone'+t][1]}`).join(' · ')} 순이에요. 일반 몬스터 9%, 네임드 이상은 확정 쪽으로 더 많이, 원정에서도 확률로 얻어요.</p>
+   <p>초월석은 몬스터가 안 줘요. 상점 초월석 팩, 아레나 승리, 일일 목표 세 번째, 업적 보상, 원정 확률로 얻어요.</p>
+   <p>전직의 증표는 지배자 토벌 때 1차 확정 · 2차 50% · 3차 25%로 얻거나, 전직소에서 제작해요(1차: 야생 정수 6 + 우두머리 증표 3, 2차: 달빛 정수 8 + 달빛 증표 4, 3차: 피의 정수 10 + 피의 증표 5).</p>
+   <p>보호석·축복의 가루·환생석·특성 변경권은 네임드 이상 남은 자리에서 확률로 나와요.</p></div>
+   <div class="guide"><b>원정지별 재료</b>
+   ${Object.values(EXPEDITIONS).map(d=>`<p>${d.icon} <b>${d.name}</b>: ${d.cats.map(c=>MAT_CATS[c].name).join(' · ')} · 강화석 ${Math.round(d.stone*100)}%${d.ts?` · 초월석 ${Math.round(d.ts*100)}%`:''} (재료 등급은 출발할 때 난이도)</p>`).join('')}</div>
+   <div class="guide"><b>만들거나 사는 아이템</b>
+   <p>장비는 대장간에서 만들어요. 무기: 광석·나무·가죽, 방어구: 가죽·천·뼈, 장신구: 보석·정수·깃털이 필요해요. 완성품은 장비 상점에 진열되고 헌터가 자기 등급 장비를 사서 껴요.</p>
+   <p>포션은 포션 상점에서 약초·액체·과일로 만들어요. 힘·체력·신속·행운·치유·마나 6종이고 등급마다 이름과 효과가 올라요.</p>
+   <p>스킨과 팩은 상점에서 사요. 옛 재료는 더는 안 나오고 창고에서 팔 수만 있어요.</p></div>`)
   +sec('🔱 지배자 레이드',`<p>필드 보스와 별개로, 우측 상단 보스 전용 사냥터에만 지배자급 보스가 있어요. 마을에는 나타나지 않아요. 🗺️ 메뉴의 🔱 버튼에서 도전하면 헌터 전원이 마을 북동쪽 문에서 설원을 거치지 않고 바로 이어진 레이드 길을 따라 전당 남서 입구로 전용 사냥터로 이동해 제한 시간 안에 토벌해야 해요. 토벌하거나 물러날 때도 같은 길로 돌아와요.</p>
    <p>난이도 등급마다 지배자가 달라요: ${RULERS.map((x,i)=>`${DIFF[i]} ${x.def[1]}`).join(', ')}. 등급이 오를수록 체력과 공격력이 훨씬 강해져요. 보상은 골드와 보석 12개·재료·강화템 11~15개예요.</p>
    <p>지배자는 전용 스킬 2개를 써요. 시전 예고 링이 보일 때 기절시키면 중단돼요. 또 하수인과 함께 나타나 ${MINION_SEC}초마다 2~5마리를 더 불러요(동시에 최대 ${MINION_MAX}마리). 헌터는 가까운 하수인부터 공격하고, 토벌하거나 시간이 다 되면 하수인도 함께 사라져요.</p>
