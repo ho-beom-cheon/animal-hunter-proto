@@ -811,7 +811,7 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 /* 지배자 전당 입구: 큰 나무 방벽 + 대문 (레이드 때 활짝 열림) */
 #gateTrees{position:absolute;inset:0;z-index:11;pointer-events:none}
 #gateTrees img{position:absolute;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;image-rendering:pixelated;filter:brightness(.78) saturate(1.05) drop-shadow(0 .8cqw .7cqw rgba(8,14,6,.55))}
-#rulerGate{position:absolute;left:64.07%;top:23.61%;width:35cqw;aspect-ratio:720/707;z-index:13;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;pointer-events:none}
+#rulerGate{position:absolute;left:64.07%;top:23.61%;width:34cqw;aspect-ratio:720/707;z-index:13;transform:translate(-50%,-100%) skewY(23deg) scaleX(.9) scaleY(1.04);transform-origin:50% 100%;pointer-events:none}
 #rulerGate::before{content:'';position:absolute;left:50%;bottom:-1cqw;width:108%;height:6.5cqw;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(10,12,8,.55) 0 42%,rgba(10,12,8,.24) 62%,transparent 76%)}
 #rulerGate img{position:absolute;image-rendering:pixelated}
 #rulerGate .frame{inset:0;width:100%;height:100%;z-index:2;filter:drop-shadow(0 .7cqw .6cqw rgba(8,10,6,.5))}
@@ -1121,10 +1121,10 @@ const GATE_Y=PLAZA.y;           // 광장에서 어슬렁거리는 높이
 // 마을(x100~200,y0~100) 중심, 사냥터 동서남북. 키는 저장 호환용으로 유지
 // farleft=북쪽 설원, left=서쪽 숲, right=동쪽 깊은 숲, farright=남쪽 용암
 // 월드 가로 540(x -90~450): 숲(-90~78)·마을(78~260)·깊은 숲(260~450). 렌더링 오프셋 +90
-const FIELD={farleft:{xmin:-84,xmax:232,ymin:-96,ymax:-18,lv:'20~30'}, // 설원: 남쪽 눈나무 벨트 위쪽까지만
- left:{xmin:-76,xmax:60,ymin:12,ymax:98,lv:'1~10'}, // 숲: 동쪽 나무 벨트·남북 경계 안쪽만
- right:{xmin:282,xmax:434,ymin:12,ymax:98,lv:'10~20'}, // 깊은 숲: 서쪽 나무 벨트 안쪽만
- farright:{xmin:-76,xmax:434,ymin:132,ymax:246,lv:'30~40'}}; // 용암: 북쪽 검은 나무 벨트 아래쪽만
+const FIELD={farleft:{xmin:-84,xmax:232,ymin:-96,ymax:-18,lv:'50~75'}, // 설원: 남쪽 눈나무 벨트 위쪽까지만
+ left:{xmin:-76,xmax:60,ymin:12,ymax:98,lv:'1~25'}, // 숲: 동쪽 나무 벨트·남북 경계 안쪽만
+ right:{xmin:282,xmax:434,ymin:12,ymax:98,lv:'25~50'}, // 깊은 숲: 서쪽 나무 벨트 안쪽만
+ farright:{xmin:-76,xmax:434,ymin:132,ymax:246,lv:'75~100'}}; // 용암: 북쪽 검은 나무 벨트 아래쪽만
 /* 이동 불가 오브젝트(맵 그림의 빙하·수정·용암 돌·바위) 타원 [x,y,rx,ry]. 캐릭터·몬스터 모두 올라가지 못함 */
 const BLOCKED=[[-63,-52,16,9],[-4,-55,15,9],[72,-61,34,12],[126,-55,14,9],[164,-73,13,10],[-47,-24,13,8],[23,-24,12,8],
  [40,41,11,8],[-63,41,11,8],[34,89,12,7],[-74,86,12,8],[299,35,12,8],[369,65,13,8],[266,89,11,7],
@@ -1154,14 +1154,14 @@ const GATES={farleft:['nw3',[118,-14]],left:['sw3',[78,70]],right:['e4',[260,50]
 const regionOf=(x,y)=>inVillage(x,y)?'village':y<=-12?(x>236?'ruler':'farleft'):y>=112?'farright':x<=78?'left':'right';
 /* 일반 적: 사냥터별 기본 슬롯 4종(늑대·여우·뱀·멧돼지 순) × 난이도 등급별 이름표.
    슬롯: [스프라이트, 레벨, 크기, 색 필터, 체력배수, 공격배수]. 등급이 오르면 로스터 전체가 바뀜 */
-const MON_SLOTS={
- left:[['wolf',4,10,'',1,1],['fox',1,8,'brightness(1.12)',.85,.85],['snake',2,8.2,'',.9,.95],['boar',9,10.8,'sepia(.7) saturate(1.6) brightness(1.3)',1.4,1]],
- right:[['wolf',13,11,'brightness(.6) sepia(1) hue-rotate(220deg) saturate(2.4)',1.1,1.15],['fox',10,10,'hue-rotate(180deg) brightness(1.15)',.95,1],
-  ['snake',16,11,'hue-rotate(75deg) saturate(1.6)',1.15,1.25],['boar',19,11.8,'grayscale(.85) brightness(1.3) contrast(1.15)',1.6,1.05]],
- farleft:[['wolf',23,11.2,'hue-rotate(190deg) brightness(1.2)',1.15,1.3],['fox',20,10,'grayscale(.55) brightness(1.28) contrast(1.15)',1,1.2],
-  ['snake',26,11,'hue-rotate(200deg) saturate(1.6)',1.15,1.4],['boar',29,12,'grayscale(.65) brightness(1.22) contrast(1.15)',1.6,1.1]],
- farright:[['wolf',36,11.8,'grayscale(1) brightness(.75) sepia(1) hue-rotate(-40deg)',1.25,1.5],['fox',39,10.8,'sepia(1) saturate(5) hue-rotate(-25deg) brightness(1.1)',1.1,1.6],
-  ['snake',33,11.8,'sepia(1) saturate(5) hue-rotate(-30deg)',1.2,1.5],['boar',30,12,'sepia(1) saturate(4) hue-rotate(-35deg)',1.7,1.2]]};
+const MON_SLOTS={ // 레벨 구간: 숲 1~25 · 깊은 숲 25~50 · 설원 50~75 · 용암 75~100 (헌터 상한 Lv.100 기준)
+ left:[['wolf',12,10,'',1,1],['fox',2,8,'brightness(1.12)',.85,.85],['snake',6,8.2,'',.9,.95],['boar',20,10.8,'sepia(.7) saturate(1.6) brightness(1.3)',1.4,1]],
+ right:[['wolf',36,11,'brightness(.6) sepia(1) hue-rotate(220deg) saturate(2.4)',1.1,1.15],['fox',27,10,'hue-rotate(180deg) brightness(1.15)',.95,1],
+  ['snake',42,11,'hue-rotate(75deg) saturate(1.6)',1.15,1.25],['boar',48,11.8,'grayscale(.85) brightness(1.3) contrast(1.15)',1.6,1.05]],
+ farleft:[['wolf',61,11.2,'hue-rotate(190deg) brightness(1.2)',1.15,1.3],['fox',52,10,'grayscale(.55) brightness(1.28) contrast(1.15)',1,1.2],
+  ['snake',67,11,'hue-rotate(200deg) saturate(1.6)',1.15,1.4],['boar',73,12,'grayscale(.65) brightness(1.22) contrast(1.15)',1.6,1.1]],
+ farright:[['wolf',84,11.8,'grayscale(1) brightness(.75) sepia(1) hue-rotate(-40deg)',1.25,1.5],['fox',90,10.8,'sepia(1) saturate(5) hue-rotate(-25deg) brightness(1.1)',1.1,1.6],
+  ['snake',78,11.8,'sepia(1) saturate(5) hue-rotate(-30deg)',1.2,1.5],['boar',97,12,'sepia(1) saturate(4) hue-rotate(-35deg)',1.7,1.2]]};
 /* 등급이 오를수록 어둡고 붉고 사악하게 덧씌우는 필터 */
 const TIER_FILTER=['','brightness(.93) saturate(1.15) drop-shadow(0 0 .4cqw rgba(120,190,255,.65))',
  'brightness(.86) saturate(1.25) contrast(1.08) drop-shadow(0 0 .5cqw rgba(255,190,60,.7))',
@@ -1211,10 +1211,10 @@ const roster=(side,t=diffTier())=>MON_SLOTS[side].map(([sp,lv,h,f,hm,am])=>{
  return [sp,name,lv,h*(1+t*.06),tierLook(f,t),hm*(1+t*.18),am*(1+t*.12),key,label];}).sort((a,b)=>a[2]-b[2]);
 /* 필드 보스: 사냥터별 [레벨, 크기, 색 필터]. 이름은 BOSS_NAMES, 종은 등급별 BOSS_SLOT(사냥터 테마에 맞춤) */
 const BOSS_LOOK={
- farleft:[28,22,'grayscale(.85) brightness(1.35) contrast(1.18)'],
- farright:[38,23,'sepia(1) saturate(5) hue-rotate(-35deg) brightness(.95)'],
- left:[8,20,'sepia(1) saturate(3) hue-rotate(-30deg)'],
- right:[19,22,'brightness(.45) sepia(1) saturate(5) hue-rotate(230deg)']};
+ farleft:[75,22,'grayscale(.85) brightness(1.35) contrast(1.18)'],
+ farright:[100,23,'sepia(1) saturate(5) hue-rotate(-35deg) brightness(.95)'],
+ left:[25,20,'sepia(1) saturate(3) hue-rotate(-30deg)'],
+ right:[50,22,'brightness(.45) sepia(1) saturate(5) hue-rotate(230deg)']};
 const BOSS_SLOT=[ // [숲, 깊은 숲, 설원, 용암]
  ['boar','wolf','wolf','snake'],['wolf','snake','boar','fox'],['boar','wolf','fox','snake'],['boar','snake','wolf','fox'],
  ['fox','snake','boar','wolf'],['fox','snake','boar','wolf'],['wolf','fox','boar','snake'],['fox','snake','boar','wolf']
@@ -2639,8 +2639,9 @@ function setAssign(h,a){
 function rollFoe(side){
  // 배정 헌터 중 한 명을 골라 그 수준에 맞춤 → 신규 헌터용 약한 적도 계속 나옴
  const team=S.heroes.filter(d=>d.assign===side),top=team.length?powerLv(pick(team)):1;
- const list=roster(side),fit=list.filter(f=>f[2]<=top+4);
- return pick(fit.length>=3?fit:list.slice(0,3));
+ const list=roster(side),fit=list.filter(f=>f[2]>=top-25&&f[2]<=top+6);
+ if(fit.length)return pick(fit);
+ return top>list[list.length-1][2]?pick(list.slice(-2)):list[0];
 }
 function setupEnemy(e,def,isBoss,namedName,ruler=false,dlv=diffLv()){
  const [sprite,name,lv,h,filter,hm=1,am=1]=def,rt=Math.min(tierOfLv(dlv),RULERS.length-1);
@@ -2707,7 +2708,7 @@ const minions=()=>enemies.filter(e=>e.minion&&e.hp>0);
 function summonMinions(r){
  const t=r.tier,n=Math.min(minionCount(t),MINION_MAX-minions().length),f=RULER_FIELD,boss=r.name.split(' ').pop();
  for(let i=0;i<n;i++){
-  const sp=pick(Object.keys(FOE_SKILLS)),lv=Math.min(40,r.baseLv);
+  const sp=pick(Object.keys(FOE_SKILLS)),lv=Math.min(100,r.baseLv);
   const def=[sp,`${boss}의 하수인`,lv,11*(1+t*.06),tierLook('brightness(.75) sepia(.6) saturate(2) hue-rotate(230deg)',t),3+t*.5,1.5+t*.15,beastOf(sp,t)[0]];
   const m=makeUnit(sp,def[3],def[4],'enemy');
   m.side='ruler';m.minion=true;
@@ -4237,10 +4238,10 @@ const PANELS={
  },
  list(){
   // 실제 위치가 아니라 권장 레벨 순서로 쌓음 (마을은 맨 아래 대기)
-  const zones=[['left','west',`🌲 ${PLACE.left}`,'Lv.1~10'],
-   ['right','east',`🌑 ${PLACE.right}`,'Lv.10~20'],
-   ['farleft','north',`❄️ ${PLACE.farleft}`,'Lv.20~30'],
-   ['farright','south',`🌋 ${PLACE.farright}`,'Lv.30~40'],
+  const zones=[['left','west',`🌲 ${PLACE.left}`,'Lv.1~25'],
+   ['right','east',`🌑 ${PLACE.right}`,'Lv.25~50'],
+   ['farleft','north',`❄️ ${PLACE.farleft}`,'Lv.50~75'],
+   ['farright','south',`🌋 ${PLACE.farright}`,'Lv.75~100'],
    ['village','town','🏡 마을','대기·휴식']];
   const card=h=>{const d=h.d,g=GRADES[d.grade];
    return `<div class="hcard ${d.sp}${gradeCls(d.grade)}" data-uid="${h.uid}" style="border-color:${g.color}" title="끌어서 이동 · 누르면 상세 정보">${dressHTML(d.sp,d.skin,`height:${d.sp==='hamster'?6:7.2}cqw;width:${(d.sp==='hamster'?6:7.2)*BODY[d.sp][0]}cqw;${d.sp==='hamster'?'margin-top:1.2cqw;':''}`,d.reb,d.vr,hunterNode(d))}<b>${d.ghost?'👻 ':''}${d.name}${d.skin?' '+SKINS[d.skin].icon:''}${d.lv>=REBIRTH_LV?' ♻':''}</b><small>Lv.${d.lv}${d.reb?' ♻'+d.reb:''} <span style="color:${d.grade===5?'#c0392b':'inherit'}">${g.name}</span></small></div>`;};
@@ -4403,7 +4404,7 @@ const PANELS={
    <p>초월석은 헌터 능력치 강화용이에요. 몬스터는 떨어뜨리지 않고, 상점 초월석 팩(3,300원·임시 결제), 아레나 승리, 일일 목표(세 번째)·업적 보상, 원정에서 얻어요. 스테이터스 창 강화 탭에서 1개씩 써서 초월해요. 1단계마다 공격력·최대 체력 +3%, 최대 20단계예요.</p>`)
   +sec('⚔️ 사냥터와 적',`<div class="helpimgs"><figure style="flex:1"><img class="bgimg" src="assets-v2/hunt-bg.webp" alt="사냥터"></figure></div>
    <div class="helpimgs">${img('monsters/t1s0-move1','늑대')}${img('monsters/t1s1-move1','여우')}${img('monsters/t1s3-move1','뱀')}${img('monsters/t1s2-move1','멧돼지')}</div>
-   <p>사냥터는 숲(Lv.1~10) · 깊은 숲(Lv.10~20) · 설원(Lv.20~30) · 용암(Lv.30~40) 네 곳이에요. 권장 레벨보다 낮은 헌터를 보내면 위험해요. 사냥터마다 작은 동상이 하나씩 있어요. 동상을 누르면 그 사냥터 몬스터 수가 쉬움 5마리 → 보통 9마리 → 어려움 14마리 순으로 바뀌고, 어려움에서 쉬움으로 내려오면 30초 동안 다시 바꿀 수 없어요. 난이도는 🗺️ 메뉴의 ⚔️ 버튼에서 쉬움·보통·어려움·매우 어려움·극한·헬1·헬2·헬3 각 10단계, 모두 80단계 중에 골라요. 새 등급은 환생한 헌터 수와 모든 건물의 최소 레벨 조건을 채우면 열리고, 한 번 열린 등급은 다시 잠기지 않아요. 난이도는 자동으로 오르지 않으니 직접 올려주세요. 단계가 오를수록 적 체력·공격과 보상이 올라요. 등급이 오르면 사냥터 이름과 몬스터·필드 보스도 모두 더 강한 것으로 바뀌어요.</p>
+   <p>사냥터는 숲(Lv.1~25) · 깊은 숲(Lv.25~50) · 설원(Lv.50~75) · 용암(Lv.75~100) 네 곳이에요. 몬스터는 배정된 헌터 수준에 맞춰 등장해요. 권장 레벨보다 낮은 헌터를 보내면 위험해요. 사냥터마다 작은 동상이 하나씩 있어요. 동상을 누르면 그 사냥터 몬스터 수가 쉬움 5마리 → 보통 9마리 → 어려움 14마리 순으로 바뀌고, 어려움에서 쉬움으로 내려오면 30초 동안 다시 바꿀 수 없어요. 난이도는 🗺️ 메뉴의 ⚔️ 버튼에서 쉬움·보통·어려움·매우 어려움·극한·헬1·헬2·헬3 각 10단계, 모두 80단계 중에 골라요. 새 등급은 환생한 헌터 수와 모든 건물의 최소 레벨 조건을 채우면 열리고, 한 번 열린 등급은 다시 잠기지 않아요. 난이도는 자동으로 오르지 않으니 직접 올려주세요. 단계가 오를수록 적 체력·공격과 보상이 올라요. 등급이 오르면 사냥터 이름과 몬스터·필드 보스도 모두 더 강한 것으로 바뀌어요.</p>
    <p>난이도 등급이 오르면 몬스터의 종 자체가 더 강한 동물로 바뀌어요(네임드·보스는 같은 그림을 더 크게, 오라를 둘러 구분해요). ${DIFF.map((n,i)=>`${n}: ${TIER_BEASTS[i].map(b=>b[1]).join('·')}`).join(' / ')}.</p>
    <p>가끔 이름이 붙은 네임드 몬스터가 랜덤하게 나타나고, 사냥터마다 필드 보스가 주기적으로 출현해요. 네임드 이상은 스킬을 써요 — 늑대 계열 루나 하울, 여우 계열 팬텀 미러, 뱀 계열 베놈 스핏, 멧돼지 계열 어스 차지. 시전 예고가 뜰 때 기절시키면 스킬이 중단돼요. 보스는 체력이 30% 이하가 되면 광폭화해요.</p>
    <p>보상은 골드와 함께 재료·강화템이 나와요. 일반 몬스터 1~3개, 네임드 4~6개, 보스 7~10개이고, 실제 아이템이 막타 헌터의 가방(50칸)에 들어가요. 가방이 차면 더 쌓이지 않으니 재료 상점에 들러 팔아야 해요. 지금 난이도 등급의 가죽과 정수도 나오고, 네임드·보스·지배자는 정수를 꼭 줘요. 보석은 일반 몬스터가 주지 않고 네임드 3개, 보스 6개, 지배자 12개를 줘요.</p>`)
@@ -4554,7 +4555,7 @@ const ACT={
  hero:a=>openSheet('hero',+a),
  assign:a=>{const [id,to]=a.split(':'),h=heroes.find(x=>x.uid===+id);if(!h)return;
   const busy=busyReason(h);if(busy)return toast(busy);
-  setAssign(h,to);const rec={right:10,farleft:20,farright:30}[to];toast(`${h.d.name} · ${PLACE[to]}`+(rec&&h.d.lv<rec-2&&!h.d.reb?` (권장 Lv.${rec}, 위험해요!)`:''));save();},
+  setAssign(h,to);const rec={right:25,farleft:50,farright:75}[to];toast(`${h.d.name} · ${PLACE[to]}`+(rec&&h.d.lv<rec-2&&!h.d.reb?` (권장 Lv.${rec}, 위험해요!)`:''));save();},
  all:a=>{let moved=0,skipped=0;heroes.forEach(h=>{if(busyReason(h))skipped++;else{setAssign(h,a);moved++;}});toast(`모두 · ${PLACE[a]} (${moved}명 이동${skipped?` · 원정·레이드·유령 ${skipped}명 제외`:''})`);save();},
  rulerGo:()=>{closeSheet();startRulerRaid();},
  advance:a=>{const [id,i]=a.split(':'),h=heroes.find(x=>x.uid===+id);if(!h)return;
@@ -4671,7 +4672,7 @@ function endCardDrag(e,cancel){
  if(h&&to&&to!==h.d.assign&&busyReason(h))toast(busyReason(h));
  else if(h&&to&&to!==h.d.assign){
   setAssign(h,to);
-  const rec={right:10,farleft:20,farright:30}[to];
+  const rec={right:25,farleft:50,farright:75}[to];
   toast(`${h.d.name} · ${PLACE[to]}`+(rec&&h.d.lv<rec-2&&!h.d.reb?` (권장 Lv.${rec}, 위험해요!)`:''));
   save();
  }
