@@ -3435,18 +3435,12 @@ function addNewcomer(paid){
  syncVisitor();
  return q[q.length-1];
 }
-// 광장에는 대기열 첫 번째 동료만 대표로 서 있음
+// 방문 헌터는 마을 맵에 표시하지 않고 새 동료 목록에서만 확인
 function syncVisitor(){
- const v=S.visitorQueue[0],n=S.visitorQueue.length;
+ const n=S.visitorQueue.length;
  $('shopBadge').classList.toggle('show',n>0);
  $('newCnt').textContent=n;$('newCnt').classList.toggle('show',n>0);
- if(visitor&&visitor.entry===v)return;
  if(visitor){visitor.el.remove();visitor=null;}
- if(!v)return;
- const d=v.d,sp=d.sp,u=makeUnit(sp,SPECIES[sp].h,'','visitor');
- u.d=d;u.entry=v;u.x=v.paid==='gem'?PLAZA.x:GUILD.x;u.y=v.paid==='gem'?PLAZA.y+2:GUILD.y;u.tx=PLAZA.x+rnd(-12,12);u.ty=PLAZA.y+rnd(-1,4);
- u.tagEl.innerHTML=`<span class="${d.grade===5?'g5t':''}" style="color:${GRADES[d.grade].color}">Lv.${d.lv} ${d.name}</span>`; // 방문 헌터도 레벨+이름만, 등급은 색으로
- u.hpBox.style.display='none';dressUnit(u);visitor=u;place(u);bubble(u,'동료 할래요? ',v.paid?1e9:v.life);
 }
 function removeNewcomer(id){
  const i=S.visitorQueue.findIndex(v=>v.id===id);if(i<0)return;
@@ -4744,11 +4738,8 @@ function cullDeco(){
 let slowHudT=0;
 function slowHudSoon(){const n=performance.now();if(n-slowHudT>160){slowHudT=n;slowHud();}}
 function goCam(x,y=camY,z=zoom){camTarget=camFit(x,y,z);}
-// 구역 이동(중심 좌표): 배율은 유지, 이미 그 구역 가운데면 한 번 더 눌러 원래 크기로
-function goZone(x,y){
- const here=Math.abs(cam+50-x)<2&&Math.abs(camY-y)<2&&!camTarget;
- goCam(x-50,y,here?ZOOM_MIN:Math.max(zoom,1.28)); // 구역 이동 시 가까운 배율 유지, 같은 구역 재탭만 전체 보기
-}
+// 구역 이동(중심 좌표): 지금 보고 있는 줌은 바꾸지 않고 맵 위치만 이동
+function goZone(x,y){goCam(x-50,y,zoom);}
 // 화면 좌표(가운데 기준 비율) ↔ 월드 좌표
 function screenPos(e){const r=stage.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width-.5,y:(e.clientY-r.top)/r.height-.5};}
 const worldAt=p=>({x:cam+50+p.x*100/zoom,y:camY+p.y*100/(zoom*TILT)});
