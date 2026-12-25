@@ -1114,7 +1114,7 @@ const GATE_Y=PLAZA.y;           // 광장에서 어슬렁거리는 높이
 // 마을(x100~200,y0~100) 중심, 사냥터 동서남북. 키는 저장 호환용으로 유지
 // farleft=북쪽 설원, left=서쪽 숲, right=동쪽 깊은 숲, farright=남쪽 용암
 // 월드 가로 540(x -90~450): 숲(-90~78)·마을(78~260)·깊은 숲(260~450). 렌더링 오프셋 +90
-const FIELD={farleft:{xmin:-76,xmax:218,ymin:-90,ymax:-32,lv:'20~30'}, // 설원: 남쪽 눈나무 벨트 위쪽까지만
+const FIELD={farleft:{xmin:-84,xmax:232,ymin:-96,ymax:-18,lv:'20~30'}, // 설원: 남쪽 눈나무 벨트 위쪽까지만
  left:{xmin:-76,xmax:60,ymin:12,ymax:98,lv:'1~10'}, // 숲: 동쪽 나무 벨트·남북 경계 안쪽만
  right:{xmin:282,xmax:434,ymin:12,ymax:98,lv:'10~20'}, // 깊은 숲: 서쪽 나무 벨트 안쪽만
  farright:{xmin:-76,xmax:434,ymin:132,ymax:246,lv:'30~40'}}; // 용암: 북쪽 검은 나무 벨트 아래쪽만
@@ -2567,9 +2567,10 @@ function spawnHero(d,x,y){
  else{u.state=d.assign==='village'?'wander':(inVillage(x,y)?'toField':'hunt');d.hp=clamp(d.hp,1,u.maxHp);u.hp=d.hp;}
  updateTag(u);dressUnit(u);place(u);heroes.push(u);return u;
 }
+const XP_EVENT=10; // 테스트용 임시 경험치 이벤트 (전직/난이도 테스트 끝나면 1로)
 function gainXp(h,n){
  const d=h.d;if(d.ghost||d.lv>=REBIRTH_LV)return; // 유령은 경험치를 받지 않음 (레벨업 회복으로 되살아나지 않게)
- d.xp+=Math.round(n*(1+bBonus('tavern')*.05)*(1+blessVal('xp')));
+ d.xp+=Math.round(n*XP_EVENT*(1+bBonus('tavern')*.05)*(1+blessVal('xp')));
  let up=false;
  while(d.lv<REBIRTH_LV&&d.xp>=need(d.lv,d.reb)){d.xp-=need(d.lv,d.reb);d.lv++;up=true;}
  if(d.lv>=REBIRTH_LV)d.xp=0;
@@ -3634,7 +3635,7 @@ function slowHud(){
  updateGroundNames();
  const at=['farleft','left','village','right','farright','ruler'][idx];
  $('placeName').textContent=at==='village'?'동물 마을':PLACE[at];
- {const n=Object.keys(BLESS).filter(k=>blessLeft(k)>0).length,t=`마을 Lv.${villageLv()}${n?` · 🌳${n}`:''}`,el=$('placeLv');if(el._t!==t){el._t=t;setRich(el,t);}}
+ {const n=Object.keys(BLESS).filter(k=>blessLeft(k)>0).length,t=`마을 Lv.${villageLv()}${XP_EVENT>1?` · EXP ${XP_EVENT}배`:''}${n?` · 🌳${n}`:''}`,el=$('placeLv');if(el._t!==t){el._t=t;setRich(el,t);}}
  {const t=String(diffTier());if(stage.dataset.tier!==t)stage.dataset.tier=t;}
  [0,1,2,3,4,5].forEach(i=>$('z'+i).classList.toggle('on',i===idx));
  $('charBadge').classList.toggle('show',S.heroes.some(d=>(d.lv>=REBIRTH_LV&&d.reb<REBIRTH_MAX)||canAdvance(d)));
