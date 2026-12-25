@@ -603,7 +603,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .unit .body,.unit img{visibility:visible!important;opacity:1}
 .unit.ghost .body{opacity:.58}
 .statue,.fac{pointer-events:auto}
-#well{z-index:148;position:absolute;left:48.15%;top:41.2%;width:18.5cqw;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;pointer-events:none}
+#well{z-index:138;position:absolute;left:48.35%;top:38.33%; /* 배경 그림 우물 중심(픽셀 940,883)에 밑변 정렬 */width:18.5cqw;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;pointer-events:none}
 #well::before{content:'';position:absolute;left:50%;bottom:-1.2cqw;width:104%;height:7cqw;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(24,30,10,.52) 0 42%,rgba(24,30,10,.24) 62%,transparent 76%)}
 #well img{position:relative;display:block;width:100%;height:auto;image-rendering:pixelated;filter:saturate(.96) contrast(1.02) drop-shadow(0 .7cqw .6cqw rgba(16,24,6,.45))}
 #town .pad{display:none}
@@ -1148,7 +1148,7 @@ const FIELD={farleft:{xmin:-84,xmax:232,ymin:-96,ymax:-18,lv:'50~75'}, // 설원
  right:{xmin:282,xmax:434,ymin:12,ymax:98,lv:'25~50'}, // 깊은 숲: 서쪽 나무 벨트 안쪽만
  farright:{xmin:-76,xmax:434,ymin:132,ymax:246,lv:'75~100'}}; // 용암: 북쪽 검은 나무 벨트 아래쪽만
 /* 이동 불가 오브젝트(맵 그림의 빙하·수정·용암 돌·바위) 타원 [x,y,rx,ry]. 캐릭터·몬스터 모두 올라가지 못함 */
-const BLOCKED=[[170,45,12,5], // 광장 우물: 올라가지 못함
+const BLOCKED=[[171,37,12,5], // 광장 우물(배경 우물 중심): 올라가지 못함
  [-63,-52,16,9],[-4,-55,15,9],[72,-61,34,12],[126,-55,14,9],[164,-73,13,10],[-47,-24,13,8],[23,-24,12,8],
  [40,41,11,8],[-63,41,11,8],[34,89,12,7],[-74,86,12,8],[299,35,12,8],[369,65,13,8],[266,89,11,7],
  [-36,146,20,10],[45,164,22,11],[288,155,22,11],[385,146,20,10],[207,176,20,10],[407,179,18,10],[-47,185,18,9],
