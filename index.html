@@ -4713,13 +4713,13 @@ addEventListener('pointercancel',()=>pressing=false);
 
 /* ---------- 카메라 드래그 & 터치 ---------- */
 // cam: 화면 가운데의 월드 x - 50 (배율 1일 때 왼쪽 끝), camY: 가운데 y(%), zoom: 배율
-const ZOOM_MIN=.5,ZOOM_MAX=2.5; // 넓어진 맵 전체 보기용 축소
+const ZOOM_MIN=.76,ZOOM_MAX=2.5; // 최대 줌아웃은 사용자 스크린샷(2026-12-25) 화면 범위까지만
 let cam=120,camY=40,zoom=1.2,camTarget=null,drag=null,pinch=null;
 const decoItems=[];let cullAt=null; // 장식 컬링용 목록 {el,x,y,s} // 이블헌터식 가까운 카메라가 기본 (전체 보기는 핀치 축소/구역 재탭)
 const TILT=.96; // 이블헌터식 기울어진 카메라: 땅 세로 압축, 캐릭터·건물은 역보정으로 바로 세움
 const touches=new Map();
 // 배율에 맞춰 월드 밖이 보이지 않게 제한
-const camFit=(x,y,z)=>({x:clamp(x,50/z-140,400-50/z),y:clamp(y,-100+50/z,260-50/z),z}); // 월드 x -90~450
+const camFit=(x,y,z)=>{z=clamp(z,ZOOM_MIN,ZOOM_MAX);return{x:clamp(x,50/z-140,400-50/z),y:clamp(y,-100+50/z,260-50/z),z};}; // 월드 x -90~450 · 모든 카메라 이동에 줌 범위 적용
 function setCam(x,y,z){const c=camFit(x,y,z);cam=c.x;camY=c.y;zoom=c.z;applyCam();}
 let stageW=0,stageH=0;
 function measureStage(){stageW=stage.clientWidth;stageH=stage.clientHeight;}
@@ -4747,7 +4747,7 @@ function goCam(x,y=camY,z=zoom){camTarget=camFit(x,y,z);}
 // 구역 이동(중심 좌표): 배율은 유지, 이미 그 구역 가운데면 한 번 더 눌러 원래 크기로
 function goZone(x,y){
  const here=Math.abs(cam+50-x)<2&&Math.abs(camY-y)<2&&!camTarget;
- goCam(x-50,y,here?.55:Math.max(zoom,1.28)); // 구역 이동 시 가까운 배율 유지, 같은 구역 재탭만 전체 보기
+ goCam(x-50,y,here?ZOOM_MIN:Math.max(zoom,1.28)); // 구역 이동 시 가까운 배율 유지, 같은 구역 재탭만 전체 보기
 }
 // 화면 좌표(가운데 기준 비율) ↔ 월드 좌표
 function screenPos(e){const r=stage.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width-.5,y:(e.clientY-r.top)/r.height-.5};}
@@ -5042,7 +5042,7 @@ function editTap(e){
 }
 function startEdit(){
  closeSheet();edit={layout:{...S.layout},sel:null};stage.classList.add('editing');
- goCam(120,48,.56);drawLayout(edit.layout);editMsg(); // 넓어진 마을 전체가 보이게
+ goCam(120,48,ZOOM_MIN);drawLayout(edit.layout);editMsg(); // 넓어진 마을 전체가 보이게
 }
 function endEdit(commit){
  if(!edit)return;
