@@ -1545,24 +1545,26 @@ function tickBuffs(h,dt){
   if(h.buffs[k].t<=0){delete h.buffs[k];if(k==='vigor'){h.maxHp=heroMaxHp(h);h.hp=Math.min(h.hp,h.maxHp);}}}
 }
 
-/* ---------- 건물 연계 재료: 이용할 때 1개(낮은 등급부터) 쓰고 작은 보너스 ---------- */
+/* ---------- 건물 연계 재료: 헌터 자기 가방에 남은 재료(매입을 끈 것만) 1개를 쓰고 작은 보너스.
+   재료 상점에서 사들인 마을 재고(S.items)는 촌장 것이라 헌터가 절대 쓰지 않는다 ---------- */
 const FAC_LINK={
  food:[['fruit','herb','liquid'],'식사 때 기분 +10'],
  inn:[['cloth','wood'],'숙박 후 90초간 에너지 소모 절반'],
- hospital:[['herb','liquid'],'치료 시간 40% 단축'],
+ hospital:[['herb','liquid'],'치료 시간 25% 단축'],
  tavern:[['fruit','liquid'],'경험치 조금 추가'],
  training:[['bone','powder'],'마을 일을 마치고 사냥터로 나갈 때 경험치 조금 추가'],
  board:[['cloth','powder'],'의뢰 보상 골드 +20%'],
  arena:[['horn','bone'],'대전 보상 골드 +10%'],
- spring:[['liquid','essence'],'부활 대기 40% 단축'],
+ spring:[['liquid','essence'],'부활 대기 25% 단축'],
  weapon:[['ore','mineral'],'장비 구매 때 기분 +10'],
  forge:[['ore','mineral','leather'],'강화 비용 10% 할인'],
- trade:[Object.keys(MAT_CATS),'헌터 판매액 +5%'],
  potion:[['herb','liquid','fruit'],'포션 값 10% 할인']};
 const linkStock=cat=>MAT_CATS[cat].list.reduce((a,_,t)=>a+(S.items[matId(cat,t)]||0),0);
-function useLink(k){
- if(!FAC_LINK[k])return false;
- for(let t=0;t<8;t++)for(const c of FAC_LINK[k][0]){const id=matId(c,t);if(S.items[id]>0){S.items[id]--;return true;}}
+function useLink(k,h){
+ if(!FAC_LINK[k]||!h||!h.d)return false;
+ const bag=h.d.bag||[];
+ for(let t=0;t<8;t++)for(const c of FAC_LINK[k][0]){const id=matId(c,t),i=bag.indexOf(id);
+  if(i>=0&&!canSell(id)){bag.splice(i,1);h.d.loot=bag.length;return true;}}
  return false;
 }
 
@@ -1863,9 +1865,9 @@ const need=(lv,reb)=>Math.round(18*Math.pow(lv,1.4)*REB_XP_MUL[clamp(reb||0,0,4)
 const feeOf=key=>Math.round(FEES[key]*(1+(S.b[key]-1)*.35)*rewardMul());
 const tradeGross=d=>d.loot?Math.round(d.lootV*sellCount(d)/d.loot*(1+bBonus('trade')*.12)):0; // 팔 수 있는 몫만
 const forgeCost=d=>Math.round(60*Math.pow(1.3,d.gear));
-// 보유한 가장 높은 등급 강화석 (없으면 null)
-const bestStone=()=>STONE_IDS.filter(id=>S.items[id]>0).sort((a,b)=>stoneRank(b)-stoneRank(a))[0]||null;
-const forgePrice=d=>{const s=bestStone();return Math.round(forgeCost(d)*(s?1-stoneOff(stoneRank(s)):1));};
+// 헌터 가방에 남은(매입을 끈) 가장 높은 등급 강화석 (없으면 null). 마을 창고 강화석은 촌장 것이라 쓰지 않음
+const bestStone=d=>((d&&d.bag)||[]).filter(id=>STONE_IDS.includes(id)&&!canSell(id)).sort((a,b)=>stoneRank(b)-stoneRank(a))[0]||null;
+const forgePrice=d=>{const s=bestStone(d);return Math.round(forgeCost(d)*(s?1-stoneOff(stoneRank(s)):1));};
 // 사냥 목표 보상: 증가폭이 점점 줄고, 난이도 배율도 최대 3배 (상한 1,200)
 const questReward=()=>Math.round((100+300*(1-Math.pow(.85,S.quest.done)))*rewardMul()*(1+bBonus('board')*.1));
 const eliteReward=()=>Math.round((300+500*(1-Math.pow(.85,S.quest2.done)))*rewardMul()*(1+bBonus('board')*.1));
@@ -2965,14 +2967,25 @@ function killEnemy(h,e){
   for(const o of e.hitters)if(o!==h&&heroes.includes(o)&&o.state==='hunt'&&o.d.assign===e.side)gainXp(o,xp*.6);
   e.respawn=rnd(2,4.5);
  }
- // 실제 아이템이 헌터 가방(50칸)에 들어가고, 가방이 차면 더 쌓이지 않음 (가치도 마찬가지)
+ // 전리품 기부: 처치마다 30% 확률로 입수 아이템의 40%가 촌장 인벤토리(마을 재고)에 바로 기부됨.
+ // 개수가 적을 때도 비율이 맞도록 소수점은 확률로 올림 (예: 1개면 40% 확률로 1개 기부)
  if(!Array.isArray(d.bag))d.bag=[];
- const cap=bagCap(S.b.trade),space=Math.max(0,cap-d.bag.length),added=Math.min(n,space);
- // lootOf: 네임드 이상은 특별 재료·증표·정수를 앞에서부터 확정. 등록된 ID만 가방에 넣음
- d.bag.push(...lootOf(e,n).filter(id=>Object.hasOwn(ITEMS,id)).slice(0,added));
+ const drops=lootOf(e,n).filter(id=>Object.hasOwn(ITEMS,id));
+ let donated=[];
+ if(drops.length&&Math.random()<.3){
+  const exact=drops.length*.4;
+  let dc=Math.floor(exact)+(Math.random()<exact%1?1:0);
+  dc=Math.min(dc,drops.length);
+  for(let i=0;i<dc;i++)donated.push(drops.splice(Math.random()*drops.length|0,1)[0]);
+  for(const id of donated)S.items[id]=(S.items[id]||0)+1;
+  S.stats.donate=(S.stats.donate||0)+donated.length;
+ }
+ // 나머지는 헌터 가방(50칸)에 들어가고, 가방이 차면 더 쌓이지 않음 (가치도 마찬가지)
+ const cap=bagCap(S.b.trade),space=Math.max(0,cap-d.bag.length),added=Math.min(drops.length,space);
+ d.bag.push(...drops.slice(0,added));
  d.loot=d.bag.length;
  d.lootV+=Math.round((8+e.baseLv*5)*rm*added);
- if(added<n)bubble(h,'가방이 가득 찼어',2.2);
+ if(added<drops.length)bubble(h,'가방이 가득 찼어',2.2);
  progressJobs(h,e);
  const q=S.quest;
  if(q.n>=q.goal){
@@ -3241,7 +3254,7 @@ function acceptBoardQuest(h){
  const side=SIDES.includes(d.assign)?d.assign:'left',l=S.b.board,r=Math.random();
  const kind=isProtected(d)?'hunt':l>=3&&r<.12?'boss':l>=2&&r<.35?'named':'hunt';
  const need=kind==='hunt'?4+l:1;
- const reward=Math.round(JOB_BASE[side]*(kind==='boss'?6:kind==='named'?3:1)*(1+bBonus('board')*.1)*Math.min(2,rewardMul())*(useLink('board')?1.2:1));
+ const reward=Math.round(JOB_BASE[side]*(kind==='boss'?6:kind==='named'?3:1)*(1+bBonus('board')*.1)*Math.min(2,rewardMul())*(useLink('board',h)?1.2:1));
  d.job={kind,side,need,prog:0,reward,gems:kind==='boss'?5:kind==='named'?3:1};
  bubble(h,'의뢰 수령!',2.6);
  return true;
@@ -3302,7 +3315,7 @@ function useFacility(h,key){
   const bag=d.bag||[],sold=bag.filter(canSell);
   if(!sold.length){bubble(h,'팔 게 없네');return;}
   const gross=tradeGross(d),cut=Math.floor(gross*TRADE_FEE),share=sold.length/bag.length;
-  d.purse+=gross-cut+(useLink('trade')?Math.floor(gross*.05):0);
+  d.purse+=gross-cut;
   for(const id of sold)S.items[id]=(S.items[id]||0)+1; // 판 재료는 마을 재고(제작 재료)로
   d.lootV=Math.round(d.lootV*(1-share));d.bag=bag.filter(id=>!canSell(id));d.loot=d.bag.length;
   if(!d.loot)d.lootV=0;
@@ -3314,32 +3327,32 @@ function useFacility(h,key){
   if(!picks.length){bubble(h,'구경 잘 했다');return;}
   for(const [k,v,price] of picks){S.shopStock[k][stockKey(v)]--;d.purse-=price;d.equip[k]=v;addGold(price,h);}
   const old=h.maxHp;h.maxHp=heroMaxHp(h);h.hp=Math.min(h.maxHp,h.hp+Math.max(0,h.maxHp-old));
-  if(useLink('weapon'))d.mood=clamp(d.mood+10,0,100);
+  if(useLink('weapon',h))d.mood=clamp(d.mood+10,0,100);
   bubble(h,`${picks.map(([k,v])=>gearName(k,v)).join(', ')} 구매!`,3);ring(h.x,h.y-4,'#ffd75e',18);
   return;
  }
  if(key==='potion'){
   const picks=wantPotions(d,d.purse);
   if(!picks.length){bubble(h,'구경 잘 했다');return;}
-  const off=useLink('potion')?.9:1;
+  const off=useLink('potion',h)?.9:1;
   for(const [id,price] of picks){const p=Math.round(price*off);S.potionStock[id]--;d.purse-=p;d.potions.push(id);addGold(p,h);}
   bubble(h,`포션 ${picks.length}개 구매!`,2.6);ring(h.x,h.y-4,'#ff9df0',18);
   return;
  }
  if(key==='forge'){
-  const stone=bestStone(),base=forgePrice(d);
-  if(d.gear<S.b.forge*3&&d.purse>=base){const cost=Math.round(base*(useLink('forge')?.9:1));
-   d.purse-=cost;if(stone)S.items[stone]--;d.gear++;addGold(cost,h);h.maxHp=heroMaxHp(h);bubble(h,`장비 +${d.gear}! ${stone?` ${ITEMS[stone][0]}${ITEMS[stone][1]} 사용`:''}`);ring(h.x,h.y-4,'#ffb05a',16);}
+  const stone=bestStone(d),base=forgePrice(d);
+  if(d.gear<S.b.forge*3&&d.purse>=base){const cost=Math.round(base*(useLink('forge',h)?.9:1));
+   d.purse-=cost;if(stone){const bi=(d.bag||[]).indexOf(stone);if(bi>=0)d.bag.splice(bi,1);d.loot=(d.bag||[]).length;}d.gear++;addGold(cost,h);h.maxHp=heroMaxHp(h);bubble(h,`장비 +${d.gear}! ${stone?` ${ITEMS[stone][0]}${ITEMS[stone][1]} 사용`:''}`);ring(h.x,h.y-4,'#ffb05a',16);}
   else bubble(h,'장비 손질 끝!');
   return;
  }
  if(key==='board'){acceptBoardQuest(h);return;}
  const paid=Math.max(0,Math.min(d.purse,feeOf(key)));
  d.purse-=paid;if(paid>0)addGold(paid,h);
- if(key==='food'){d.sat=100;if(useLink('food'))d.mood=clamp(d.mood+10,0,100);bubble(h,'맛있다!');}
+ if(key==='food'){d.sat=100;if(useLink('food',h))d.mood=clamp(d.mood+10,0,100);bubble(h,'맛있다!');}
  else if(key==='hospital'){h.maxHp=heroMaxHp(h);h.hp=h.maxHp;bubble(h,'다 나았다!');}
- else if(key==='inn'){d.sta=100;h.hp=Math.min(h.maxHp,h.hp+h.maxHp*.2);if(useLink('inn'))h.restT=90;bubble(h,'푹 잤다');}
- else{d.mood=100;if(useLink('tavern'))gainXp(h,10+d.lv*2);bubble(h,'신난다!');}
+ else if(key==='inn'){d.sta=100;h.hp=Math.min(h.maxHp,h.hp+h.maxHp*.2);if(useLink('inn',h))h.restT=90;bubble(h,'푹 잤다');}
+ else{d.mood=100;if(useLink('tavern',h))gainXp(h,10+d.lv*2);bubble(h,'신난다!');}
 }
 // 마을 대기 헌터의 자율 생활: 전리품 판매, 식사, 치료, 주점
 function villageNeeds(h){
@@ -3369,7 +3382,7 @@ function updateHero(h,dt){
  if(h.state==='ghost'){ // 유령: 배고픔·피곤함 없이 부활의 샘으로 둥실 떠감 (출입문·길 동선은 travel이 처리)
   const spot=built('spring')?FAC.spring:FAC.hall; // 샘이 없으면 마을회관에서 느리게 부활
   const tx=spot.x+h.lane*.8,ty=spot.y+(h.uid%3)*.25; // 현재 배치된 건물 앞으로, 여럿이 겹치지 않게
-  if(travel(h,tx,ty,dt,walk*1.55,built('spring')?'spring':'hall')){h.state='revive';h.wait=built('spring')?reviveSec()*(useLink('spring')?.75:1):9;h.fxT=0;setWalk(h,false);
+  if(travel(h,tx,ty,dt,walk*1.55,built('spring')?'spring':'hall')){h.state='revive';h.wait=built('spring')?reviveSec()*(useLink('spring',h)?.75:1):9;h.fxT=0;setWalk(h,false);
    bubble(h,'회복 중',h.wait);ring(h.x,h.y-3,'#8fd8ff',30);}
   return;
  }
@@ -3454,7 +3467,7 @@ function updateHero(h,dt){
   if(travel(h,f.x+off,f.y+(h.uid%3)*.25,dt,walk*1.5,h.queue[0])){const k=h.queue[0];h.state='facility';
    const ahead=heroes.filter(o=>o!==h&&o.state==='facility'&&o.queue[0]===k).length; // 건물 앞 줄: 겹치지 않게 나눠 섬
    h.x+=(ahead%3-1)*4.5;h.y+=Math.floor(ahead/3)*2;
-   h.wait=facTime(S.b[k],k)/(1+blessVal('life'));if(k==='hospital'&&useLink(k))h.wait*=.75;
+   h.wait=facTime(S.b[k],k)/(1+blessVal('life'));if(k==='hospital'&&useLink(k,h))h.wait*=.75;
    const miss=k==='hall'?['food','hospital','inn','tavern'].find(x=>!built(x)):null;
    bubble(h,miss?FAC[miss].name+'이 없어서 회관에서 쉬는 중':BUSY[k],h.wait);}
  }else if(h.state==='facility'){
@@ -3463,7 +3476,7 @@ function updateHero(h,dt){
    useFacility(h,h.queue.shift());
    if(h.queue.length)h.state='return';
    else if(d.assign==='village'){h.state='wander';h.wait=1;}
-   else{h.state='toField';h.tx=h.x;if(built('training')&&useLink('training'))gainXp(h,10+d.lv*2);after(.8,()=>bubble(h,'다시 사냥 가자!'));}
+   else{h.state='toField';h.tx=h.x;if(built('training')&&useLink('training',h))gainXp(h,10+d.lv*2);after(.8,()=>bubble(h,'다시 사냥 가자!'));}
   }
  }else{ // 마을 대기
   d.sta=clamp(d.sta+dt*.8,0,100);h.hp=Math.min(h.maxHp,h.hp+dt*h.maxHp*.02);
@@ -3894,7 +3907,7 @@ function shelfHTML(k){
  while(list.length<4||list.length%4)list.push(['·','빈 칸','']);
  return (k==='weapon'?`<div class="gearshow"><img src="${bldArt('weapon','armor-shop')?.url||PX+'buildings/armor.png'}" alt="방어구 진열" onerror="this.remove()"><img src="${bldArt('weapon','accessory-shop')?.url||PX+'buildings/accessory.png'}" alt="장신구 진열" onerror="this.remove()"></div>`:'')+`<div class="npc"><i>${ic}</i><div>${name}</div></div><div class="shelf">${list.map(([i,n,q,file,id])=>`<div class="${q==='0개'||n==='빈 칸'?'none':''}" title="${n}">${file?(id?`<button class="ibtn" data-act="itemInfo" data-arg="${id}"><img class="iico" src="assets-pixel/items/${file}.png" alt=""></button>`:`<img class="iico" src="assets-pixel/items/${file}.png" alt="">`):`<b>${i}</b>`}<br>${n}<br>${q||'&nbsp;'}</div>`).join('')}</div>`;
 }
-const linkLine=k=>FAC_LINK[k]?`<div class="sub" style="margin-top:2cqw">🔗 ${FAC_LINK[k][0].length>5?'재료':FAC_LINK[k][0].map(c=>MAT_CATS[c].name).join('·')} 1개 → ${FAC_LINK[k][1]}</div>`:'';
+const linkLine=k=>FAC_LINK[k]?`<div class="sub" style="margin-top:2cqw">🔗 헌터 가방의 ${FAC_LINK[k][0].map(c=>MAT_CATS[c].name).join('·')} 1개(매입 끈 것만) → ${FAC_LINK[k][1]}</div>`:'';
 let heroTab='stat',previewSkin=null,hideSkin=false,sheetMode=null,sheetArg=null,sheetHtml='',confirmKey=null,confirmTimer=null,pressing=false,offlineInfo=null,lastSavedAt=0;
 // 확인 상태(작별·초기화 등)는 4초 뒤 자동 해제돼 오탭으로 이어지지 않음
 function setConfirm(k){confirmKey=k;clearTimeout(confirmTimer);
@@ -3988,7 +4001,7 @@ const TAB_BODY={
   return `<div class="btns advtiers">${tierBtns}</div><div class="advgrid t${advTierSel}">${cards}</div>${detail}`;
  },
  enhance(h){
-  const d=h.d,max=S.b.forge*3,stone=bestStone(),stones=STONE_IDS.reduce((a,id)=>a+(S.items[id]||0),0);
+  const d=h.d,max=S.b.forge*3,stone=bestStone(d),stones=(d.bag||[]).filter(id=>STONE_IDS.includes(id)&&!canSell(id)).length;
   const tr=d.transcend||0,ts=S.items.tstone||0;
   const transcend=`<div class="skillrow"><div class="ic">✴️</div><div class="bd">초월 ${tr}/20단계<small>1단계마다 공격력·최대 체력 +3% · 지금 +${tr*3}% · 보유 초월석 ${ts}개</small></div>${btn(tr>=20?'MAX':'초월하기','transcend',h.uid,tr<20&&ts>0?'gold':'off')}</div>`
    +`<div>✴️ 초월석으로 능력치 색 올리기 <small>1개마다 한 단계 · 색상 점수 ${statPoints(d)}/40점${d.grade<5?` · ${GRADES[d.grade+1].name}까지 ${Math.max(0,GRADE_STAT_NEED[d.grade+1]-statPoints(d))}점`:' · 최고 등급'}</small></div>`
@@ -4001,7 +4014,7 @@ const TAB_BODY={
    +row(wIcon,`무기 · ${gn('weapon',wName)}`,`+${d.gear} / +${max}${d.gear?` · 공격력 +${d.gear*6}%`:' · 강화 보너스 없음'}`,`+${d.gear}`)
    +row(aIcon,`방어구 · ${gn('armor',aName)}`,`+${d.gear} / +${max}${d.gear?` · 최대 체력 +${d.gear*3}%`:' · 강화 보너스 없음'}`,`+${d.gear}`)
    +row('⚒️','대장간 강화',`무기와 방어구가 함께 강화돼요${d.gear<max?` · 다음 ${fmt(forgePrice(d))} G`:''}`,`+${d.gear}`)
-   +row('🔶','강화석 (마을 창고)',stone?`다음 강화에 ${ITEMS[stone][1]} 사용 · ${Math.round(stoneOff(stoneRank(stone))*100)}% 할인`:'없으면 전액 · 등급이 높을수록 20~70% 할인',`${stones}개`)
+   +row('🔶','강화석 (헌터 가방)',stone?`다음 강화에 ${ITEMS[stone][1]} 사용 · ${Math.round(stoneOff(stoneRank(stone))*100)}% 할인`:'가방에 매입 끈 강화석이 없으면 전액 · 마을 창고 강화석은 안 써요',`${stones}개`)
    +row('✨','능력 강화',`환생 ${Math.min(d.reb,REBIRTH_MAX)}/${REBIRTH_MAX}회${d.reb?` · 능력치 +${d.reb*35}%`:''}`,`♻${d.reb}`)
    +row('🌿','스킬 강화',`습득 ${Math.min(d.reb,REBIRTH_MAX)}/5`,`${Math.min(d.reb,REBIRTH_MAX)}/5`);
  },
@@ -4191,7 +4204,7 @@ function finishArenaBattle(){
  const a=arenaState();
  a.rating=Math.max(100,a.rating+b.delta);
  if(b.win){a.wins++;a.streak++;b.team.forEach(h=>gainXp(h,25+h.d.lv));}else{a.losses++;a.streak=0;}
- if(b.win&&useLink('arena'))b.reward.gold=Math.round(b.reward.gold*1.1);
+ if(b.win&&useLink('arena',b.team&&b.team[0]))b.reward.gold=Math.round(b.reward.gold*1.1);
  addGold(b.reward.gold);if(b.reward.gems)S.gems+=b.reward.gems;
  if(b.reward.tstone){S.items.tstone=(S.items.tstone||0)+b.reward.tstone;toast(`초월석 ${b.reward.tstone}개 획득`,true);}
  arenaOpponents=null;hud();save();
@@ -4534,7 +4547,7 @@ const PANELS={
    <p>등급별 색 구성이에요: NORMAL은 보통·좋음 위주, RARE는 우수 위주에 전설 1개라 UNIQUE 바로 직전 수준, UNIQUE는 전설 3~4개, EPIC은 신화 1개에 전설 여럿, LEGEND는 신화 1개에 나머지가 거의 전설, GOD는 거의 다 신화(빨강)예요. 색상 점수(보통0·좋음1·우수2·전설3·신화4, 최대 40점)가 RARE 13점, UNIQUE 20점, EPIC 25점, LEGEND 29점, GOD 34점에 닿으면 등급이 올라요. 지금 있는 캐릭터에도 이 기준이 반영되고, 등급은 내려가지 않아요.</p>
    <p>장비 등급도 캐릭터 등급과 같은 NORMAL · RARE · UNIQUE · EPIC · LEGEND · GOD 체계예요. 헌터는 자기 등급과 맞는 장비만 장비 상점에서 사요. 등급이 오르면 새 등급 장비를 다시 맞춰 사요.</p>
    <p>스킬은 마나를 써요(기본 ${MANA_COST.base}, 환생 액티브 ${MANA_COST.active}, 궁극기 ${MANA_COST.ultimate}). 마나는 시간이 지나면 차고, 부족하면 스킬을 기다려요. 포션 상점의 마나 포션으로도 채워요. 지능은 햄스터의 스킬 피해와 마나량을 늘리고, 곰은 체력이 60% 아래로 낮을수록 더 강해져요.</p>`)
-  +sec('✴️ 강화석과 초월석',`<p>강화석은 장비 강화용이에요. 몬스터가 지금 난이도 등급의 강화석(낡은~태초 8종)을 떨어뜨리고, 네임드·보스·지배자는 더 자주, 더 많이 줘요. 대장간 강화 때 가장 높은 등급부터 써서 비용을 20%~70% 깎아요. 없으면 전액이에요. 재료 상점에서 매입을 켜고 끌 수 있어요(기본 켜짐). 예전 '강화석'은 '강화석' 등급으로 쳐요.</p>
+  +sec('✴️ 강화석과 초월석',`<p>강화석은 장비 강화용이에요. 몬스터가 지금 난이도 등급의 강화석(낡은~태초 8종)을 떨어뜨리고, 네임드·보스·지배자는 더 자주, 더 많이 줘요. 대장간 강화 때는 헌터 가방에 남은(매입을 끈) 가장 높은 등급 강화석을 써서 비용을 20%~70% 깎아요. 없으면 전액이에요. 재료 상점에서 매입해 마을 창고에 쌓인 강화석은 촌장 것이라 헌터가 쓰지 않아요. 매입은 재료 상점에서 켜고 끌 수 있어요(기본 켜짐). 예전 '강화석'은 '강화석' 등급으로 쳐요.</p>
    <p>초월석은 헌터 능력치 강화용이에요. 몬스터는 떨어뜨리지 않고, 상점 초월석 팩(3,300원·임시 결제), 아레나 승리, 일일 목표(세 번째)·업적 보상, 원정에서 얻어요. 스테이터스 창 강화 탭에서 1개씩 써서 초월해요. 1단계마다 공격력·최대 체력 +3%, 최대 20단계예요.</p>
    <p>초월석 1개로 능력치 하나의 색을 한 단계 올릴 수도 있어요(보통→좋음→우수→전설→신화). 올린 능력치는 다음 단계 최소값이 되고, 색상 점수가 기준을 채우면 캐릭터 등급도 바로 올라요.</p>`)
   +sec('⚔️ 사냥터와 적',`<div class="helpimgs"><figure style="flex:1"><img class="bgimg" src="assets-v2/hunt-bg.webp" alt="사냥터"></figure></div>
@@ -4542,9 +4555,9 @@ const PANELS={
    <p>사냥터는 숲(Lv.1~25) · 깊은 숲(Lv.25~50) · 설원(Lv.50~75) · 용암(Lv.75~100) 네 곳이에요. 몬스터는 배정된 헌터 수준에 맞춰 등장해요. 권장 레벨보다 낮은 헌터를 보내면 위험해요. 사냥터마다 작은 동상이 하나씩 있어요. 동상을 누르면 그 사냥터 몬스터 수가 쉬움 5마리 → 보통 9마리 → 어려움 14마리 순으로 바뀌고, 어려움에서 쉬움으로 내려오면 30초 동안 다시 바꿀 수 없어요. 난이도는 🗺️ 메뉴의 ⚔️ 버튼에서 쉬움·보통·어려움·매우 어려움·극한·헬1·헬2·헬3 각 10단계, 모두 80단계 중에 골라요. 새 등급은 환생한 헌터 수와 모든 건물의 최소 레벨 조건을 채우면 열리고, 한 번 열린 등급은 다시 잠기지 않아요. 난이도는 자동으로 오르지 않으니 직접 올려주세요. 단계가 오를수록 적 체력·공격과 보상이 올라요. 등급이 오르면 사냥터 이름과 몬스터·필드 보스도 모두 더 강한 것으로 바뀌어요.</p>
    <p>난이도 등급이 오르면 몬스터의 종 자체가 더 강한 동물로 바뀌어요(네임드·보스는 같은 그림을 더 크게, 오라를 둘러 구분해요). ${DIFF.map((n,i)=>`${n}: ${TIER_BEASTS[i].map(b=>b[1]).join('·')}`).join(' / ')}.</p>
    <p>가끔 이름이 붙은 네임드 몬스터가 랜덤하게 나타나고, 사냥터마다 필드 보스가 주기적으로 출현해요. 네임드 이상은 스킬을 써요 — 늑대 계열 루나 하울, 여우 계열 팬텀 미러, 뱀 계열 베놈 스핏, 멧돼지 계열 어스 차지. 시전 예고가 뜰 때 기절시키면 스킬이 중단돼요. 보스는 체력이 30% 이하가 되면 광폭화해요.</p>
-   <p>보상은 골드와 함께 재료·강화템이 나와요. 일반 몬스터 1~3개, 네임드 4~6개, 보스 7~10개이고, 실제 아이템이 막타 헌터의 가방(50칸)에 들어가요. 가방이 차면 더 쌓이지 않으니 재료 상점에 들러 팔아야 해요. 지금 난이도 등급의 가죽과 정수도 나오고, 네임드·보스·지배자는 정수를 꼭 줘요. 보석은 일반 몬스터가 주지 않고 네임드 3개, 보스 6개, 지배자 12개를 줘요.</p>`)
+   <p>보상은 골드와 함께 재료·강화템이 나와요. 일반 몬스터 1~3개, 네임드 4~6개, 보스 7~10개이고, 실제 아이템이 막타 헌터의 가방(50칸)에 들어가요. 처치할 때마다 30% 확률로 입수 아이템의 40%가 촌장 인벤토리(마을 재고)에 바로 기부돼요. 나머지는 가방에 들어가고, 가방이 차면 더 쌓이지 않으니 재료 상점에 들러 팔아야 해요. 지금 난이도 등급의 가죽과 정수도 나오고, 네임드·보스·지배자는 정수를 꼭 줘요. 보석은 일반 몬스터가 주지 않고 네임드 3개, 보스 6개, 지배자 12개를 줘요.</p>`)
   +sec('🎒 아이템 습득 가이드',`
-   <p><b>기본 규칙</b> — 아이템 이름의 등급은 지금 난이도 등급을 따라요. 쉬움에서 잡으면 쉬움 재료, 헬1에서 잡으면 헬1 재료가 나와요. 한 번 잡을 때 일반 1~3개, 네임드 4~6개, 필드 보스 7~10개, 지배자 11~15개가 막타 헌터 가방(50칸)에 들어가요. 가방이 차면 더 안 쌓이니 재료 상점에 들러 파세요. 매입을 켠 재료만 마을 재고로 쌓이고, 끈 재료는 가방에 남아요.</p>
+   <p><b>기본 규칙</b> — 아이템 이름의 등급은 지금 난이도 등급을 따라요. 쉬움에서 잡으면 쉬움 재료, 헬1에서 잡으면 헬1 재료가 나와요. 한 번 잡을 때 일반 1~3개, 네임드 4~6개, 필드 보스 7~10개, 지배자 11~15개가 막타 헌터 가방(50칸)에 들어가요. 가방이 차면 더 안 쌓이니 재료 상점에 들러 파세요. 매입을 켠 재료만 마을 재고로 쌓이고, 끈 재료는 가방에 남아요. 또 처치할 때마다 30% 확률로 입수 아이템의 40%가 촌장 인벤토리에 바로 기부돼요(매입 지정과 무관해요).</p>
    <div class="guide"><b>사냥터별로 잘 나오는 재료</b>
    ${[['left','숲'],['right','깊은 숲'],['farleft','설원'],['farright','용암']].map(([side,label])=>`<p>${label}(${PLACE[side]}): ${MAP_CATS[side].map(c=>MAT_CATS[c].icon+' '+MAT_CATS[c].name).join(' · ')}</p>`).join('')}
    <p>지배자 사냥터: 지배자 전용 보상(아래) + 무작위 사냥터 재료</p></div>
@@ -4583,8 +4596,8 @@ const PANELS={
   +sec('📋 게시판 의뢰',`<p>사냥 목표와 의뢰 현황은 🗺️ 메뉴의 📋 퀘스트에서 볼 수 있어요. 헌터가 마을에 돌아오면 게시판에 들러 의뢰를 알아서 가져가요. 게시판 레벨이 오르면 네임드·보스 토벌 의뢰도 섞여 나오고 보상도 늘어요. 완료하면 보상 골드는 헌터 지갑에, 보석은 마을에 지급돼요. 다른 사냥터로 재배치하면 기존 의뢰는 반납해요.</p>`)
   +sec('🧳 새로 온 동료',`<p>자연 방문이나 초대로 온 동료는 🧳 아이콘의 새 동료 창에 최대 10명까지 모여요(상점이나 광장의 동료를 눌러도 열려요). 동료마다 영입하거나 보낼 수 있어요. 대기열에 자리가 있으면 플레이 시간 1시간마다 한 명이 자연 방문해 12시간 뒤 떠나고, 초대한 동료는 기다려요. 10명이 찬 상태에서 새 동료가 오면 가장 오래된 자연 방문 동료(없으면 가장 오래된 초대 동료)가 떠나요.</p>`)
   +sec('⚒ 제작과 장비 상점',`<p>① 재료 상점에서 재료별 매입을 켜면 헌터가 귀환해 그 재료를 팔고, 재료는 마을 재고에 쌓여요(기본은 모두 켜짐). ② 대장간에서 등급과 무기·방어구·장신구를 골라 직접 제작해요. 필요한 재료는 장비마다 달라 제작 창에 표시되고, 등급 순서를 t(쉬움=0)라 하면 대장간 Lv.2t+1이 필요해요. 헬 등급은 특별 재료로 특수 장비도 만들 수 있어요. ③ 완성품은 장비 상점에 진열되고, 마을에 온 헌터가 지갑 골드가 충분하면 더 좋은 장비를 사서 장착해요. 판매 대금은 마을 골드가 돼요.</p>`)
-  +sec('🏘️ 건물',`<p>건물 창에는 핵심 수치만 보여요. 식당·여관·병원·주점·부활의 샘은 헌터가 몇 초 머물며 이용하고, 레벨이 오르면 시간이 조금씩 줄어요. 재료 상점은 매입을 켠 재료만 헌터가 팔 수 있고(끈 재료는 가방에 남아요), 사들인 재료는 대장간 제작에 써요. 창고 재료를 팔면 제작에 쓸 수 없어요. 대장간에서 만든 장비는 장비 상점에 진열되고 헌터가 지갑 골드로 사서 장착해요. 포션은 귀환한 헌터가 사서 필요할 때 마셔요. 아이템 그림을 누르면 이름·효과·가격이 나와요. 건물은 재료를 1개 쓰면 작은 연계 보너스를 주고, 없으면 기본으로 이용해요.</p>`)
-  +sec('🏘️ 건물 목록',`<p>건설 순서와 비용: ${BUILD_ORDER.map(([k,c])=>`${FAC[k].name} ${fmt(c)}`).join(' → ')}. 앞 건물을 지어야 다음이 열려요. 건물 창에는 담당 주민과 진열 선반이 보여요. 마을회관에서는 골드로 마을 전체 축복(공격력·경험치·골드·드롭·생활 속도)을 사요. 건물은 재료를 1개 쓰면 작은 연계 보너스를 줘요. 난이도 조건의 '모든 건물'은 ${Object.keys(FAC).length}채 전부이고, 아직 안 지은 건물은 Lv.0으로 쳐요.</p><p>건물을 누르면 그 건물 전용 창이 열리고, 판매·이용 정보와 업그레이드만 보여요. 재료 상점(전리품 시세·재료 매입 지정·재료 판매), 식당(배고픔 회복), 병원(치료), 여관(에너지 회복), 주점(기분·경험치), 장비 상점(장비 진열·공격력), 대장간(장비 강화·제작), 부활의 샘(부활 대기 단축), 게시판(의뢰), 훈련장(스킬 쿨타임), 아레나(봇 연습 대전)가 있어요. 헌터 정원은 마을 레벨이 오르면 늘어나요.</p>
+  +sec('🏘️ 건물',`<p>건물 창에는 핵심 수치만 보여요. 식당·여관·병원·주점·부활의 샘은 헌터가 몇 초 머물며 이용하고, 레벨이 오르면 시간이 조금씩 줄어요. 재료 상점은 매입을 켠 재료만 헌터가 팔 수 있고(끈 재료는 가방에 남아요), 사들인 재료는 대장간 제작에 써요. 창고 재료를 팔면 제작에 쓸 수 없어요. 대장간에서 만든 장비는 장비 상점에 진열되고 헌터가 지갑 골드로 사서 장착해요. 포션은 귀환한 헌터가 사서 필요할 때 마셔요. 아이템 그림을 누르면 이름·효과·가격이 나와요. 건물 연계 보너스는 헌터가 자기 가방에 남은 재료(매입을 끈 것) 1개를 쓸 때만 붙고, 없으면 기본으로 이용해요. 재료 상점에서 사들인 마을 재고는 촌장 것이라 헌터가 쓰지 않아요.</p>`)
+  +sec('🏘️ 건물 목록',`<p>건설 순서와 비용: ${BUILD_ORDER.map(([k,c])=>`${FAC[k].name} ${fmt(c)}`).join(' → ')}. 앞 건물을 지어야 다음이 열려요. 건물 창에는 담당 주민과 진열 선반이 보여요. 마을회관에서는 골드로 마을 전체 축복(공격력·경험치·골드·드롭·생활 속도)을 사요. 건물 연계 보너스는 헌터 가방에 남은 재료(매입을 끈 것)로만 붙어요. 난이도 조건의 '모든 건물'은 ${Object.keys(FAC).length}채 전부이고, 아직 안 지은 건물은 Lv.0으로 쳐요.</p><p>건물을 누르면 그 건물 전용 창이 열리고, 판매·이용 정보와 업그레이드만 보여요. 재료 상점(전리품 시세·재료 매입 지정·재료 판매), 식당(배고픔 회복), 병원(치료), 여관(에너지 회복), 주점(기분·경험치), 장비 상점(장비 진열·공격력), 대장간(장비 강화·제작), 부활의 샘(부활 대기 단축), 게시판(의뢰), 훈련장(스킬 쿨타임), 아레나(봇 연습 대전)가 있어요. 헌터 정원은 마을 레벨이 오르면 늘어나요.</p>
    <p>건물 업그레이드에는 골드, 재료, 증표와 해당 등급 지배자 토벌 ${RULER_NEED}회가 필요해요. 포션 상점에서 만든 포션은 귀환한 헌터가 사서 써요.</p>
    <p>건물 배치는 직접 바꿀 수 있어요. 모든 건물의 최소 레벨은 높은 난이도를 여는 조건이기도 해요.</p>`)
   +sec('♻ 환생과 전직',`<p>헌터 레벨 상한은 Lv.100이에요. Lv.100을 달성하면 환생할 수 있고, 환생하면 레벨 1부터 다시 시작해요. 최대 5회까지 환생할 수 있어요. 환생할수록 다음 환생까지 필요한 경험치가 크게 늘어요(1배 → 2.5배 → 6배 → 14배 → 32배). 환생할 때마다 액티브 → 패시브 → 액티브 → 패시브 → 궁극기 순으로 스킬이 하나씩 생겨요. 기본 착장도 함께 업그레이드돼요: 1회 청동 착장(망토·견갑), 2회 은빛 착장, 3회 황금 착장(보석·서클릿), 4회 왕실 착장(날개), 5회 전설 착장(왕관·후광·빛나는 오라) 순으로 더 있어 보이고 강해 보여요. 스킨을 입어도 환생 착장은 그대로 보여요. 환생은 주민 목록에서 헌터를 눌러 스테이터스 창에서 직접 해요. 자동 환생은 없어요.</p>
