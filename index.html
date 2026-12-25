@@ -888,6 +888,11 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#e8b95c,#a8740f);border-radius:99px;border:.3cqw solid rgba(36,23,8,.6)}
 ::-webkit-scrollbar-thumb:active{background:linear-gradient(180deg,#ffe9a0,#c07f16)}
 ::-webkit-scrollbar-corner{background:transparent}
+
+/* 전직 탭 아래 잘림 수정: 전체 창 열리면 하단 바 숨김, 전직 본문은 남은 높이 안에서 스크롤 */
+#stage:has(#sheet.full.show) .bottom{visibility:hidden}
+.tabbody.advtab{height:auto;flex:1 1 auto;min-height:0}
+.tabbody.skintab{height:auto!important;flex:1 1 auto;min-height:0}
 </style></head><body>
 <main id="stage">
 <div id="shaker"><div id="world">
@@ -4324,8 +4329,8 @@ const PANELS={
   <div class="tabs">${Object.entries(HERO_TABS).map(([k,v])=>btn(v,'tab',k,heroTab===k?'on':'')).join('')}</div>
   <div class="tabbody${heroTab==='skin'?' skintab':heroTab==='skill'?' skilltab':heroTab==='inv'?' invtab':heroTab==='adv'?' advtab':''}">${TAB_BODY[heroTab](h)}</div>
   ${advBox}
-  <div class="btns assignrow">${assignBtns(h,true)}</div>
-  <div class="btns herobottom">${btn(!nx?'♻ 환생 완료 (5/5)':max?`♻ 환생 · ${REB_SKILL_KIND[nx.kind]} 습득`:`♻ Lv.${d.lv}/${REBIRTH_LV} 환생 · ${REB_SKILL_KIND[nx.kind]}`,'rebirth',h.uid,max&&nx?'gold':'off')}${btn('목록','open','characters')}${btn('따라가기','find',h.uid)}${btn(confirmKey==='fire'+h.uid?'확인':'작별하기','fire',h.uid,'danger')}</div>`];
+  ${heroTab==='stat'?`<div class="btns assignrow">${assignBtns(h,true)}</div>
+  <div class="btns herobottom">${btn(!nx?'♻ 환생 완료 (5/5)':max?`♻ 환생 · ${REB_SKILL_KIND[nx.kind]} 습득`:`♻ Lv.${d.lv}/${REBIRTH_LV} 환생 · ${REB_SKILL_KIND[nx.kind]}`,'rebirth',h.uid,max&&nx?'gold':'off')}${btn('목록','open','characters')}${btn('따라가기','find',h.uid)}${btn(confirmKey==='fire'+h.uid?'확인':'작별하기','fire',h.uid,'danger')}</div>`:''}`];
  },
  characters(){
   // 전원을 카드로: 환생 가능한 주민을 맨 앞에, 그다음 등급·레벨 순. 누르면 스테이터스 창
