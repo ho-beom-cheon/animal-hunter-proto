@@ -593,7 +593,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 
 /* ===== 맵 한 장 그림 (2026-12-25 그래픽 대수술) =====
    타일 반복 대신 월드 전체를 한 장의 그림으로 그림. 구역/길/벽/장식 레이어는 끔. */
-#mapPainting{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:0;image-rendering:pixelated}
+#mapPainting{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:0}
 #world .area,#world .area.town,#world .zone.hunt{background:none!important;background-image:none!important;box-shadow:none!important;-webkit-mask-image:none!important;mask-image:none!important}
 .zone.hunt>*{display:none!important}
 .wall,.wallh,.road,.plaza,.raid-road,.raid-gate{display:none!important}
@@ -638,7 +638,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .lot.unbuilt.later::after{background:none;border:none;box-shadow:none;padding:0;font-size:max(2.2cqw,9px);opacity:.62;text-shadow:0 1px 2px #000,0 0 3px #000}
 /* 시작 화면: 마을 그림 위에 타이틀 + 로딩 막대. 움직임은 opacity·transform만 */
 #splash{position:absolute;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(9cqw + var(--sat)) 6cqw calc(10cqw + var(--sab));border:0;margin:0;width:100%;font-family:inherit;color:#fff3c4;text-align:center;cursor:pointer;background:#101c10;overflow:hidden;transition:opacity .6s}
-#splash::before{content:'';position:absolute;inset:-4%;background:url(assets-pixel/title.png) center/cover no-repeat;image-rendering:pixelated;animation:kenburns 24s ease-in-out infinite alternate}
+#splash::before{content:'';position:absolute;inset:-4%;background:url(assets-pixel/title.jpg) center/cover no-repeat;animation:kenburns 24s ease-in-out infinite alternate}
 #splash::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(8,14,24,.55),transparent 30%,transparent 62%,rgba(6,10,6,.78)),radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.5))}
 @keyframes kenburns{from{transform:scale(1) translateY(0)}to{transform:scale(1.09) translateY(-1.6%)}}
 #splash>*{position:relative;z-index:1}
@@ -846,7 +846,7 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 <main id="stage">
 <div id="shaker"><div id="world">
  <!-- decoding=sync: async면 로드 뒤에도 디코드 전까지 초록 배경만 보이는 프레임이 생김 -->
- <img id="mapPainting" src="assets-pixel/map-world.png" alt="" draggable="false" decoding="sync" fetchpriority="high">
+ <img id="mapPainting" src="assets-pixel/map-world.jpg" alt="" draggable="false" decoding="sync" fetchpriority="high">
  <div class="area wild" style="left:0;top:0;width:100%;height:100%"></div>
  <div class="area wild snow" style="left:0;top:0;width:60.4%;height:33.333%"></div>
  <div class="area wild" style="left:0;top:29.333%;width:31.1%;height:41.334%"></div>
