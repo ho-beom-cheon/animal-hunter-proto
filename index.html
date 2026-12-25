@@ -719,6 +719,32 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 #gradeReveal .pic2{position:relative;margin-top:2cqw;animation:gradePop .55s cubic-bezier(.2,1.6,.4,1)}
 @keyframes gradePop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 #gradeReveal .tap{position:relative;margin-top:3cqw;color:#e8dcc0;font-size:3.6cqw;text-shadow:1px 1px 0 #000}
+
+/* 캐릭터 창 다듬기: 캐릭터 주인공, 슬롯 글자 안 잘리게, 어두운 배경 */
+.portrait{background:radial-gradient(75% 55% at 50% 82%,#4a3a1c 0 40%,transparent 72%),linear-gradient(#2b1d0e,#1a1006)!important;border:none!important;display:grid;place-items:end center}
+.portrait .dress{height:98%;aspect-ratio:.82}
+.ehgrid{grid-template-columns:17cqw minmax(0,1fr) 17cqw!important}
+.ehslot{font-size:max(2.45cqw,9.5px)!important;padding:.4cqw .5cqw!important;gap:.1cqw}
+.ehslot i{font-size:3.6cqw!important;line-height:1}
+.ehslot .iico{width:7cqw;height:7cqw}
+.ehslot .gs{font-size:max(2.15cqw,8.5px)!important;color:#ffb04a!important}
+.ehslot.empty{background:#241708!important;border-color:#5a4526!important;color:#a68d5f!important}
+.ehslot.cos{background:#2c1e3a!important}
+.ehhide{background:#241708!important;border-color:#5a4526!important;color:#c9b48a!important}
+.ehgold{background:#241708!important;border:none!important;color:#ffe9a8!important}
+.ehexp{background:#241708!important;border:none!important}
+.ehexp span{color:#f3e5c3!important;text-shadow:1px 1px 0 #000}
+.bag i{background:rgba(0,0,0,.35)!important;border-color:rgba(201,151,63,.28)!important}
+.bag i.full{background:#3a2812!important;border-color:#c9973f!important}
+/* 능력치: 크림 바 제거, 글자만. 보통·배고픔 보이게 */
+.statgrid{gap:.3cqw 2.6cqw!important;font-size:max(3.1cqw,11.5px)!important}
+.statgrid div{background:none!important;border-radius:0!important;padding:.2cqw 0!important;color:#c9b48a!important}
+.statgrid b.s0,.s0{color:#f3e5c3!important}
+.statgrid b.s1,.s1{color:#6fc7f2!important}
+.statgrid b.s2,.s2{color:#c99af2!important}
+.statgrid b.s3,.s3{color:#ffb04a!important}
+.ehlv{color:#c9b48a!important}.ehdps{color:#c9b48a!important}.ehdps b{color:#ffe9a8!important}
+.ehladder span{background:#241708!important;border-color:#5a4526!important;color:#8a7550!important}
 </style></head><body>
 <main id="stage">
 <div id="shaker"><div id="world">
