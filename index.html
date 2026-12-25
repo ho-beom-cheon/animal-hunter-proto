@@ -497,6 +497,40 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .tabs .b,.assignrow .b{white-space:normal!important;word-break:keep-all;line-height:1.25}
 .hcard b,.hcard small,.ccard b,.ccard small{white-space:normal!important;overflow:visible!important;word-break:keep-all}
 .deco-item{position:absolute;transform:translate(-50%,-100%) scaleY(1.19);transform-origin:50% 100%;pointer-events:none;image-rendering:pixelated}
+
+/* ---------- 퀄리티 대수술 R1: 가까운 카메라에 맞춘 밀도·그림자·UI 장식 ---------- */
+/* 바닥: 작은 타일 + 풀/돌 점 디테일, 픽셀 선명하게 (흐릿한 확대 제거) */
+.area.town{background-image:radial-gradient(circle at 50% 50%,rgba(255,255,230,.09) 0 .42cqw,transparent .7cqw),radial-gradient(circle at 50% 50%,rgba(30,70,18,.11) 0 .55cqw,transparent .9cqw),radial-gradient(circle at 50% 50%,rgba(255,190,215,.35) 0 .36cqw,transparent .62cqw),url(assets-pixel/grounds/left-t1.jpg)!important;background-size:6.5cqw 5.5cqw,10.5cqw 8.5cqw,15cqw 12cqw,44cqw!important;background-repeat:repeat!important;background-position:0 0,3.2cqw 4.1cqw,7cqw 2cqw,center!important;image-rendering:pixelated}
+.zone.hunt{image-rendering:pixelated}
+/* 길·광장: 가까운 화면에서도 길로 읽히게 조금 진하게 */
+.road{opacity:.66!important}
+.plaza{opacity:.7!important}
+/* 건물 받침: 흙 마당 + 진한 그림자로 땅에 붙이기 */
+.lot.haspx::before{content:'';position:absolute;left:50%;bottom:-9%;width:118%;height:46%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 46%,rgba(222,192,138,.62) 0 52%,rgba(190,156,100,.32) 68%,transparent 78%);box-shadow:0 1.6cqw 2.6cqw rgba(24,40,10,.5);z-index:-1}
+.lot img.bld{filter:drop-shadow(0 1.4cqw 1.2cqw rgba(20,32,8,.6)) saturate(1.06)}
+/* 캐릭터 그림자 진하게, 이름표 가독성 */
+.unit .shadow{width:96%;height:3.1cqw;bottom:-1.3cqw;background:radial-gradient(ellipse,rgba(14,28,6,.72) 0 42%,rgba(14,28,6,.35) 62%,transparent 76%)}
+.tag{font-size:max(2.6cqw,10px);font-weight:900;text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,0 2px 4px #000,0 0 6px #000}
+.fac{font-size:max(3cqw,11px);font-weight:900;text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,0 2px 4px #000,0 0 7px #000}
+.deco-item{filter:drop-shadow(0 .8cqw .7cqw rgba(18,34,8,.45))}
+/* 빈 부지: 흙터 + 모서리 말뚝 + 작은 건설 표지 */
+.lot.unbuilt{background:radial-gradient(ellipse at 50% 56%,rgba(196,158,102,.5) 0 46%,rgba(170,132,80,.28) 62%,transparent 76%)!important;border:.35cqw dashed rgba(255,240,200,.34)!important;border-radius:18% 22% 16% 20%/30% 34% 26% 30%;box-shadow:inset 0 0 3cqw rgba(120,86,40,.35)!important}
+.lot.unbuilt::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 7% 16%,rgba(122,74,33,.85) 0 .5cqw,rgba(76,44,16,.85) .55cqw .75cqw,transparent .9cqw),radial-gradient(circle at 93% 16%,rgba(122,74,33,.85) 0 .5cqw,rgba(76,44,16,.85) .55cqw .75cqw,transparent .9cqw),radial-gradient(circle at 7% 86%,rgba(122,74,33,.85) 0 .5cqw,rgba(76,44,16,.85) .55cqw .75cqw,transparent .9cqw),radial-gradient(circle at 93% 86%,rgba(122,74,33,.85) 0 .5cqw,rgba(76,44,16,.85) .55cqw .75cqw,transparent .9cqw);pointer-events:none}
+.lot.unbuilt::after{content:'🔨 건설';bottom:8%;opacity:1;font-size:max(2.7cqw,10px);color:#fff3c4;background:linear-gradient(#8a5a2b,#654015);border:.4cqw solid #e8b95c;border-radius:99px;padding:.35cqw 1.8cqw;box-shadow:0 .7cqw 1.4cqw rgba(0,0,0,.45);text-shadow:0 1px 2px #000}
+/* UI: 평평한 갈색 -> 그라데이션 + 금테 + 안쪽 빛 + 그림자 */
+.top .lv{background:linear-gradient(180deg,#9a6a33,#6f4519 55%,#54300f);border:.6cqw solid #f0c96a;box-shadow:inset 0 .7cqw 0 rgba(255,236,180,.55),inset 0 -1cqw 0 rgba(0,0,0,.35),0 1cqw 2.2cqw rgba(0,0,0,.55);text-shadow:0 1px 2px #000}
+.top .pill{background:linear-gradient(180deg,rgba(96,62,28,.96),rgba(52,34,14,.96));border:.6cqw solid #f0c96a;box-shadow:inset 0 .7cqw 0 rgba(255,236,180,.45),inset 0 -1cqw 0 rgba(0,0,0,.4),0 1cqw 2.2cqw rgba(0,0,0,.55);text-shadow:0 1px 2px #000}
+.top .iconbtn{background:radial-gradient(circle at 50% 32%,#9a6a33,#54300f 72%);border:.6cqw solid #f0c96a;box-shadow:inset 0 .7cqw 0 rgba(255,236,180,.5),0 1cqw 2.2cqw rgba(0,0,0,.55)}
+.hud2 .hbtn{border:.6cqw solid #ffd75e;box-shadow:inset 0 .8cqw 0 rgba(255,240,190,.5),inset 0 -1.2cqw 0 rgba(0,0,0,.4),0 1cqw 2.2cqw rgba(0,0,0,.55);text-shadow:0 1px 2px #000}
+.hud2 #menuBtn{background:linear-gradient(180deg,#8a5f2c,#54300f)}
+.hud2 #newBtn{background:linear-gradient(180deg,#7a4a6e,#4a2a44);border-color:#f0b8e0}
+.hud2 #speedBtn{background:linear-gradient(180deg,#3a6b8a,#1e4258);border-color:#a8dcff}
+.bottom{background:linear-gradient(transparent,rgba(14,28,12,.55) 34%,rgba(24,16,8,.92) 78%);padding-top:6cqw}
+.zones button{background:linear-gradient(180deg,rgba(110,74,36,.97),rgba(62,40,18,.97));border:.55cqw solid #d9a84e;box-shadow:inset 0 .7cqw 0 rgba(255,236,180,.45),inset 0 -1cqw 0 rgba(0,0,0,.4),0 .9cqw 2cqw rgba(0,0,0,.55);text-shadow:0 1px 2px #000;font-size:2.85cqw}
+.zones button.on{background:linear-gradient(180deg,#ffe9a0,#f2b62c 60%,#d99a1e);border-color:#fff3c4;color:#4a2c08;box-shadow:inset 0 .7cqw 0 rgba(255,255,255,.7),0 0 2.6cqw rgba(255,200,60,.65),0 .9cqw 2cqw rgba(0,0,0,.5);text-shadow:none}
+.navrow .menu{background:linear-gradient(180deg,#96682f,#6b4423 52%,#452a12);border:.6cqw solid #f0c96a;border-radius:3.4cqw;box-shadow:inset 0 .9cqw 0 rgba(255,236,180,.55),inset 0 -1.4cqw 0 rgba(0,0,0,.42),0 1.2cqw 2.4cqw rgba(0,0,0,.6);text-shadow:0 1px 3px #000}
+.navrow .menu:active{transform:translateY(.5cqw);box-shadow:inset 0 .5cqw 0 rgba(255,236,180,.4),0 .5cqw 1.2cqw rgba(0,0,0,.6)}
+.zones button:active,.hud2 .hbtn:active{transform:translateY(.4cqw)}
 </style></head><body>
 <main id="stage">
 <div id="shaker"><div id="world">
@@ -1516,7 +1550,7 @@ function setGround(el,p,size){
  el.dataset.want=p;
  const apply=()=>{if(el.dataset.want!==p)return;
   if(size==='hall'){Object.assign(el.style,{backgroundImage:`radial-gradient(70% 55% at 50% 42%,rgba(150,92,220,.28),transparent 70%),url(${PX+p}),linear-gradient(#241238,#180b2a)`,backgroundSize:'cover,118cqw auto,cover',backgroundRepeat:'no-repeat',backgroundPosition:'center,center 44%,center'});}
-  else Object.assign(el.style,{backgroundImage:`radial-gradient(46cqw 30cqw at 24% 28%,rgba(255,255,255,.10),transparent 70%),radial-gradient(52cqw 34cqw at 78% 72%,rgba(0,0,0,.16),transparent 72%),radial-gradient(115% 90% at 50% 45%,transparent 58%,rgba(0,0,0,.30)),url(${PX+p})`,backgroundSize:`cover,cover,cover,${size}`,backgroundRepeat:'no-repeat,no-repeat,no-repeat,repeat',backgroundPosition:'center,center,center,center'});
+  else Object.assign(el.style,{backgroundImage:`radial-gradient(circle at 50% 50%,rgba(255,255,255,.07) 0 .45cqw,transparent .75cqw),radial-gradient(circle at 50% 50%,rgba(0,0,0,.07) 0 .55cqw,transparent .9cqw),radial-gradient(46cqw 30cqw at 24% 28%,rgba(255,255,255,.10),transparent 70%),radial-gradient(52cqw 34cqw at 78% 72%,rgba(0,0,0,.16),transparent 72%),radial-gradient(115% 90% at 50% 45%,transparent 58%,rgba(0,0,0,.30)),url(${PX+p})`,backgroundSize:`6.5cqw 5.5cqw,10.5cqw 8.5cqw,cover,cover,cover,${size}`,backgroundRepeat:'repeat,repeat,no-repeat,no-repeat,no-repeat,repeat',backgroundPosition:'0 0,3.2cqw 4.1cqw,center,center,center,center'});
   el.classList.add('px');};
  pxReady(p)?apply():pxImg(p).addEventListener('load',apply,{once:true});
 }
@@ -1528,10 +1562,10 @@ function syncPixel(){
  for(let s=0;s<4;s++)for(const f of MOB_FRAMES)pxImg(mobPath(`t${t+1}s${s}`,f));
  for(const sp of Object.keys(SPECIES))for(const f of HERO_FRAMES)pxImg(heroPath(sp,f));
  const zone=c=>document.querySelector('.zone.hunt'+c);
- setGround(zone('.snow'),`grounds/farleft-t${t+1}.jpg`,'132cqw');
- setGround(zone(':not(.snow):not(.deep):not(.lava):not(.ruler)'),`grounds/left-t${t+1}.jpg`,'132cqw');
- setGround(zone('.deep'),`grounds/right-t${t+1}.jpg`,'132cqw');
- setGround(zone('.lava'),`grounds/farright-t${t+1}.jpg`,'132cqw');
+ setGround(zone('.snow'),`grounds/farleft-t${t+1}.jpg`,'44cqw');
+ setGround(zone(':not(.snow):not(.deep):not(.lava):not(.ruler)'),`grounds/left-t${t+1}.jpg`,'44cqw');
+ setGround(zone('.deep'),`grounds/right-t${t+1}.jpg`,'44cqw');
+ setGround(zone('.lava'),`grounds/farright-t${t+1}.jpg`,'44cqw');
  setGround(zone('.ruler'),'grounds/raid.png','hall');
 }
 // 건물 그림: 지은 건물만 받음. 회관·여관·대장간은 Lv.10부터 고급 외형
@@ -3900,7 +3934,7 @@ addEventListener('pointercancel',()=>pressing=false);
 /* ---------- 카메라 드래그 & 터치 ---------- */
 // cam: 화면 가운데의 월드 x - 50 (배율 1일 때 왼쪽 끝), camY: 가운데 y(%), zoom: 배율
 const ZOOM_MIN=.65,ZOOM_MAX=2.5; // 넓어진 맵 전체 보기용 축소
-let cam=130,camY=50,zoom=.82,camTarget=null,drag=null,pinch=null; // 마을이 가로로 넓어져 처음엔 전체가 보이게
+let cam=130,camY=50,zoom=1.32,camTarget=null,drag=null,pinch=null; // 이블헌터식 가까운 카메라가 기본 (전체 보기는 핀치 축소/구역 재탭)
 const TILT=.84; // 이블헌터식 기울어진 카메라: 땅 세로 압축, 캐릭터·건물은 역보정으로 바로 세움
 const touches=new Map();
 // 배율에 맞춰 월드 밖이 보이지 않게 제한
@@ -3918,7 +3952,7 @@ function goCam(x,y=camY,z=zoom){camTarget=camFit(x,y,z);}
 // 구역 이동(중심 좌표): 배율은 유지, 이미 그 구역 가운데면 한 번 더 눌러 원래 크기로
 function goZone(x,y){
  const here=Math.abs(cam+50-x)<2&&Math.abs(camY-y)<2&&!camTarget;
- goCam(x-50,y,here?1:zoom);
+ goCam(x-50,y,here?.72:Math.max(zoom,1.28)); // 구역 이동 시 가까운 배율 유지, 같은 구역 재탭만 전체 보기
 }
 // 화면 좌표(가운데 기준 비율) ↔ 월드 좌표
 function screenPos(e){const r=stage.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width-.5,y:(e.clientY-r.top)/r.height-.5};}
@@ -4047,21 +4081,30 @@ for(const k in FAC){
    const x=x0+(x1-x0)*t+(sr()-.5)*4.4,y=y0+(y1-y0)*t+(sr()-.5)*3;
    if(gaps.some(([gx,gy,gr])=>Math.hypot(x-gx,(y-gy)*1.49)<gr))continue;
    put(x,y,pickA(kinds),smin+sr()*(smax-smin));}};
- belt(116,-8,116,108,6.5,['tree','tree2','pine','bush'],8,12,[[116,57,9]]);          // 마을-숲
- belt(244,-6,244,108,6.5,['deeppine','deadtree','deepbush','crystal'],8,12,[[244,57,9]]); // 마을-깊은 숲
- belt(122,-12,234,-12,6.5,['snowpine','snowpine','snowrock','tree'],8,12,[[180,-12,9]]);  // 마을-설원
- belt(122,112,238,112,6.5,['lavarock','lavarock2','flame','rock'],7,10.5,[[180,112,9]]);  // 마을-용암
- belt(4,-12,112,-12,6.5,['snowpine','tree','snowrock'],8,12);                        // 숲-설원
- belt(274,-12,356,-12,6.5,['deeppine','deadtree','deepbush'],8,12);                  // 깊은 숲-전당 (레이드 입구 쪽 비움)
- belt(238,-94,238,-22,6.5,['snowpine','deadtree','snowrock'],8,12);                  // 설원-전당
- belt(4,108,112,108,6.5,['lavarock','tree','lavarock2'],7,11);                       // 숲-용암
- belt(248,108,356,108,6.5,['lavarock','deeppine','lavarock2'],7,11);                 // 깊은 숲-용암
- // 구역 안쪽은 듬성듬성 (길·건물 자리 피함)
- scatter(124,236,-4,104,20,['tree','tree2','bush'],6.5,9.5,(x,y)=>(x>158&&x<202)||SLOTS.some(([px,py,w,h])=>x>124+px&&x<136+px+w&&y>py-4&&y<py+h+4));
- scatter(8,228,-92,-18,20,['snowpine','snowrock'],7,10.5);
- scatter(8,110,-4,100,20,['tree','pine','bush'],7,10.5);
- scatter(250,352,-4,100,20,['deeppine','deadtree','deepbush','crystal'],7,10.5);
- scatter(8,352,116,192,20,['lavarock','lavarock2','flame'],6,9);
+ belt(116,-8,116,108,5.4,['tree','tree2','pine','bush'],8,12,[[116,57,9]]);          // 마을-숲
+ belt(244,-6,244,108,5.4,['deeppine','deadtree','deepbush','crystal'],8,12,[[244,57,9]]); // 마을-깊은 숲
+ belt(122,-12,234,-12,5.4,['snowpine','snowpine','snowrock','tree'],8,12,[[180,-12,9]]);  // 마을-설원
+ belt(122,112,238,112,5.4,['lavarock','lavarock2','flame','rock'],7,10.5,[[180,112,9]]);  // 마을-용암
+ belt(4,-12,112,-12,5.4,['snowpine','tree','snowrock'],8,12);                        // 숲-설원
+ belt(274,-12,356,-12,5.4,['deeppine','deadtree','deepbush'],8,12);                  // 깊은 숲-전당 (레이드 입구 쪽 비움)
+ belt(238,-94,238,-22,5.4,['snowpine','deadtree','snowrock'],8,12);                  // 설원-전당
+ belt(4,108,112,108,5.4,['lavarock','tree','lavarock2'],7,11);                       // 숲-용암
+ belt(248,108,356,108,5.4,['lavarock','deeppine','lavarock2'],7,11);                 // 깊은 숲-용암
+ // 구역 안쪽도 촘촘히 (큰 장식 + 작은 장식 2층, 길·건물·광장·동상·문 앞은 피함)
+ const inSlot=(x,y,m=3)=>SLOTS.some(([px,py,w,h])=>x>124+px-m&&x<136+px+w+m&&y>py-5&&y<py+h+5);
+ const near=(x,y,pts,r=11)=>pts.some(([px,py])=>Math.hypot(x-px,(y-py)*1.49)<r);
+ scatter(122,238,-6,106,46,['tree','tree2','tree','bush','lamp','fence','crate','barrel','signpost','bush'],5,11,
+  (x,y)=>(x>165&&x<195)||(x>148&&x<212&&y>49&&y<65)||inSlot(x,y,-5)||near(x,y,[[180,-8],[180,108],[124,57],[236,57]],12));
+ scatter(120,240,-8,108,54,['flower','flower2','flower3','grass','grass','mushroom','pebble','stump'],2.8,5.2,
+  (x,y)=>(x>166&&x<194&&!(y>48&&y<66))||inSlot(x,y,0));
+ scatter(6,232,-94,-16,40,['snowpine','snowpine','snowrock','snowman'],6,12,(x,y)=>near(x,y,[[164,-26],[180,-16]],12));
+ scatter(6,232,-94,-16,32,['pebble','snowman','snowrock'],3,5.5,(x,y)=>near(x,y,[[164,-26]],10));
+ scatter(6,112,-6,102,42,['tree','pine','tree2','bush','stump'],6,12.5,(x,y)=>near(x,y,[[104,44],[112,57]],12));
+ scatter(6,112,-6,102,46,['grass','flower','flower2','mushroom','pebble','bush'],2.8,5.5,(x,y)=>near(x,y,[[104,44]],9));
+ scatter(248,354,-6,102,42,['deeppine','deadtree','deepbush','crystal','deeppine'],6,12.5,(x,y)=>near(x,y,[[256,44],[248,57]],12));
+ scatter(248,354,-6,102,44,['mushroom','crystal','pebble','deepbush','flower3'],2.8,5.5,(x,y)=>near(x,y,[[256,44]],9));
+ scatter(6,354,114,194,38,['lavarock','lavarock2','flame','emberrock'],5.5,11,(x,y)=>near(x,y,[[164,126],[180,116]],12));
+ scatter(6,354,114,194,42,['emberrock','flame','pebble'],2.8,5.5,(x,y)=>near(x,y,[[164,126]],9));
 }
 
 /* ---------- 사냥터 동상 (몬스터 수 조절) ---------- */
