@@ -13,7 +13,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 #stage::after{content:'';position:absolute;inset:0;z-index:12;pointer-events:none;background:radial-gradient(115% 88% at 50% 42%,transparent 52%,rgba(10,8,20,.42) 100%),linear-gradient(rgba(24,20,52,.16),transparent 26%,transparent 74%,rgba(8,6,18,.3))}
 #stage{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);position:relative;width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9));overflow:hidden;overflow:clip;touch-action:pan-x pan-y;background:#5d8f3e;box-shadow:0 0 60px #000;container-type:size;color:#5b3a17}
 #shaker{position:absolute;inset:0}
-#world{position:absolute;top:0;left:0;width:540%;height:300%;transform-origin:0 0;touch-action:none;cursor:grab}
+#world{position:absolute;top:0;left:0;width:540%;height:360%;transform-origin:0 0;touch-action:none;cursor:grab}
 #world.dragging{cursor:grabbing}
 /* 구역: 이블헌터식 기울어진 카메라 — 땅은 유기적인 덩어리, 각진 타일·격자 없음 */
 .area{position:absolute;pointer-events:none}
@@ -762,12 +762,21 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 .advcard.mine{border-color:#c9973f}
 .advcard.sel{border-color:#ffe9a8;background:#3a2812}
 .advdetail{display:flex;gap:2.4cqw;align-items:center;margin-top:1.6cqw;background:#1c1106;border-radius:2cqw;padding:1.8cqw}
-.advdetail img{height:30cqw;object-fit:contain;image-rendering:pixelated}
+.advdetail img{height:24cqw;object-fit:contain;image-rendering:pixelated}
 .advdname{font-size:5.4cqw;color:#ffe9a8}
 .advddesc{color:#c9b48a;font-size:max(3cqw,11px);margin:.6cqw 0;line-height:1.45}
 .advsk{font-size:max(3.1cqw,11.5px);margin:.5cqw 0;color:#f3e5c3}
 .advsk span{color:#a68d5f;font-size:max(2.7cqw,10px)}
-.tabbody.advtab{height:82cqw;justify-content:flex-start;overflow-y:auto;touch-action:pan-y}
+.tabbody.advtab{height:64cqw;justify-content:flex-start;overflow-y:auto;touch-action:pan-y}
+
+.skins{grid-template-columns:repeat(3,1fr)!important;gap:1.6cqw!important}
+.skincard{background:#241708;border:.4cqw solid #5a4526;border-radius:2cqw;padding:1.2cqw .4cqw;color:#f3e5c3;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.3cqw}
+.skincard img{height:17cqw;object-fit:contain}
+.skincard b{font-size:max(3.1cqw,11.5px)}
+.skincard small{color:#a68d5f;font-size:max(2.7cqw,10px)}
+.skincard.on{border-color:#7cb35a}
+.skincard.sel{border-color:#ffe9a8;background:#3a2812}
+.tabbody.skintab{height:64cqw!important}
 </style></head><body>
 <main id="stage">
 <div id="shaker"><div id="world">
@@ -1086,12 +1095,12 @@ const GATE_Y=PLAZA.y;           // 광장에서 어슬렁거리는 높이
 const FIELD={farleft:{xmin:-76,xmax:218,ymin:-90,ymax:-32,lv:'20~30'}, // 설원: 남쪽 눈나무 벨트 위쪽까지만
  left:{xmin:-76,xmax:60,ymin:12,ymax:98,lv:'1~10'}, // 숲: 동쪽 나무 벨트·남북 경계 안쪽만
  right:{xmin:282,xmax:434,ymin:12,ymax:98,lv:'10~20'}, // 깊은 숲: 서쪽 나무 벨트 안쪽만
- farright:{xmin:-76,xmax:434,ymin:132,ymax:188,lv:'30~40'}}; // 용암: 북쪽 검은 나무 벨트 아래쪽만
+ farright:{xmin:-76,xmax:434,ymin:132,ymax:246,lv:'30~40'}}; // 용암: 북쪽 검은 나무 벨트 아래쪽만
 /* 이동 불가 오브젝트(맵 그림의 빙하·수정·용암 돌·바위) 타원 [x,y,rx,ry]. 캐릭터·몬스터 모두 올라가지 못함 */
 const BLOCKED=[[-63,-52,16,9],[-4,-55,15,9],[72,-61,34,12],[126,-55,14,9],[164,-73,13,10],[-47,-24,13,8],[23,-24,12,8],
  [40,41,11,8],[-63,41,11,8],[34,89,12,7],[-74,86,12,8],[299,35,12,8],[369,65,13,8],[266,89,11,7],
  [-36,146,20,10],[45,164,22,11],[288,155,22,11],[385,146,20,10],[207,176,20,10],[407,179,18,10],[-47,185,18,9],
- [335,-84,32,13],[318,-54,8,6],[356,-38,8,6]];
+ [335,-84,32,13],[318,-54,8,6],[356,-38,8,6],[-30,214,20,10],[120,226,22,11],[300,216,20,10],[410,232,18,10],[30,242,18,9],[220,240,20,10]];
 const isBlocked=(x,y)=>BLOCKED.some(([cx,cy,rx,ry])=>((x-cx)/rx)**2+((y-cy)/ry)**2<1);
 function freePoint(f){for(let i=0;i<24;i++){const x=rnd(f.xmin,f.xmax),y=rnd(f.ymin,f.ymax);if(!isBlocked(x,y))return[x,y];}return[(f.xmin+f.xmax)/2,(f.ymin+f.ymax)/2];}
 function resolveBlocked(u){for(const[cx,cy,rx,ry]of BLOCKED){const dx=u.x-cx,dy=(u.y-cy)*1.7,d=Math.hypot(dx/rx,dy/(ry*1.7));
@@ -1557,18 +1566,26 @@ const HATS={
  santa:svgHat('<path d="M6 23C9 8 20 1 31 7L36 19L28 16L33 23Z" fill="#e53935"/><rect x="3" y="21" width="33" height="8" rx="4" fill="#fff"/><circle cx="35" cy="20" r="4.5" fill="#fff"/>'),
  ninja:svgHat('<path d="M4 18Q20 9 36 18L36 27Q20 19 4 27Z" fill="#23233a"/><path d="M34 19l6-6v7zM34 23l6 6-8-1z" fill="#23233a"/><rect x="15" y="15" width="10" height="6" rx="1" fill="#cfd8dc"/>'),
  viking:svgHat('<path d="M10 20Q0 17 2 3Q7 13 14 13ZM30 20Q40 17 38 3Q33 13 26 13Z" fill="#fff3d6" stroke="#8a6a3a"/><path d="M8 27Q8 8 20 8T32 27Z" fill="#9ea7ad" stroke="#4a555c" stroke-width="1.5"/><rect x="7" y="23" width="26" height="5" rx="2" fill="#8a5a2b"/>')};
+const skinImg=t=>Object.fromEntries(['cat','dog','hamster','rabbit','bear'].map(sp=>[sp,`assets-pixel/skins/${sp}-${t}.png`]));
 const SKINS={
- santa:{name:'산타',icon:'🎅',gold:1500,hat:HATS.santa,acc:'🎁',aura:'rgba(255,70,60,.55)',filter:'saturate(1.25)',img:null},
- summer:{name:'여름',icon:'🏖',gold:1000,hat:'👒',acc:'🍉',aura:'rgba(70,200,255,.6)',filter:'brightness(1.1) saturate(1.3)',img:null},
- pirate:{name:'해적',icon:'🏴‍☠️',gold:3000,hat:'🏴‍☠️',acc:'🦜',aura:'rgba(20,20,40,.55)',filter:'contrast(1.2) saturate(.85)',img:null},
- knight:{name:'기사',icon:'🛡',gold:4000,hat:HATS.knight,acc:'🛡️',aura:'rgba(200,220,255,.7)',filter:'grayscale(.55) brightness(1.15) contrast(1.1)',img:null},
- wizard:{name:'마법사',icon:'🔮',gems:60,hat:'🎩',acc:'🔮',aura:'rgba(160,80,255,.65)',filter:'hue-rotate(230deg) saturate(1.2)',img:null},
- golden:{name:'황금',icon:'👑',gems:300,hat:'👑',acc:'✨',aura:'rgba(255,205,40,.75)',halo:true,filter:'sepia(1) saturate(3.2) brightness(1.1)',img:null},
- ninja:{name:'닌자',icon:'🥷',job:'cat',gold:2500,acc:'🗡️',hat:HATS.ninja,aura:'rgba(30,30,60,.6)',filter:'brightness(.6) saturate(.8) hue-rotate(150deg)',img:null},
- captain:{name:'기사단장',icon:'🎖',job:'dog',gold:2500,hat:'👑',acc:'🎖️',aura:'rgba(255,90,60,.55)',filter:'hue-rotate(-20deg) saturate(1.6)',img:null},
- archmage:{name:'대마법사',icon:'🌟',job:'hamster',gold:2500,acc:'📖',aura:'rgba(60,220,255,.65)',halo:true,filter:'hue-rotate(-75deg) saturate(1.3)',img:null},
- ranger:{name:'숲지기',icon:'🍃',job:'rabbit',gold:2500,hat:'🌿',acc:'🦉',aura:'rgba(90,220,90,.6)',filter:'sepia(.35) hue-rotate(35deg) saturate(1.5)',img:null},
- viking:{name:'바이킹',icon:'🪓',job:'bear',gold:2500,hat:HATS.viking,acc:'🍖',aura:'rgba(255,140,40,.55)',filter:'contrast(1.15) saturate(1.4) brightness(.95)',img:null}};
+ santa:{name:'산타',icon:'🎅',gold:1500,img:skinImg('santa')},
+ pirate:{name:'해적 선장',icon:'🏴‍☠️',gold:3000,img:skinImg('pirate')},
+ golden:{name:'황금 왕',icon:'👑',gems:300,img:skinImg('golden')},
+ ninja:{name:'닌자',icon:'🥷',job:'cat',gold:2500,img:skinImg('ninja')},
+ royalcat:{name:'왕실 기사',icon:'🛡',job:'cat',gold:4000,img:skinImg('royal')},
+ wizardcat:{name:'별빛 마법사',icon:'🔮',job:'cat',gems:60,img:skinImg('wizard')},
+ captain:{name:'기사단장',icon:'🎖',job:'dog',gold:2500,img:skinImg('captain')},
+ guard:{name:'왕실 근위대',icon:'🏰',job:'dog',gold:4000,img:skinImg('guard')},
+ space:{name:'우주 탐험가',icon:'🚀',job:'dog',gems:80,img:skinImg('space')},
+ archmage:{name:'대마법사',icon:'🌟',job:'hamster',gold:2500,img:skinImg('archmage')},
+ chef:{name:'요리사',icon:'👨‍🍳',job:'hamster',gold:2000,img:skinImg('chef')},
+ sage:{name:'별빛 현자',icon:'🌙',job:'hamster',gems:60,img:skinImg('sage')},
+ ranger:{name:'숲지기',icon:'🍃',job:'rabbit',gold:2500,img:skinImg('ranger')},
+ moonknight:{name:'달빛 기사',icon:'🌙',job:'rabbit',gold:4000,img:skinImg('moonknight')},
+ wizardrabbit:{name:'별빛 마법사',icon:'🔮',job:'rabbit',gems:60,img:skinImg('wizard')},
+ viking:{name:'바이킹',icon:'🪓',job:'bear',gold:2500,img:skinImg('viking')},
+ royalbear:{name:'왕실 기사',icon:'🛡',job:'bear',gold:4000,img:skinImg('royal')},
+ shaman:{name:'산맥 주술사',icon:'🦌',job:'bear',gems:60,img:skinImg('shaman')}};
 // 직업별 [가로/세로 비율, 머리 위 x%, y%]
 const BODY={cat:[221/320,50,16],dog:[256/320,50,15],hamster:[275/320,54,30],rabbit:[209/320,55,36],bear:[231/320,55,17]};
 const skinFits=(id,sp)=>Object.hasOwn(SKINS,id)&&(!SKINS[id].job||SKINS[id].job===sp);
@@ -3830,7 +3847,8 @@ const TAB_BODY={
   const items=['',...Object.keys(SKINS).filter(id=>skinFits(id,d.sp))].map(id=>{
    const k=SKINS[id],own=!id||S.skins.includes(id);
    const state=id===worn?'착용 중':own?'보유':skinPrice(k);
-   return btn(`${k?k.icon+' '+k.name:'🐾 기본'}<small>${state}</small>`,'skinPick',id,(id===worn?'on ':'')+(id===sel?'sel':''));
+   const pic=k?`<img src="${k.img[d.sp]}" alt="">`:`<img src="${heroSrc(d.sp,hunterNode(d))}" alt="">`;
+   return `<button class="skincard${id===worn?' on':''}${id===sel?' sel':''}" data-act="skinPick" data-arg="${id}">${pic}<b>${k?k.name:'기본'}</b><small>${state}</small></button>`;
   }).join('');
   const k=SKINS[sel],own=!sel||S.skins.includes(sel);
   const action=!own?btn(confirmKey==='skin'+sel?`한 번 더 누르면 구매 ${skinPrice(k)}`:`구매 ${skinPrice(k)}`,'skinBuy',sel,(k.gems?S.gems>=k.gems:S.gold>=k.gold)?'gold':'off')
@@ -4628,7 +4646,7 @@ const decoItems=[];let cullAt=null; // 장식 컬링용 목록 {el,x,y,s} // 이
 const TILT=.96; // 이블헌터식 기울어진 카메라: 땅 세로 압축, 캐릭터·건물은 역보정으로 바로 세움
 const touches=new Map();
 // 배율에 맞춰 월드 밖이 보이지 않게 제한
-const camFit=(x,y,z)=>({x:clamp(x,50/z-140,400-50/z),y:clamp(y,-100+50/z,200-50/z),z}); // 월드 x -90~450
+const camFit=(x,y,z)=>({x:clamp(x,50/z-140,400-50/z),y:clamp(y,-100+50/z,260-50/z),z}); // 월드 x -90~450
 function setCam(x,y,z){const c=camFit(x,y,z);cam=c.x;camY=c.y;zoom=c.z;applyCam();}
 let stageW=0,stageH=0;
 function measureStage(){stageW=stage.clientWidth;stageH=stage.clientHeight;}
