@@ -1925,26 +1925,58 @@ const MANA_COST={base:25,active:40,ultimate:70};
 /* ---------- 개체 능력치 10종 ---------- */
 const STAT_KEYS=['hp','hunger','energy','atk','def','critDmg','crit','aspd','int','mana'];
 const STAT_PRIMARY={cat:['crit','critDmg','aspd'],dog:['hp','def'],hamster:['int','mana'],rabbit:['atk','crit','aspd'],bear:['hp','atk']};
-function rollStats(sp,grade){
- const bonus=(GRADES[grade].mult-1)*.04;
- return Object.fromEntries(STAT_KEYS.map(k=>{const [lo,hi]=STAT_PRIMARY[sp].includes(k)?[.95,1.2]:[.85,1.15];
-  return [k,Math.round(clamp(rnd(lo,hi)+bonus,.85,1.3)*100)/100];}));
-}
 const meanStats=sp=>Object.fromEntries(STAT_KEYS.map(k=>[k,STAT_PRIMARY[sp].includes(k)?1.07:1])); // 옛 헌터: 종 평균
 /* 능력치 색 5단계: 보통 → 좋음 → 우수 → 전설 → 신화(빨강) */
 const STAT_TIERS=[{name:'보통',min:0},{name:'좋음',min:100},{name:'우수',min:108},{name:'전설',min:115},{name:'신화',min:122}];
+const STAT_TIER_RANGE=[[90,99],[100,107],[108,114],[115,121],[122,130]]; // 색 단계별 값 범위(%)
 const statTierOf=v=>{const r=Math.round(v*100);return r>=122?4:r>=115?3:r>=108?2:r>=100?1:0;};
 const statCls=v=>'s'+statTierOf(v);
 const STAT_LABEL={hp:'체력',hunger:'배고픔',energy:'에너지',atk:'공격력',def:'방어력',critDmg:'치명 피해',crit:'치명타율',aspd:'공격속도',int:'지능',mana:'마나'};
-/* 캐릭터 등급 기준: 능력치 총합(%) 또는 우수 이상 개수 중 하나를 채우면 그 등급 이상으로 오른다.
-   RARE 총합 1060/우수 6개 · UNIQUE 1080/7개 · EPIC 1100/8개 · LEGEND 1120/9개 · GOD 1140/10개.
-   등급은 내려가지 않는다(기존 캐릭터에도 불러올 때 반영). */
-const GRADE_STAT_NEED=[null,{sum:1060,good:6},{sum:1080,good:7},{sum:1100,good:8},{sum:1120,good:9},{sum:1140,good:10}];
+/* 등급별 색 구성 [보통,좋음,우수,전설,신화] 개수. 등급이 색으로 바로 보이게 고정한다.
+   NORMAL 보통·좋음 위주 · RARE 우수 위주에 전설 1개(UNIQUE 직전) · UNIQUE 전설 3~4개 ·
+   EPIC 신화 1개+전설 여럿 · LEGEND 신화 1개+나머지 거의 전설(우수 1개) · GOD 거의 다 신화(빨강). */
+const GRADE_STAT_PROFILE=[
+ [[5,4,1,0,0],[4,5,1,0,0],[4,4,2,0,0]],
+ [[0,3,6,1,0],[0,2,7,1,0],[0,4,5,1,0]],
+ [[0,1,6,3,0],[0,0,7,3,0],[0,1,5,4,0]],
+ [[0,0,4,5,1],[0,0,3,6,1],[0,0,5,4,1]],
+ [[0,0,1,8,1],[0,0,0,9,1],[0,0,1,7,2]],
+ [[0,0,0,2,8],[0,0,0,1,9],[0,0,0,3,7]]];
+/* 색상 점수: 보통0·좋음1·우수2·전설3·신화4, 10종 합계(최대 40).
+   등급 상승 기준은 각 등급 대표 구성보다 위, 다음 등급 대표 구성보다 아래에 둔다.
+   RARE 대표 17~19점이라 UNIQUE 기준 20점 직전이고, LEGEND 대표 30~31점이라 GOD 기준 34점까지
+   전설→신화 3~4개가 더 필요하다. 등급은 내려가지 않는다. */
+const GRADE_STAT_NEED=[0,13,20,25,29,34];
+const GRADE_STAT_FIT=[6,17,22,26,30,37]; // 이 점수 미만이면 등급에 안 맞는 옛 구성이라 대표 구성으로 맞춘다
 const statSumPct=d=>STAT_KEYS.reduce((a,k)=>a+Math.round(stOf(d,k)*100),0);
-const statGoodCount=d=>STAT_KEYS.filter(k=>statTierOf(stOf(d,k))>=2).length;
-function statGradeFloor(d){const sum=statSumPct(d),good=statGoodCount(d);let g=0;
- for(let i=1;i<GRADES.length;i++)if(sum>=GRADE_STAT_NEED[i].sum||good>=GRADE_STAT_NEED[i].good)g=i;
+const statPoints=d=>STAT_KEYS.reduce((a,k)=>a+statTierOf(stOf(d,k)),0);
+const statTierCounts=d=>{const c=[0,0,0,0,0];for(const k of STAT_KEYS)c[statTierOf(stOf(d,k))]++;return c;};
+function statGradeFloor(d){const pts=statPoints(d);let g=0;
+ for(let i=1;i<GRADES.length;i++)if(pts>=GRADE_STAT_NEED[i])g=i;
  return g;}
+const shuffled=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+const tiersOfProfile=prof=>prof.flatMap((n,t)=>Array(n).fill(t)).sort((a,b)=>b-a); // 높은 색부터
+function statValueInTier(tier,primary,rand){
+ const [lo,hi]=STAT_TIER_RANGE[tier],from=primary?lo+Math.ceil((hi-lo)/2):lo; // 주력 능력치는 같은 색 안에서도 위쪽
+ return (from+Math.floor(rand()*(hi-from+1)))/100;}
+function rollStats(sp,grade){
+ const profs=GRADE_STAT_PROFILE[clamp(grade,0,5)],r=Math.random();
+ const tiers=tiersOfProfile(profs[r<.55?0:r<.85?1:2]);
+ const primary=shuffled(STAT_PRIMARY[sp]),rest=shuffled(STAT_KEYS.filter(k=>!primary.includes(k)));
+ const order=[...primary,...rest],st={}; // 높은 색은 주력 능력치부터 배정
+ order.forEach((k,i)=>st[k]=statValueInTier(tiers[i],primary.includes(k),Math.random));
+ return st;}
+/* 옛 세이브 캐릭터: 색 점수가 등급 대표 구성에 못 미치면, 기존 순위를 유지한 채 대표 구성으로 맞춘다.
+   이미 등급에 맞거나 초월석으로 더 올린 캐릭터는 건드리지 않는다. 값은 이름 기준 결정적이라 다시 불러도 안 바뀐다. */
+function fitStatsToGrade(sp,grade,st,name){
+ const g=clamp(Math.round(grade)||0,0,5),pts=STAT_KEYS.reduce((a,k)=>a+statTierOf(st[k]??1),0);
+ if(pts>=GRADE_STAT_FIT[g])return st;
+ const tiers=tiersOfProfile(GRADE_STAT_PROFILE[g][0]);
+ const order=[...STAT_KEYS].sort((a,b)=>((st[b]??1)+(STAT_PRIMARY[sp].includes(b)?.03:0))-((st[a]??1)+(STAT_PRIMARY[sp].includes(a)?.03:0)));
+ const out={};
+ order.forEach((k,i)=>{let seed=nameHash(String(name||sp)+':'+k);
+  out[k]=statValueInTier(tiers[i],STAT_PRIMARY[sp].includes(k),()=>{seed=(seed*1103515245+12345)>>>0;return seed/4294967296;});});
+ return out;}
 function applyStatGrade(d){const before=d.grade||0,floor=statGradeFloor(d);
  if(floor>before){d.grade=floor;if(d.gradeUpFrom===undefined)d.gradeUpFrom=before;return floor;}
  return null;}
@@ -1966,7 +1998,8 @@ function normBuild(h,sp){
  for(const n of skillNodes(out)){const r=h.sk&&h.sk[n.id];if(Number.isFinite(r)&&r>0)out.sk[n.id]=clamp(Math.round(r),0,SK_MAX);}
  if(spSpent(out)>spEarned({...out,reb,lv}))out.sk={};
  const base=meanStats(sp);
- out.st=Object.fromEntries(STAT_KEYS.map(k=>{const v=h.st&&h.st[k];return [k,Number.isFinite(v)?clamp(v,.85,1.3):base[k]];}));
+ const rawSt=Object.fromEntries(STAT_KEYS.map(k=>{const v=h.st&&h.st[k];return [k,Number.isFinite(v)?clamp(v,.85,1.3):base[k]];}));
+ out.st=fitStatsToGrade(sp,Number.isFinite(h.grade)?h.grade:0,rawSt,h.name); // 등급에 맞는 색 구성으로 맞춤
  out.vr=Number.isInteger(h.vr)&&h.vr>=0&&h.vr<VARIANTS[sp].length?h.vr:nameHash(h.name)%VARIANTS[sp].length;
  return out;
 }
@@ -2658,7 +2691,7 @@ xp:0,gear:0,assign:'left',sat:100,sta:100,mood:90,hp:1,loot:0,lootV:0,purse:0,sk
 function newHeroData(sp,grade,lv=1){
  const d={sp,name:freshName(sp),grade,lv,xp:0,reb:0,gear:0,assign:'left',sat:100,sta:100,mood:90,hp:0,loot:0,lootV:0,purse:0,skin:'',ghost:false,adv:'',locked:false,bag:[],potions:[],equip:noEquip(),
   transcend:0,advStages:[],sk:{},st:rollStats(sp,grade),vr:Math.random()*VARIANTS[sp].length|0};
- applyStatGrade(d); // 능력치 총합·우수 이상 개수가 기준을 넘으면 등급 상승
+ applyStatGrade(d); // 색상 점수가 기준을 넘으면 등급 상승
  d.hp=maxHpOf(d);return d;
 }
 function updateTag(h){
@@ -3529,7 +3562,7 @@ function showGradeReveal(d,onDone){
  el.innerHTML=`<div class="rays" style="background:repeating-conic-gradient(from 0deg,${g.color}55 0 9deg,transparent 9deg 24deg)"></div>
  <div class="gname2" style="color:${g.color}">${g.name}</div>
  <div class="pic2">${dressHTML(d.sp,d.skin,`height:34cqw;width:${34*BODY[d.sp][0]}cqw`,d.reb,d.vr)}</div>
- <div class="who">${d.name} · ${SPECIES[d.sp].job}</div>${d.gradeUpFrom!==undefined&&d.gradeUpFrom<d.grade?`<div class="tap" style="color:${g.color}">능력치 총합 ${statSumPct(d)}% · 우수 이상 ${statGoodCount(d)}개로 ${GRADES[d.gradeUpFrom].name} → ${g.name} 등급 상승!</div>`:''}<div class="tap">눌러서 확인</div>`;
+ <div class="who">${d.name} · ${SPECIES[d.sp].job}</div>${d.gradeUpFrom!==undefined&&d.gradeUpFrom<d.grade?`<div class="tap" style="color:${g.color}">색상 점수 ${statPoints(d)}점으로 ${GRADES[d.gradeUpFrom].name} → ${g.name} 등급 상승!</div>`:''}<div class="tap">눌러서 확인</div>`;
  el.classList.add('show');
  el.onclick=()=>{el.classList.remove('show');el.onclick=null;if(onDone)onDone();};
  if(typeof sfx==='function')sfx(d.grade>=3?'levelup':'coin');
@@ -3926,7 +3959,7 @@ const TAB_BODY={
    ${bar(uiIcon('mana','🔵')+' 마나',h.mana/h.maxMana*100,'#4a7fe0',Math.round(h.mana)+'/'+h.maxMana)}
    ${bar(uiIcon('hunger','🍴')+' 배고픔',100-d.sat,'#f2a83b',Math.round(100-d.sat)+'%')}
    ${bar(uiIcon('energy','⚡')+' 에너지',d.sta,'#5aa7d6',Math.round(d.sta)+'%')}</div>
-  <div>능력치 총합 <b>${statSumPct(d)}%</b> · 우수 이상 <b>${statGoodCount(d)}개</b>${d.grade<5?` · 다음 <span style="color:${GRADES[d.grade+1].color};font-weight:900">${GRADES[d.grade+1].name}</span>까지 총합 ${Math.max(0,GRADE_STAT_NEED[d.grade+1].sum-statSumPct(d))}% 또는 우수 이상 ${Math.max(0,GRADE_STAT_NEED[d.grade+1].good-statGoodCount(d))}개`:' · 최고 등급'}</div>
+  <div>능력치 총합 <b>${statSumPct(d)}%</b> · 색상 점수 <b>${statPoints(d)}/40점</b>${d.grade<5?` · 다음 <span style="color:${GRADES[d.grade+1].color};font-weight:900">${GRADES[d.grade+1].name}</span>까지 ${Math.max(0,GRADE_STAT_NEED[d.grade+1]-statPoints(d))}점`:' · 최고 등급'}</div>
   ${statGrid(d)}
   <div>능력치 색: <span class="s0">보통</span> → <span class="s1">좋음</span> → <span class="s2">우수</span> → <span class="s3">전설</span> → <span class="s4">신화</span></div>
   ${d.job?`<div>📋 ${jobText(d.job)}</div>`:''}${d.potions.length?`<div>🧪 ${d.potions.map(potionName).join(' · ')}</div>`:''}`;
@@ -3958,7 +3991,7 @@ const TAB_BODY={
   const d=h.d,max=S.b.forge*3,stone=bestStone(),stones=STONE_IDS.reduce((a,id)=>a+(S.items[id]||0),0);
   const tr=d.transcend||0,ts=S.items.tstone||0;
   const transcend=`<div class="skillrow"><div class="ic">✴️</div><div class="bd">초월 ${tr}/20단계<small>1단계마다 공격력·최대 체력 +3% · 지금 +${tr*3}% · 보유 초월석 ${ts}개</small></div>${btn(tr>=20?'MAX':'초월하기','transcend',h.uid,tr<20&&ts>0?'gold':'off')}</div>`
-   +`<div>✴️ 초월석으로 능력치 색 올리기 <small>1개마다 한 단계 · 총합 ${statSumPct(d)}% · 우수 이상 ${statGoodCount(d)}개${d.grade<5?` · ${GRADES[d.grade+1].name}까지 총합 ${Math.max(0,GRADE_STAT_NEED[d.grade+1].sum-statSumPct(d))}% 또는 우수 ${Math.max(0,GRADE_STAT_NEED[d.grade+1].good-statGoodCount(d))}개`:' · 최고 등급'}</small></div>`
+   +`<div>✴️ 초월석으로 능력치 색 올리기 <small>1개마다 한 단계 · 색상 점수 ${statPoints(d)}/40점${d.grade<5?` · ${GRADES[d.grade+1].name}까지 ${Math.max(0,GRADE_STAT_NEED[d.grade+1]-statPoints(d))}점`:' · 최고 등급'}</small></div>`
    +STAT_KEYS.map(k=>{const tier=statTierOf(stOf(d,k));
      return `<div class="skillrow"><div class="ic">✴️</div><div class="bd">${STAT_LABEL[k]} <b class="s${tier}">${STAT_TIERS[tier].name}</b> ${Math.round(stOf(d,k)*100)}%<small>${tier>=4?'신화 최고 단계':`초월석 1개 → <b class="s${tier+1}">${STAT_TIERS[tier+1].name}</b> ${STAT_TIERS[tier+1].min}%`}</small></div>${btn(tier>=4?'신화':'한 단계 올리기','transcendStat',h.uid+':'+k,tier<4&&ts>0?'gold':'off')}</div>`;}).join('');
   const row=(ic,t,sub,r)=>`<div class="skillrow"><div class="ic">${ic}</div><div class="bd">${t}<small>${sub}</small></div><b>${r}</b></div>`;
@@ -4393,7 +4426,7 @@ const PANELS={
   const q=S.visitorQueue;
   const card=v=>{const d=v.d,sp=SPECIES[d.sp],c=recruitCost(d.grade),ck='dismiss'+v.id;
    return `<div class="ncard" style="border-color:${GRADES[d.grade].color}"><div class="pic">${dressHTML(d.sp,d.skin,`height:25cqw;width:${25*BODY[d.sp][0]}cqw`,d.reb,d.vr)}</div>
-   <div class="info">${gradeChip(d.grade)}<b>${d.name}</b><br>${variantOf(d.sp,d.vr).name} · ${sp.job}${d.gradeUpFrom!==undefined&&d.gradeUpFrom<d.grade?`<br><b style="color:${GRADES[d.grade].color}">능력치로 ${GRADES[d.gradeUpFrom].name} → ${GRADES[d.grade].name} 상승</b>`:''}${statGrid(d)}총합 ${statSumPct(d)}% · 우수 이상 ${statGoodCount(d)}개<br><span class="coin"></span> ${fmt(c)} · ${v.paid?'초대 (기다려요)':visitTime(v.life)+' 뒤 떠남'}</div>
+   <div class="info">${gradeChip(d.grade)}<b>${d.name}</b><br>${variantOf(d.sp,d.vr).name} · ${sp.job}${d.gradeUpFrom!==undefined&&d.gradeUpFrom<d.grade?`<br><b style="color:${GRADES[d.grade].color}">능력치로 ${GRADES[d.gradeUpFrom].name} → ${GRADES[d.grade].name} 상승</b>`:''}${statGrid(d)}총합 ${statSumPct(d)}% · 색상 점수 ${statPoints(d)}/40점<br><span class="coin"></span> ${fmt(c)} · ${v.paid?'초대 (기다려요)':visitTime(v.life)+' 뒤 떠남'}</div>
    <div class="btns">${btn('영입','recruit',v.id,hasRecruitRoom()&&S.gold>=c?'gold':'off')}${btn(confirmKey===ck?'확인':'보내기','dismiss',v.id,'danger')}</div></div>`;};
   if(sheetArg!=null){
    const invited=q.find(v=>v.id===sheetArg);
@@ -4496,14 +4529,14 @@ const PANELS={
   +sec('🐾 헌터 5종',`<div class="helpimgs">${img('hunters/cat-0','고양이 도적')}${img('hunters/dog-0','강아지 기사')}${img('hunters/hamster-0','햄스터 마법사')}${img('hunters/rabbit-0','토끼 궁수')}${img('hunters/bear-0','곰 버서커')}</div>
    <p>고양이 도적은 섀도우 스트라이크로 적 뒤로 순간이동해 3연속 베고, 강아지 기사는 실드 차지로 주변 적을 기절시키며 회복해요. 햄스터 마법사는 스타버스트로 넓은 범위를, 토끼 궁수는 멀티샷으로 화살 4발을 여러 적에게 쏘고, 곰 버서커는 어스 스매시로 주변을 내려치며 체력이 낮으면 광폭화해요. 햄스터는 다른 헌터보다 작아요.</p>
    <p>등급은 NORMAL · RARE · UNIQUE · EPIC · LEGEND · GOD 순으로 강해요. 주민 목록에서 헌터를 누르면 스테이터스 창이 열리고, 거기서 장비·인벤토리(가방 50칸, 실제 아이템 표시)·스킬·스킨을 보고 환생과 동작 지시(배치·따라가기)를 할 수 있어요. 배치 창에서는 카드를 끌어서 사냥터와 마을 사이를 옮길 수 있어요.</p>`)
-  +sec('📊 개체 능력치와 생김새',`<p>헌터는 모집할 때마다 능력치 10종(체력·배고픔·에너지·공격력·방어력·치명 피해·치명타율·공격속도·지능·마나)이 다르게 정해져요. 기준의 85~115%를 바탕으로 직업 주력 능력치와 높은 등급일수록 더 잘 나와요. 주력은 고양이 치명타율·치명 피해·공격속도, 강아지 체력·방어, 햄스터 지능·마나, 토끼 공격력·치명타율·공격속도, 곰 체력·공격력이에요. 배고픔·에너지가 높으면 덜 닳아요.</p>
-   <p>숫자 색: <span class="s0">보통(100% 미만)</span> · <span class="s1">하늘 좋음(100~107%)</span> · <span class="s2">보라 우수(108~114%)</span> · <span class="s3">주황 전설(115~121%)</span> · <span class="s4">빨강 신화(122% 이상)</span>. 털색·무늬·액세서리도 개체마다 달라요. 예전부터 있던 헌터는 종 평균 능력치를 받아요.</p>
-   <p>캐릭터 등급은 능력치 총합과 우수 이상 개수로도 올라요: RARE 총합 1060% 또는 우수 이상 6개, UNIQUE 1080%·7개, EPIC 1100%·8개, LEGEND 1120%·9개, GOD 1140%·10개예요. 지금 있는 캐릭터에도 이 기준이 반영되고, 등급은 내려가지 않아요.</p>
+  +sec('📊 개체 능력치와 생김새',`<p>헌터는 모집할 때마다 능력치 10종(체력·배고픔·에너지·공격력·방어력·치명 피해·치명타율·공격속도·지능·마나)이 등급에 맞는 색 구성으로 정해져요. 높은 색은 직업 주력 능력치부터 붙어요. 주력은 고양이 치명타율·치명 피해·공격속도, 강아지 체력·방어, 햄스터 지능·마나, 토끼 공격력·치명타율·공격속도, 곰 체력·공격력이에요. 배고픔·에너지가 높으면 덜 닳아요.</p>
+   <p>숫자 색: <span class="s0">보통(100% 미만)</span> · <span class="s1">하늘 좋음(100~107%)</span> · <span class="s2">보라 우수(108~114%)</span> · <span class="s3">주황 전설(115~121%)</span> · <span class="s4">빨강 신화(122% 이상)</span>. 털색·무늬·액세서리도 개체마다 달라요. 예전부터 있던 헌터도 등급에 맞는 색 구성으로 맞춰져요.</p>
+   <p>등급별 색 구성이에요: NORMAL은 보통·좋음 위주, RARE는 우수 위주에 전설 1개라 UNIQUE 바로 직전 수준, UNIQUE는 전설 3~4개, EPIC은 신화 1개에 전설 여럿, LEGEND는 신화 1개에 나머지가 거의 전설, GOD는 거의 다 신화(빨강)예요. 색상 점수(보통0·좋음1·우수2·전설3·신화4, 최대 40점)가 RARE 13점, UNIQUE 20점, EPIC 25점, LEGEND 29점, GOD 34점에 닿으면 등급이 올라요. 지금 있는 캐릭터에도 이 기준이 반영되고, 등급은 내려가지 않아요.</p>
    <p>장비 등급도 캐릭터 등급과 같은 NORMAL · RARE · UNIQUE · EPIC · LEGEND · GOD 체계예요. 헌터는 자기 등급과 맞는 장비만 장비 상점에서 사요. 등급이 오르면 새 등급 장비를 다시 맞춰 사요.</p>
    <p>스킬은 마나를 써요(기본 ${MANA_COST.base}, 환생 액티브 ${MANA_COST.active}, 궁극기 ${MANA_COST.ultimate}). 마나는 시간이 지나면 차고, 부족하면 스킬을 기다려요. 포션 상점의 마나 포션으로도 채워요. 지능은 햄스터의 스킬 피해와 마나량을 늘리고, 곰은 체력이 60% 아래로 낮을수록 더 강해져요.</p>`)
   +sec('✴️ 강화석과 초월석',`<p>강화석은 장비 강화용이에요. 몬스터가 지금 난이도 등급의 강화석(낡은~태초 8종)을 떨어뜨리고, 네임드·보스·지배자는 더 자주, 더 많이 줘요. 대장간 강화 때 가장 높은 등급부터 써서 비용을 20%~70% 깎아요. 없으면 전액이에요. 재료 상점에서 매입을 켜고 끌 수 있어요(기본 켜짐). 예전 '강화석'은 '강화석' 등급으로 쳐요.</p>
    <p>초월석은 헌터 능력치 강화용이에요. 몬스터는 떨어뜨리지 않고, 상점 초월석 팩(3,300원·임시 결제), 아레나 승리, 일일 목표(세 번째)·업적 보상, 원정에서 얻어요. 스테이터스 창 강화 탭에서 1개씩 써서 초월해요. 1단계마다 공격력·최대 체력 +3%, 최대 20단계예요.</p>
-   <p>초월석 1개로 능력치 하나의 색을 한 단계 올릴 수도 있어요(보통→좋음→우수→전설→신화). 올린 능력치는 다음 단계 최소값이 되고, 총합이나 우수 이상 개수가 기준을 채우면 캐릭터 등급도 바로 올라요.</p>`)
+   <p>초월석 1개로 능력치 하나의 색을 한 단계 올릴 수도 있어요(보통→좋음→우수→전설→신화). 올린 능력치는 다음 단계 최소값이 되고, 색상 점수가 기준을 채우면 캐릭터 등급도 바로 올라요.</p>`)
   +sec('⚔️ 사냥터와 적',`<div class="helpimgs"><figure style="flex:1"><img class="bgimg" src="assets-v2/hunt-bg.webp" alt="사냥터"></figure></div>
    <div class="helpimgs">${img('monsters/t1s0-move1','늑대')}${img('monsters/t1s1-move1','여우')}${img('monsters/t1s3-move1','뱀')}${img('monsters/t1s2-move1','멧돼지')}</div>
    <p>사냥터는 숲(Lv.1~25) · 깊은 숲(Lv.25~50) · 설원(Lv.50~75) · 용암(Lv.75~100) 네 곳이에요. 몬스터는 배정된 헌터 수준에 맞춰 등장해요. 권장 레벨보다 낮은 헌터를 보내면 위험해요. 사냥터마다 작은 동상이 하나씩 있어요. 동상을 누르면 그 사냥터 몬스터 수가 쉬움 5마리 → 보통 9마리 → 어려움 14마리 순으로 바뀌고, 어려움에서 쉬움으로 내려오면 30초 동안 다시 바꿀 수 없어요. 난이도는 🗺️ 메뉴의 ⚔️ 버튼에서 쉬움·보통·어려움·매우 어려움·극한·헬1·헬2·헬3 각 10단계, 모두 80단계 중에 골라요. 새 등급은 환생한 헌터 수와 모든 건물의 최소 레벨 조건을 채우면 열리고, 한 번 열린 등급은 다시 잠기지 않아요. 난이도는 자동으로 오르지 않으니 직접 올려주세요. 단계가 오를수록 적 체력·공격과 보상이 올라요. 등급이 오르면 사냥터 이름과 몬스터·필드 보스도 모두 더 강한 것으로 바뀌어요.</p>
@@ -4639,8 +4672,8 @@ const ACT={
   const up=applyStatGrade(d);
   h.maxHp=heroMaxHp(h);h.hp=d.ghost?0:h.maxHp;h.maxMana=maxManaOf(d);h.mana=h.maxMana;updateTag(h);
   fxEl('pillar',h.x,h.y,900);ring(h.x,h.y,up?GRADES[d.grade].color:'#ff5a48',up?42:30);
-  toast(up?`${d.name} ${STAT_LABEL[k]} ${STAT_TIERS[tier].name} → ${STAT_TIERS[tier+1].name}! 총합 ${statSumPct(d)}% · 우수 이상 ${statGoodCount(d)}개로 ${GRADES[d.grade].name} 등급 상승!`
-   :`${d.name} ${STAT_LABEL[k]} ${STAT_TIERS[tier].name} → ${STAT_TIERS[tier+1].name}! 총합 ${statSumPct(d)}% · 우수 이상 ${statGoodCount(d)}개`,true);
+  toast(up?`${d.name} ${STAT_LABEL[k]} ${STAT_TIERS[tier].name} → ${STAT_TIERS[tier+1].name}! 색상 점수 ${statPoints(d)}점으로 ${GRADES[d.grade].name} 등급 상승!`
+   :`${d.name} ${STAT_LABEL[k]} ${STAT_TIERS[tier].name} → ${STAT_TIERS[tier+1].name}! 색상 점수 ${statPoints(d)}/40점`,true);
   save();},
  spUp:a=>{const i=a.indexOf(':'),h=heroes.find(x=>x.uid===+a.slice(0,i)),id=a.slice(i+1);if(!h)return;const d=h.d;
   if(!skillNodes(d).some(n=>n.id===id)||(d.sk?.[id]||0)>=SK_MAX)return;
@@ -5251,7 +5284,7 @@ function parseSave(text){
    // 전직·초월·스킬·능력치·변형 (잘못된 값은 복구, 옛 d.adv 는 1차 전직으로)
    Object.assign(d,normBuild({...h,name:d.name},h.sp));
    if(Number.isInteger(h.gradeUpFrom)&&h.gradeUpFrom>=0&&h.gradeUpFrom<d.grade)d.gradeUpFrom=h.gradeUpFrom;else delete d.gradeUpFrom;
-   applyStatGrade(d); // 지금 캐릭터에도 능력치 총합·개수 등급 기준 반영
+   applyStatGrade(d); // 지금 캐릭터에도 색상 점수 등급 기준 반영
    // 가방: 실제 아이템 배열. 옛 저장은 loot 개수만큼 뼈로 채움
    d.bag=Array.isArray(h.bag)?h.bag.filter(id=>Object.hasOwn(ITEMS,id)).slice(0,bagCap(1))
      :Array.from({length:int(h.loot,0,bagCap(1),0)},()=>'bone');
