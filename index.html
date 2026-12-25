@@ -696,6 +696,17 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 .zones button.on{background:#e0a83c!important;color:#2a1a08!important;text-shadow:none!important}
 .tag,.fac,.gname,.sign,.statue .cap{background:none!important;border:none!important;box-shadow:none!important}
 .bubble{border:none!important;box-shadow:0 .6cqw 1.2cqw rgba(0,0,0,.35)!important}
+
+/* 초대한 동료 카드: 캐릭터 크게, 능력치는 작은 글자만 */
+.ncard{background:#241708!important;border:none!important;border-radius:2cqw!important;padding:2.4cqw!important;align-items:flex-start!important}
+.ncard .pic{flex:0 0 27cqw!important;height:29cqw!important}
+.ncard .info{color:#f3e5c3!important;font-size:max(3.4cqw,12px)!important}
+.ncard .info .statgrid{gap:.2cqw 2.4cqw!important;font-size:max(2.9cqw,11px)!important;margin:1.2cqw 0!important}
+.ncard .info .statgrid div{background:none!important;border-radius:0!important;padding:.15cqw 0!important;color:#c9b48a!important}
+.ncard .info .statgrid b.s0{color:#f3e5c3!important}
+.ncard .info .statgrid b.s1{color:#6fc7f2!important}
+.ncard .info .statgrid b.s2{color:#c99af2!important}
+.ncard .info .statgrid b.s3{color:#ffb04a!important}
 </style></head><body>
 <main id="stage">
 <div id="shaker"><div id="world">
@@ -4123,7 +4134,7 @@ const PANELS={
  newcomers(){
   const q=S.visitorQueue;
   const card=v=>{const d=v.d,sp=SPECIES[d.sp],c=recruitCost(d.grade),ck='dismiss'+v.id;
-   return `<div class="ncard" style="border-color:${GRADES[d.grade].color}"><div class="pic">${dressHTML(d.sp,d.skin,`height:12cqw;width:${12*BODY[d.sp][0]}cqw`,d.reb,d.vr)}</div>
+   return `<div class="ncard" style="border-color:${GRADES[d.grade].color}"><div class="pic">${dressHTML(d.sp,d.skin,`height:25cqw;width:${25*BODY[d.sp][0]}cqw`,d.reb,d.vr)}</div>
    <div class="info">${gradeChip(d.grade)}<b>${d.name}</b><br>${variantOf(d.sp,d.vr).name} · ${sp.job}${statGrid(d)}<span class="coin"></span> ${fmt(c)} · ${v.paid?'초대 (기다려요)':visitTime(v.life)+' 뒤 떠남'}</div>
    <div class="btns">${btn('영입','recruit',v.id,hasRecruitRoom()&&S.gold>=c?'gold':'off')}${btn(confirmKey===ck?'확인':'보내기','dismiss',v.id,'danger')}</div></div>`;};
   if(sheetArg!=null){
