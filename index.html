@@ -477,7 +477,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .area.town{background:url(assets-pixel/grounds/left-t1.jpg) center/cover no-repeat,#6fa348;image-rendering:pixelated}
 .zone.hunt{}
 .zone.hunt.ruler.px>div{display:none}
-.lot img.bld{position:absolute;left:50%;bottom:0;height:140%;width:auto;max-width:none;transform:translateX(-50%) rotate(calc(-1 * var(--rot,0deg)));image-rendering:pixelated;filter:drop-shadow(0 1cqw 1cqw rgba(0,0,0,.45))}
+.lot img.bld{position:absolute;left:50%;bottom:0;height:124%;width:auto;max-width:none;transform:translateX(-50%) rotate(calc(-1 * var(--rot,0deg)));image-rendering:pixelated;filter:drop-shadow(0 1cqw 1cqw rgba(0,0,0,.45))}
 .lot.haspx{background:none!important;border-color:transparent!important;box-shadow:none!important}
 .lot.haspx>:not(img){display:none}
 #stage.editing .lot.haspx.sel{box-shadow:0 0 0 1.1cqw #ffe45e,0 0 4cqw #ffe45e!important}
@@ -603,7 +603,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .unit .body,.unit img{visibility:visible!important;opacity:1}
 .unit.ghost .body{opacity:.58}
 .statue,.fac{pointer-events:auto}
-#well{z-index:12;position:absolute;left:48.15%;top:47%;width:26cqw;transform:translate(-50%,-94%) scaleY(1.04);transform-origin:50% 100%;pointer-events:none;filter:drop-shadow(0 1cqw .8cqw rgba(10,20,6,.55))}
+#well{z-index:12;position:absolute;left:48.15%;top:39.2%;width:26cqw;transform:translate(-50%,-94%) scaleY(1.04);transform-origin:50% 100%;pointer-events:none;filter:drop-shadow(0 1cqw .8cqw rgba(10,20,6,.55))}
 #well svg{display:block;width:100%;height:auto}
 #town .pad{display:none}
 .lot.unbuilt{background:none!important;border:none!important;box-shadow:none!important}
@@ -710,7 +710,7 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 
 .herotitle{font-size:7cqw;line-height:1.1;white-space:nowrap;text-shadow:2px 2px 0 #000}
 /* 등급 연출: 뽑았을 때 레어·레전드 느낌 */
-#gradeReveal{position:absolute;inset:0;z-index:600;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 50% 42%,rgba(0,0,0,.25),rgba(0,0,0,.78) 75%);cursor:pointer}
+#gradeReveal{position:absolute;inset:0;z-index:600;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 50% 42%,rgba(10,8,18,.88),rgba(4,3,10,.97) 72%);cursor:pointer}
 #gradeReveal.show{display:flex}
 #gradeReveal .rays{position:absolute;left:50%;top:42%;width:170cqw;height:170cqw;transform:translate(-50%,-50%);border-radius:50%;opacity:.5;animation:raysSpin 9s linear infinite}
 @keyframes raysSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
@@ -1066,10 +1066,10 @@ const SLOTS=[
  plot(104.2,50.8,'sw2'),plot(147,57,'s1'),       // 장비 상점(서쪽 아래) · 게시판(광장 아래 꽃밭)
  plot(128.3,69.2,'s2'),plot(220.8,68,'s2'),      // 재료 상점(남서) · 대장간(남동)
  plot(138,87.5,'s3'),plot(195.3,86.7,'s3'),      // 훈련장(남서 풀밭) · 아레나(남쪽 울타리 안)
- plot(225.6,50.8,'p1'),                          // 부활의 샘: 그림의 연못 자리
+ plot(217,51,'p1'),                          // 부활의 샘: 그림의 연못 자리
  plot(185.6,61.4,'s1'),                          // 포션 상점: 광장 남동쪽
- plot(177.2,3.9,'nw0'),plot(208,1.5,'ne1'),      // 마을회관(북쪽 흙터) · 전직소(북동 풀밭)
- plot(178,101.5,'s4'),plot(112,-1,'nw2')];       // 축복의 나무(남쪽 풀밭) · 여분(북서)
+ plot(177.2,3.9,'nw0'),plot(206,6,'ne1'),      // 마을회관(북쪽 흙터) · 전직소(북동 풀밭)
+ plot(176,97,'s4'),plot(114,7,'nw2')];       // 축복의 나무(남쪽 풀밭) · 여분(북서)
 // 맵 그림의 흙길 마디 [x,y] (roadPath가 이어서 사용)
 const ROAD={c:[170,41],pl:[150,37],pr:[193,37],nw0:[160,25],nw1:[151,14],nw2:[140,4],nw3:[122,-9],
  ne0:[191,26],ne1:[205,13],ne2:[222,7],ne3:[239,-8],w1:[138,34],w2:[120,34],w3:[105,38],
@@ -2007,7 +2007,7 @@ function pxFx(name,x,y,w,life=900){
  if(pxFxCount>=4||pxBad.has(path))return;
  const im=document.createElement('img');im.className='pxfx';im.alt='';
  im.onerror=()=>{pxBad.add(path);im.remove();};im.src=PX+path;
- im.style.left=((x+90)/5.4)+'%';im.style.top=((y+100)/3)+'%';im.style.width=w+'cqw';
+ im.style.left=((x+90)/5.4)+'%';im.style.top=((y+100)/3.6)+'%';im.style.width=w+'cqw';
  fx.appendChild(im);pxFxCount++;setTimeout(()=>{pxFxCount--;im.remove();},life);
 }
 // 사냥터 배경: 그림이 받아진 뒤에만 교체 (실패하면 기존 CSS 배경 유지)
@@ -2330,7 +2330,7 @@ function tickBubble(u,dt){if(u.bubbleT>0){u.bubbleT-=dt;
 function fxEl(cls,x,y,life,text){
  if(fx.childElementCount>36)fx.firstElementChild.remove(); // 동시 이펙트 상한: 번쩍임 방지
  const p=document.createElement('div');p.className=cls;if(text)setRich(p,text);
- p.style.left=((x+90)/5.4)+'%';p.style.top=((y+100)/3)+'%';fx.appendChild(p);
+ p.style.left=((x+90)/5.4)+'%';p.style.top=((y+100)/3.6)+'%';fx.appendChild(p);
  if(life)setTimeout(()=>p.remove(),life);
  return p;
 }
@@ -3382,15 +3382,15 @@ function removeNewcomer(id){
 }
 // 대기 중인 동료는 영입 전까지 정원에 포함하지 않는다.
 const hasRecruitRoom=()=>S.heroes.length<heroCap();
-function showGradeReveal(d){
- const g=GRADES[d.grade],el=$('gradeReveal');if(!el)return;
+function showGradeReveal(d,onDone){
+ const g=GRADES[d.grade],el=$('gradeReveal');if(!el){if(onDone)onDone();return;}
+ closeSheet(); // 짜잔 동안 뒤에 영입 창·캐릭터가 같이 보이지 않게
  el.innerHTML=`<div class="rays" style="background:repeating-conic-gradient(from 0deg,${g.color}55 0 9deg,transparent 9deg 24deg)"></div>
  <div class="gname2" style="color:${g.color}">${g.name}</div>
  <div class="pic2">${dressHTML(d.sp,d.skin,`height:34cqw;width:${34*BODY[d.sp][0]}cqw`,d.reb,d.vr)}</div>
  <div class="who">${d.name} · ${SPECIES[d.sp].job}</div><div class="tap">눌러서 확인</div>`;
  el.classList.add('show');
- const hide=()=>{el.classList.remove('show');el.onclick=null;};
- el.onclick=hide;setTimeout(()=>{if(el.classList.contains('show'))hide();},3400);
+ el.onclick=()=>{el.classList.remove('show');el.onclick=null;if(onDone)onDone();};
  if(typeof sfx==='function')sfx(d.grade>=3?'levelup':'coin');
 }
 function recruit(id){
@@ -3412,7 +3412,7 @@ function update(dt,visitDt){
  for(let i=projs.length-1;i>=0;i--){
   const p=projs[i];p.k=Math.min(1,p.k+dt/.25);
   const arc=p.kind==='magic'?Math.sin(p.k*Math.PI)*3.2:Math.sin(p.k*Math.PI)*1.1;const x=p.x+(p.target.x-p.x)*p.k,y=p.y+(p.target.y-4-p.y)*p.k-arc;
-  p.p.style.left=((x+90)/5.4)+'%';p.p.style.top=((y+100)/3)+'%';
+  p.p.style.left=((x+90)/5.4)+'%';p.p.style.top=((y+100)/3.6)+'%';
   p.p.style.transform=`translate(-50%,-50%) rotate(${Math.atan2((p.target.y-4-p.y)*1.78,p.target.x-p.x)}rad)`;
   if(p.k>=1){projs.splice(i,1);p.p.remove();p.cb();}
  }
@@ -3633,7 +3633,7 @@ function updateGroundNames(){
  for(const [side,x,y] of [['farleft',60,-80],['left',-5,20],['right',354,20],['farright',110,132]]){
   let el=groundEls[side];
   if(!el){el=groundEls[side]=document.createElement('div');el.className='gname';
-   el.style.left=((x+90)/5.4)+'%';el.style.top=((y+100)/3)+'%';world.insertBefore(el,$('deco'));}
+   el.style.left=((x+90)/5.4)+'%';el.style.top=((y+100)/3.6)+'%';world.insertBefore(el,$('deco'));}
   const name=PLACE[side],b=$(ZONE_BTN[side]);
   if(el.textContent!==name)el.textContent=name;
   if(b.textContent!==name)b.textContent=name;
@@ -4549,7 +4549,7 @@ const ACT={
   if(q.length>=QUEUE_MAX&&q.every(v=>v.paid)&&confirmKey!==ck){setConfirm(ck);return toast('⚠ 초대한 동료로 가득해요. 한 번 더 누르면 가장 오래된 동료가 떠나요',true);}
   setConfirm(null);
   if(kind==='gem')S.gems-=100;else S.gold-=150;
-  const invited=addNewcomer(kind);hud();save();goCam(120,46);openSheet('newcomers',invited.id);showGradeReveal(invited.d);},
+  const invited=addNewcomer(kind);hud();save();goCam(120,46);showGradeReveal(invited.d,()=>openSheet('newcomers',invited.id));},
  recruit,
  dismiss:a=>{const v=S.visitorQueue.find(x=>x.id===+a);if(!v)return;
   if(v.paid&&confirmKey!=='dismiss'+v.id){setConfirm('dismiss'+v.id);return;}
@@ -4753,7 +4753,7 @@ addEventListener('blur',()=>{touches.clear();drag=pinch=null;world.classList.rem
 const facEls={};
 function box(cls,px,py,w,h,rot){ // 마을 패널 기준 %로 네모 배치 (rot=기울기°)
  const d=document.createElement('div');d.className=cls;
- Object.assign(d.style,{left:(220+px)/5.4+'%',top:(py+100)/3+'%',width:w/5.4+'%',height:h/3+'%'});
+ Object.assign(d.style,{left:(220+px)/5.4+'%',top:(py+100)/3.6+'%',width:w/5.4+'%',height:h/3.6+'%'});
  if(rot)d.style.transform=`rotate(${rot}deg)`;
  $('town').appendChild(d);return d;
 }
@@ -4813,12 +4813,12 @@ for(const k in FAC){
 for(let i=0;i<14;i++){const d=document.createElement('img');d.className='deco-item';d.alt='';d.draggable=false;d.decoding='async';
  d.src='assets-pixel/deco/'+(i%3?'tree':'pine')+'.png';
  const x=80+(i%2)*7,y=-2+i*8.4;
- d.style.left=((x+90)/5.4)+'%';d.style.top=((y+100)/3)+'%';d.style.width=(15+(i%3)*2)+'cqw';
+ d.style.left=((x+90)/5.4)+'%';d.style.top=((y+100)/3.6)+'%';d.style.width=(15+(i%3)*2)+'cqw';
  d.style.transform='translate(-50%,-100%) scaleY(1.04)';d.style.zIndex=11;
  $('deco').appendChild(d);}
 /* 깊은 숲 양옆 경계 나무 벨트 + 마을 분위기 소품(가로등·꽃·표지판) */
 {const putDeco=(x,y,kind,w,z=11)=>{const d=document.createElement('img');d.className='deco-item';d.alt='';d.draggable=false;d.decoding='async';
-  d.src='assets-pixel/deco/'+kind+'.png';d.style.left=((x+90)/5.4)+'%';d.style.top=((y+100)/3)+'%';
+  d.src='assets-pixel/deco/'+kind+'.png';d.style.left=((x+90)/5.4)+'%';d.style.top=((y+100)/3.6)+'%';
   d.style.width=w+'cqw';d.style.transform='translate(-50%,-100%) scaleY(1.04)';d.style.zIndex=z;$('deco').appendChild(d);};
  for(let i=0;i<14;i++){const y=-2+i*8.4;
   putDeco(276+(i%2)*6,y,i%3?'deeppine':'deadtree',15+(i%3)*2);   // 깊은 숲 서쪽(마을 쪽)
@@ -4878,7 +4878,7 @@ for(let i=0;i<14;i++){const d=document.createElement('img');d.className='deco-it
  $('deco').prepend(cv);
  const imgs={};let drawT=0;
  const drawDeco=()=>{if(!stageW)measureStage();
-  const sc=stageW>520?.5:.75,W=Math.round(5.4*stageW*sc),H=Math.round(3*stageH*sc);
+  const sc=stageW>520?.5:.75,W=Math.round(5.4*stageW*sc),H=Math.round(3.6*stageH*sc);
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
   const g=cv.getContext('2d');g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;
   const sorted=[...decoDraw].sort((a,b)=>a.y-b.y);
@@ -4901,7 +4901,7 @@ const statueEls={};
 for(const side of SIDES){
  const [x,y]=STATUE_POS[side],el=document.createElement('button');
  el.className='statue';el.dataset.side=side;
- el.style.left=((x+90)/5.4)+'%';el.style.top=((y+100)/3)+'%';el.style.zIndex=Math.round(y+100)+40;
+ el.style.left=((x+90)/5.4)+'%';el.style.top=((y+100)/3.6)+'%';el.style.zIndex=Math.round(y+100)+40;
  el.setAttribute('aria-label','동상: 몬스터 수 바꾸기');
  el.innerHTML='<span class="body"></span><span class="base"></span><span class="cap"></span>';
  $('statues').appendChild(el);statueEls[side]=el;
@@ -4922,13 +4922,13 @@ let edit=null; // 배치 모드 중의 임시 배치 {layout,sel}. 완료해야 
 function drawLayout(layout){
  for(const k in FAC){
   const [px,py,w,h,rot]=SLOTS[layout[k]],el=lotEls[k],tag=facEls[k];
-  el.style.left=(220+px)/5.4+'%';el.style.top=(py+100)/3+'%';
-  el.style.width=w/5.4+'%';el.style.height=h/3+'%';el.style.zIndex=Math.round(py+h+20); // 남쪽 건물이 북쪽 건물 앞에 그려짐 (#town 안에서만)
-  tag.style.left=(220+px+w/2)/5.4+'%';tag.style.top=(py+h-2.2+100)/3+'%';tag.style.zIndex=Math.round(py+h+100)+1; // 이름표는 부지 밑변, 층은 그 y 기준(남쪽 헌터가 위로 지남)
+  el.style.left=(220+px)/5.4+'%';el.style.top=(py+100)/3.6+'%';
+  el.style.width=w/5.4+'%';el.style.height=h/3.6+'%';el.style.zIndex=Math.round(py+h+20); // 남쪽 건물이 북쪽 건물 앞에 그려짐 (#town 안에서만)
+  tag.style.left=(220+px+w/2)/5.4+'%';tag.style.top=(py+h-2.2+100)/3.6+'%';tag.style.zIndex=Math.round(py+h+100)+1; // 이름표는 부지 밑변, 층은 그 y 기준(남쪽 헌터가 위로 지남)
   el.style.setProperty('--rot',rot+'deg');el.style.transform=`rotate(${rot}deg) scaleY(1.04)`;tag.style.transform='translate(-50%,-30%) scaleY(1.04)';
   el.classList.remove('drag');tag.classList.remove('drag');
   for(const yd of yardEls[k]||[]){const wx=130+px+w*yd.fx,wy=py+h+yd.fy;
-   yd.el.style.left=((wx+90)/5.4)+'%';yd.el.style.top=((wy+100)/3)+'%';
+   yd.el.style.left=((wx+90)/5.4)+'%';yd.el.style.top=((wy+100)/3.6)+'%';
    yd.el.style.zIndex=Math.round(wy+100)+2;yd.el.style.transform=yd.el.dataset.base;
    yd.rec.x=wx;yd.rec.y=wy;}
   el.classList.toggle('sel',!!edit&&edit.sel===k);
