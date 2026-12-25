@@ -72,7 +72,9 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .sign small{display:block;color:#ffe49a;font-size:max(2.8cqw,11px)}
 .sign.mini{font-size:max(2.9cqw,11px);padding:.3cqw 2cqw;z-index:20}
 /* 사냥터 동상: 작게 세워 두고 누르면 몬스터 수 단계가 바뀜 */
-.statue{position:absolute;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;z-index:320;width:11cqw;text-align:center;cursor:pointer;background:none;border:none;padding:0;font-family:inherit}
+.statue{position:absolute;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;z-index:320;width:16.5cqw;text-align:center;cursor:pointer;background:none;border:none;padding:0;font-family:inherit}
+.statue::before{content:'';position:absolute;left:50%;bottom:4.5cqw;width:118%;height:4.2cqw;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(12,20,8,.55) 0 45%,rgba(12,20,8,.25) 65%,transparent 78%)}
+.statue img{position:relative;display:block;width:100%;height:auto;image-rendering:pixelated;filter:saturate(.88) brightness(.94) contrast(1.02);-webkit-mask-image:linear-gradient(#000 94%,rgba(0,0,0,.55));mask-image:linear-gradient(#000 94%,rgba(0,0,0,.55))}
 .statue .body{display:block;margin:0 auto;width:6.4cqw;height:8.6cqw;border-radius:46% 46% 18% 18%/58% 58% 14% 14%;background:linear-gradient(160deg,#cfd4d8,#8d979e 55%,#626d74);border:.45cqw solid #4c565d;box-shadow:inset -1.2cqw -1cqw 0 rgba(0,0,0,.22),0 1.2cqw 1.6cqw rgba(0,0,0,.4);position:relative}
 .statue .body::before{content:'🗿';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:5.2cqw;filter:grayscale(.4)}
 .statue .base{display:block;margin:-.4cqw auto 0;width:8.6cqw;height:2cqw;border-radius:1cqw;background:linear-gradient(#9aa3a9,#6b757c);border:.4cqw solid #4c565d;box-shadow:0 1cqw 1.4cqw rgba(0,0,0,.4)}
@@ -723,7 +725,27 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 /* 캐릭터 창 다듬기: 캐릭터 주인공, 슬롯 글자 안 잘리게, 어두운 배경 */
 .portrait{background:radial-gradient(75% 55% at 50% 82%,#4a3a1c 0 40%,transparent 72%),linear-gradient(#2b1d0e,#1a1006)!important;border:none!important;display:grid;place-items:end center}
 .portrait .dress{height:98%;aspect-ratio:.82}
-.ehgrid{grid-template-columns:17cqw minmax(0,1fr) 17cqw!important}
+.ehgrid{grid-template-columns:17cqw minmax(0,1fr) 17cqw!important;flex:none!important;height:46cqw}
+.ehslot{overflow:visible!important}
+.ehslot .iico{width:5cqw!important;height:5cqw!important}
+.ehslot{line-height:1.15!important;padding:.4cqw .2cqw!important}
+.ehslot .gs{font-size:max(2.1cqw,8.5px)!important;line-height:1.15!important}
+.tabbody.invtab{height:auto!important;min-height:0}
+.tabbody{height:46cqw}
+#sheet.full .btns .b,#sheet.full .tabs .b{min-height:8.2cqw}
+#sheet.full #sbody{gap:1cqw}
+.tabbody.invtab .bag i{height:4cqw}
+.ehexp{height:5.6cqw}
+.tabs .b{min-height:6.8cqw!important;font-size:max(2.8cqw,10.5px)!important;padding:.6cqw .1cqw!important}
+.assignrow .b{min-height:7cqw!important}
+.herobottom .b{min-height:7.4cqw!important}
+.herobottom .b:nth-child(1){flex:2.1}
+.herobottom .b:nth-child(2),.herobottom .b:nth-child(3){flex:.9;white-space:nowrap;font-size:max(2.9cqw,11px)}
+.herobottom .b:nth-child(4){flex:1.15}
+.tabbody.invtab .bag{max-height:17.6cqw;overflow-y:auto;touch-action:pan-y}
+.ehslot em{right:-.6cqw;top:-.8cqw}
+.herotitle{font-size:5.8cqw!important}
+.bagsum{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.45}
 .ehslot{font-size:max(2.45cqw,9.5px)!important;padding:.4cqw .5cqw!important;gap:.1cqw}
 .ehslot i{font-size:3.6cqw!important;line-height:1}
 .ehslot .iico{width:7cqw;height:7cqw}
@@ -1550,7 +1572,7 @@ const diffAtkMul=(lv=diffLv())=>1+tierOfLv(lv)*.45+subOfLv(lv)*.045;
 // 사냥터 몬스터 수 3단계 (사냥터마다 동상을 눌러 바꿈, 보스·네임드는 별도)
 const MOB_LEVELS=[{name:'쉬움',n:5},{name:'보통',n:9},{name:'어려움',n:14}];
 const MOB_CD_SEC=30; // 어려움에서 한 번 더 눌러 쉬움으로 내려오면 변경 쿨타임 30초
-const STATUE_POS={left:[54,40],right:[288,46],farleft:[164,-38],farright:[164,138]}; // 사냥터마다 작은 동상 1개 (출입문 근처)
+const STATUE_POS={left:[46,54],right:[294,56],farleft:[148,-36],farright:[148,144]}; // 사냥터마다 작은 동상 1개 (출입문 근처)
 const mobLevelOf=side=>clamp(S?.mobBy?.[side]??1,0,MOB_LEVELS.length-1);
 const mobCdLeft=side=>Math.max(0,((S?.mobCd?.[side]||0)-Date.now())/1000);
 const LEFT_FACING={wolf:1,fox:1,boar:1,snake:1,cat:1,dog:1,bear:1}; // 원본이 왼쪽을 보는 스프라이트
@@ -4159,7 +4181,7 @@ const PANELS={
   const skinIcon=d.skin&&SKINS[d.skin]?SKINS[d.skin].icon:'🐾';
   const path=advPath(d),combos=combosOf(path);
   const advBox=`<div style="margin-top:1cqw">🏛️ 전직 ${path.length}/3 ${path.map(n=>`${n.icon}${n.name}`).join(' → ')}${combos.length?`<br><small>🔗 연계: ${combos.map(c=>`${c[0]} (${modText(c[2])})`).join(', ')}</small>`:''}</div>${advNext(d)?`<div class="btns">${btn(canAdvance(d)?'⚔️ 전직 가능! 전직소로':'전직소에서 조건 보기','advGo',h.uid,canAdvance(d)?'gold':'')}</div>`:''}`;
-  return [`<span class="herotitle ${d.grade===5?'g5t':''}" style="color:${g.color}">${g.name} ${d.name}</span> <span style="font-size:3.6cqw">Lv.${d.lv} · ${jobNameOf(d)}</span>${btn(d.locked?'🔒 잠금 중':'🔓 잠금설정','lock',h.uid,d.locked?'on':'')}`,
+  return [`<span class="herotitle ${d.grade===5?'g5t':''}" style="color:${g.color}">${g.name} ${d.name}</span> <span style="font-size:3.6cqw">Lv.${d.lv} · ${jobNameOf(d)}</span>${btn(d.locked?'🔒':'🔓','lock',h.uid,d.locked?'on':'')}`,
   `<div class="ehmeta"><div class="ehstars">${stars}<small>환생 ${Math.min(d.reb,REBIRTH_MAX)}/${REBIRTH_MAX}</small></div>
    <div class="ehgold">🪙 ${fmt(d.purse)}</div></div>
   <div class="ehgrid">
@@ -4178,7 +4200,7 @@ const PANELS={
   <div class="tabbody${heroTab==='skin'?' skintab':heroTab==='skill'?' skilltab':heroTab==='inv'?' invtab':heroTab==='adv'?' advtab':''}">${TAB_BODY[heroTab](h)}</div>
   ${advBox}
   <div class="btns assignrow">${assignBtns(h,true)}</div>
-  <div class="btns">${btn(!nx?'♻ 환생 완료 (5/5)':max?`♻ 환생 · ${REB_SKILL_KIND[nx.kind]} 습득`:`♻ Lv.${d.lv}/${REBIRTH_LV} 환생 · ${REB_SKILL_KIND[nx.kind]}`,'rebirth',h.uid,max&&nx?'gold':'off')}${btn('목록','open','characters')}${btn('따라가기','find',h.uid)}${btn(confirmKey==='fire'+h.uid?'확인':'작별하기','fire',h.uid,'danger')}</div>`];
+  <div class="btns herobottom">${btn(!nx?'♻ 환생 완료 (5/5)':max?`♻ 환생 · ${REB_SKILL_KIND[nx.kind]} 습득`:`♻ Lv.${d.lv}/${REBIRTH_LV} 환생 · ${REB_SKILL_KIND[nx.kind]}`,'rebirth',h.uid,max&&nx?'gold':'off')}${btn('목록','open','characters')}${btn('따라가기','find',h.uid)}${btn(confirmKey==='fire'+h.uid?'확인':'작별하기','fire',h.uid,'danger')}</div>`];
  },
  characters(){
   // 전원을 카드로: 환생 가능한 주민을 맨 앞에, 그다음 등급·레벨 순. 누르면 스테이터스 창
@@ -4903,7 +4925,8 @@ for(const side of SIDES){
  el.className='statue';el.dataset.side=side;
  el.style.left=((x+90)/5.4)+'%';el.style.top=((y+100)/3.6)+'%';el.style.zIndex=Math.round(y+100)+40;
  el.setAttribute('aria-label','동상: 몬스터 수 바꾸기');
- el.innerHTML='<span class="body"></span><span class="base"></span><span class="cap"></span>';
+ const ART={left:'statue-forest',right:'statue-deep',farleft:'statue-snow',farright:'statue-lava'};
+ el.innerHTML=`<img src="assets-pixel/deco/${ART[side]}.png" alt="" draggable="false"><span class="cap"></span>`;
  $('statues').appendChild(el);statueEls[side]=el;
 }
 function updateStatues(){
