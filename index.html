@@ -475,7 +475,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .unit .dress img.px{position:absolute;left:50%;bottom:0;width:auto;max-width:none;transform:translateX(-50%)}
 .enemy .face{position:relative}
 .enemy .face img.px{position:absolute;left:50%;bottom:0;max-width:none;transform:translateX(-50%)}
-.pxfx{opacity:.55;position:absolute;z-index:118;pointer-events:none;transform:translate(-50%,-65%) scaleY(1.04);image-rendering:pixelated}
+.pxfx{opacity:.95;position:absolute;z-index:118;pointer-events:none;transform:translate(-50%,-79%) scaleY(1.04);image-rendering:pixelated}
 .area.town{background:url(assets-pixel/grounds/left-t1.jpg) center/cover no-repeat,#6fa348;image-rendering:pixelated}
 .zone.hunt{}
 .zone.hunt.ruler.px>div{display:none}
@@ -2043,8 +2043,9 @@ const SKILL_FX={cat:'cat-shadow-slash',dog:'dog-holy-shield',hamster:'hamster-st
 const ULT_FX={cat:'ultimate-cat-eclipse',dog:'ultimate-dog-bastion',hamster:'ultimate-hamster-nova',rabbit:'ultimate-rabbit-luna',bear:'ultimate-bear-collapse'};
 const FOE_FX={wolf:'buff',fox:'ice',snake:'poison',boar:'fire'};
 const RULER_FX={quake:'fire',barrage:'lightning',drain:'poison',curse:'poison',nova:'fire'};
+for(const n of [...Object.values(SKILL_FX),...Object.values(ULT_FX),'fire','ice','lightning','poison','heal','buff','critical','hit','level-up','revive'])pxImg('effects/'+n+'.webp');
 function pxFx(name,x,y,w,life=900){
- const path=`effects/${name}.gif`;
+ const path=`effects/${name}.webp`;
  if(pxFxCount>=4||pxBad.has(path))return;
  const im=document.createElement('img');im.className='pxfx';im.alt='';
  im.onerror=()=>{pxBad.add(path);im.remove();};im.src=PX+path;
