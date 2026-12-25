@@ -707,6 +707,18 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 .ncard .info .statgrid b.s1{color:#6fc7f2!important}
 .ncard .info .statgrid b.s2{color:#c99af2!important}
 .ncard .info .statgrid b.s3{color:#ffb04a!important}
+
+.herotitle{font-size:7cqw;line-height:1.1;white-space:nowrap;text-shadow:2px 2px 0 #000}
+/* 등급 연출: 뽑았을 때 레어·레전드 느낌 */
+#gradeReveal{position:absolute;inset:0;z-index:600;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 50% 42%,rgba(0,0,0,.25),rgba(0,0,0,.78) 75%);cursor:pointer}
+#gradeReveal.show{display:flex}
+#gradeReveal .rays{position:absolute;left:50%;top:42%;width:170cqw;height:170cqw;transform:translate(-50%,-50%);border-radius:50%;opacity:.5;animation:raysSpin 9s linear infinite}
+@keyframes raysSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#gradeReveal .gname2{position:relative;font-family:'Galmuri14',sans-serif;font-size:13cqw;line-height:1;text-shadow:3px 3px 0 #000,0 0 6cqw currentColor;animation:gradePop .45s cubic-bezier(.2,1.6,.4,1)}
+#gradeReveal .who{position:relative;font-size:6cqw;color:#fff3c4;text-shadow:2px 2px 0 #000;margin-top:1cqw}
+#gradeReveal .pic2{position:relative;margin-top:2cqw;animation:gradePop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes gradePop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+#gradeReveal .tap{position:relative;margin-top:3cqw;color:#e8dcc0;font-size:3.6cqw;text-shadow:1px 1px 0 #000}
 </style></head><body>
 <main id="stage">
 <div id="shaker"><div id="world">
@@ -774,7 +786,7 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 <div id="sheet"></div>
 <div id="itemPop"><div class="card" id="itemCard"></div></div>
 <div id="editBar"><div class="sub" id="editMsg"></div><div class="btns"><button class="b" data-act="editCancel">취소</button><button class="b" data-act="editDefault">기본 배치</button><button class="b gold" data-act="editDone">완료</button></div></div>
-<div id="toast"></div>
+<div id="toast"></div><div id="gradeReveal"></div>
 <button id="saveWarn" data-act="open" data-arg="settings">! 저장 안 됨 · 눌러서 확인</button>
 <nav class="bottom">
  <div class="zones">
@@ -3304,6 +3316,17 @@ function removeNewcomer(id){
 }
 // 대기 중인 동료는 영입 전까지 정원에 포함하지 않는다.
 const hasRecruitRoom=()=>S.heroes.length<heroCap();
+function showGradeReveal(d){
+ const g=GRADES[d.grade],el=$('gradeReveal');if(!el)return;
+ el.innerHTML=`<div class="rays" style="background:repeating-conic-gradient(from 0deg,${g.color}55 0 9deg,transparent 9deg 24deg)"></div>
+ <div class="gname2" style="color:${g.color}">${g.name}</div>
+ <div class="pic2">${dressHTML(d.sp,d.skin,`height:34cqw;width:${34*BODY[d.sp][0]}cqw`,d.reb,d.vr)}</div>
+ <div class="who">${d.name} · ${SPECIES[d.sp].job}</div><div class="tap">눌러서 확인</div>`;
+ el.classList.add('show');
+ const hide=()=>{el.classList.remove('show');el.onclick=null;};
+ el.onclick=hide;setTimeout(()=>{if(el.classList.contains('show'))hide();},3400);
+ if(typeof sfx==='function')sfx(d.grade>=3?'levelup':'coin');
+}
 function recruit(id){
  const v=S.visitorQueue.find(x=>x.id===+id);
  if(!v)return toast('방문 중인 헌터가 없어요');
@@ -4045,7 +4068,7 @@ const PANELS={
   const skinIcon=d.skin&&SKINS[d.skin]?SKINS[d.skin].icon:'🐾';
   const path=advPath(d),combos=combosOf(path);
   const advBox=`<div style="margin-top:1cqw">🏛️ 전직 ${path.length}/3 ${path.map(n=>`${n.icon}${n.name}`).join(' → ')}${combos.length?`<br><small>🔗 연계: ${combos.map(c=>`${c[0]} (${modText(c[2])})`).join(', ')}</small>`:''}</div>${advNext(d)?`<div class="btns">${btn(canAdvance(d)?'⚔️ 전직 가능! 전직소로':'전직소에서 조건 보기','advGo',h.uid,canAdvance(d)?'gold':'')}</div>`:''}`;
-  return [`<span class="${d.grade===5?'g5t':''}" style="color:${g.color}">Lv.${d.lv} ${d.name}</span> · ${jobNameOf(d)}${btn(d.locked?'🔒 잠금 중':'🔓 잠금설정','lock',h.uid,d.locked?'on':'')}`,
+  return [`<span class="herotitle ${d.grade===5?'g5t':''}" style="color:${g.color}">${g.name} ${d.name}</span> <span style="font-size:3.6cqw">Lv.${d.lv} · ${jobNameOf(d)}</span>${btn(d.locked?'🔒 잠금 중':'🔓 잠금설정','lock',h.uid,d.locked?'on':'')}`,
   `<div class="ehmeta"><div class="ehstars">${stars}<small>환생 ${Math.min(d.reb,REBIRTH_MAX)}/${REBIRTH_MAX}</small></div>
    <div class="ehgold">🪙 ${fmt(d.purse)}</div></div>
   <div class="ehgrid">
@@ -4433,7 +4456,7 @@ const ACT={
   if(q.length>=QUEUE_MAX&&q.every(v=>v.paid)&&confirmKey!==ck){setConfirm(ck);return toast('⚠ 초대한 동료로 가득해요. 한 번 더 누르면 가장 오래된 동료가 떠나요',true);}
   setConfirm(null);
   if(kind==='gem')S.gems-=100;else S.gold-=150;
-  const invited=addNewcomer(kind);hud();save();goCam(120,46);openSheet('newcomers',invited.id);},
+  const invited=addNewcomer(kind);hud();save();goCam(120,46);openSheet('newcomers',invited.id);showGradeReveal(invited.d);},
  recruit,
  dismiss:a=>{const v=S.visitorQueue.find(x=>x.id===+a);if(!v)return;
   if(v.paid&&confirmKey!=='dismiss'+v.id){setConfirm('dismiss'+v.id);return;}
