@@ -605,8 +605,9 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .unit .body,.unit img{visibility:visible!important;opacity:1}
 .unit.ghost .body{opacity:.58}
 .statue,.fac{pointer-events:auto}
-#well{z-index:12;position:absolute;left:48.15%;top:39.2%;width:26cqw;transform:translate(-50%,-94%) scaleY(1.04);transform-origin:50% 100%;pointer-events:none;filter:drop-shadow(0 1cqw .8cqw rgba(10,20,6,.55))}
-#well svg{display:block;width:100%;height:auto}
+#well{z-index:12;position:absolute;left:48.15%;top:41.2%;width:27.5cqw;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;pointer-events:none}
+#well::before{content:'';position:absolute;left:50%;bottom:-1.2cqw;width:104%;height:7cqw;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(24,30,10,.52) 0 42%,rgba(24,30,10,.24) 62%,transparent 76%)}
+#well img{position:relative;display:block;width:100%;height:auto;image-rendering:pixelated;filter:saturate(.96) contrast(1.02) drop-shadow(0 .7cqw .6cqw rgba(16,24,6,.45))}
 #town .pad{display:none}
 .lot.unbuilt{background:none!important;border:none!important;box-shadow:none!important}
 .lot.unbuilt::before{display:none!important}
@@ -799,6 +800,26 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 .skincard.on{border-color:#7cb35a}
 .skincard.sel{border-color:#ffe9a8;background:#3a2812}
 .tabbody.skintab{height:64cqw!important}
+.tierpick{display:flex;justify-content:flex-end;align-items:center;gap:1.6cqw;margin:1.6cqw 0}
+.tierpick label{font-size:max(3cqw,11px);color:#c9b48a}
+.tierpick select{font-family:inherit;font-size:max(3.4cqw,12.5px);font-weight:900;color:#ffe9a8;background:#3a2812;border:.45cqw solid #a87c34;border-radius:1.4cqw;padding:1.1cqw 2cqw;min-height:8.6cqw}
+/* 왼쪽 위 위치 표시: 두 줄로 나눠 잘리지 않게 */
+.top .lv{display:flex;flex-direction:column;justify-content:center;flex:1.5;padding:.8cqw 1.8cqw;line-height:1.18;overflow:visible}
+.top .lv #placeName{font-size:3.6cqw;white-space:nowrap}
+.top .lv small{display:block;margin:0;font-size:max(2.55cqw,10px);white-space:nowrap;color:#ffe49a}
+
+/* 지배자 전당 입구: 큰 나무 방벽 + 대문 (레이드 때 활짝 열림) */
+#gateTrees{position:absolute;inset:0;z-index:11;pointer-events:none}
+#gateTrees img{position:absolute;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;image-rendering:pixelated;filter:brightness(.78) saturate(1.05) drop-shadow(0 .8cqw .7cqw rgba(8,14,6,.55))}
+#rulerGate{position:absolute;left:64.07%;top:23.61%;width:35cqw;aspect-ratio:720/707;z-index:13;transform:translate(-50%,-100%) scaleY(1.04);transform-origin:50% 100%;pointer-events:none}
+#rulerGate::before{content:'';position:absolute;left:50%;bottom:-1cqw;width:108%;height:6.5cqw;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(10,12,8,.55) 0 42%,rgba(10,12,8,.24) 62%,transparent 76%)}
+#rulerGate img{position:absolute;image-rendering:pixelated}
+#rulerGate .frame{inset:0;width:100%;height:100%;z-index:2;filter:drop-shadow(0 .7cqw .6cqw rgba(8,10,6,.5))}
+#rulerGate .door{top:29.5%;width:20.5%;height:54.3%;z-index:1;transition:transform 1.15s cubic-bezier(.22,.9,.28,1)}
+#rulerGate .door.l{left:29.5%;transform-origin:0 50%}
+#rulerGate .door.r{left:50%;transform-origin:100% 50%}
+#rulerGate.open .door.l{transform:perspective(60cqw) rotateY(-72deg)}
+#rulerGate.open .door.r{transform:perspective(60cqw) rotateY(72deg)}
 </style></head><body>
 <main id="stage">
 <div id="shaker"><div id="world">
@@ -827,22 +848,8 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
  <div class="wallh" style="left:32.778%;top:29.333%;width:13.889%"></div><div class="wallh" style="left:53.333%;top:29.333%;width:13.889%"></div>
  <div class="wallh" style="left:32.778%;top:70.667%;width:13.889%"></div><div class="wallh" style="left:53.333%;top:70.667%;width:13.889%"></div>
  <!-- 사냥터 정보 표지판(이름·권장 레벨·헌터 수·보스 안내)은 표시하지 않음 -->
- <div id="well"><svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
-<polygon points="60,2 112,30 8,30" fill="#7a3b22" stroke="#4a2110" stroke-width="3"/>
-<polygon points="60,8 100,29 20,29" fill="#9a5230"/>
-<rect x="18" y="28" width="7" height="42" fill="#6b4423" stroke="#3d240e" stroke-width="2"/>
-<rect x="95" y="28" width="7" height="42" fill="#6b4423" stroke="#3d240e" stroke-width="2"/>
-<rect x="18" y="36" width="84" height="7" fill="#8a5a2b" stroke="#3d240e" stroke-width="2"/>
-<line x1="60" y1="43" x2="60" y2="58" stroke="#d9c9a8" stroke-width="3"/>
-<polygon points="50,58 70,58 66,72 54,72" fill="#8a5a2b" stroke="#3d240e" stroke-width="2"/>
-<ellipse cx="60" cy="78" rx="46" ry="15" fill="#5d6a72" stroke="#39434a" stroke-width="3"/>
-<ellipse cx="60" cy="75" rx="38" ry="11" fill="#2e7fb8"/>
-<ellipse cx="48" cy="73" rx="14" ry="4" fill="#8fd4f2" opacity=".8"/>
-<path d="M14 78 L20 102 Q60 112 100 102 L106 78 Q60 94 14 78Z" fill="#7d8a92" stroke="#39434a" stroke-width="3"/>
-<path d="M28 88 L30 100 M48 92 L48 104 M72 92 L72 104 M92 88 L90 100" stroke="#4c585f" stroke-width="3"/>
-<path d="M18 84 Q60 96 102 84" fill="none" stroke="#4c585f" stroke-width="2"/>
-</svg></div>
-<div id="deco"></div><div id="statues"></div><div id="facs"></div><div id="units"></div><div id="fx"></div>
+ <div id="well"><img src="assets-pixel/deco/well.webp" alt="" draggable="false"></div>
+<div id="gateTrees"><img src="assets-pixel/deco/deeppine.png" alt="" draggable="false" style="left:62.22%;top:20.83%;width:17cqw"><img src="assets-pixel/deco/pine.png" alt="" draggable="false" style="left:60.56%;top:18.33%;width:19cqw"><img src="assets-pixel/deco/deeppine.png" alt="" draggable="false" style="left:58.89%;top:15.83%;width:17cqw"><img src="assets-pixel/deco/deeppine.png" alt="" draggable="false" style="left:65.93%;top:26.39%;width:17cqw"><img src="assets-pixel/deco/tree.png" alt="" draggable="false" style="left:67.59%;top:28.89%;width:19cqw"><img src="assets-pixel/deco/deeppine.png" alt="" draggable="false" style="left:69.26%;top:31.39%;width:17cqw"></div><div id="rulerGate"><img class="door l" src="assets-pixel/deco/ruler-gate-door-l.webp" alt="" draggable="false"><img class="door r" src="assets-pixel/deco/ruler-gate-door-r.webp" alt="" draggable="false"><img class="frame" src="assets-pixel/deco/ruler-gate-frame.webp" alt="" draggable="false"></div><div id="deco"></div><div id="statues"></div><div id="facs"></div><div id="units"></div><div id="fx"></div>
 </div></div>
 <div id="sun"></div>
 <div id="tierFx"></div>
@@ -1123,10 +1130,22 @@ const BLOCKED=[[-63,-52,16,9],[-4,-55,15,9],[72,-61,34,12],[126,-55,14,9],[164,-
  [40,41,11,8],[-63,41,11,8],[34,89,12,7],[-74,86,12,8],[299,35,12,8],[369,65,13,8],[266,89,11,7],
  [-36,146,20,10],[45,164,22,11],[288,155,22,11],[385,146,20,10],[207,176,20,10],[407,179,18,10],[-47,185,18,9],
  [335,-84,32,13],[318,-54,8,6],[356,-38,8,6],[-30,214,20,10],[120,226,22,11],[300,216,20,10],[410,232,18,10],[30,242,18,9],[220,240,20,10]];
-const isBlocked=(x,y)=>BLOCKED.some(([cx,cy,rx,ry])=>((x-cx)/rx)**2+((y-cy)/ry)**2<1);
+/* 배경 나무 벨트(사냥터·마을 경계)도 이동 불가. 문이 있는 길목만 비워 둠 [x0,y0,x1,y1] */
+const BELT_RECTS=[
+ [62,-4,84,62],[62,78,84,115],          // 숲↔마을 (서쪽 문 y62~78)
+ [252,-4,280,42],[252,58,280,115],      // 깊은 숲↔마을 (동쪽 문 y42~58)
+ [-90,-20,108,-4],[128,-20,232,-4],     // 설원↔마을 (설원 문 x108~128, 지배자 길 x232~ 비움)
+ [-90,104,142,124],[162,104,450,124],   // 용암↔마을 (용암 문 x142~162)
+ [-90,-4,62,10],[280,-4,450,10],        // 숲·깊은 숲 북쪽 나무줄
+ [-90,100,62,124],[280,100,450,124]];   // 숲·깊은 숲 남쪽 나무줄
+const isBlocked=(x,y)=>BLOCKED.some(([cx,cy,rx,ry])=>((x-cx)/rx)**2+((y-cy)/ry)**2<1)
+ ||BELT_RECTS.some(([x0,y0,x1,y1])=>x>x0&&x<x1&&y>y0&&y<y1);
 function freePoint(f){for(let i=0;i<24;i++){const x=rnd(f.xmin,f.xmax),y=rnd(f.ymin,f.ymax);if(!isBlocked(x,y))return[x,y];}return[(f.xmin+f.xmax)/2,(f.ymin+f.ymax)/2];}
 function resolveBlocked(u){for(const[cx,cy,rx,ry]of BLOCKED){const dx=u.x-cx,dy=(u.y-cy)*1.7,d=Math.hypot(dx/rx,dy/(ry*1.7));
- if(d<1&&d>0){u.x=cx+dx/d;u.y=cy+dy/d/1.7;}else if(d===0)u.y=cy+ry;}}
+ if(d<1&&d>0){u.x=cx+dx/d;u.y=cy+dy/d/1.7;}else if(d===0)u.y=cy+ry;}
+ for(const[x0,y0,x1,y1]of BELT_RECTS){if(u.x<=x0||u.x>=x1||u.y<=y0||u.y>=y1)continue;
+  const dl=u.x-x0,dr=x1-u.x,dt=(u.y-y0)*1.7,db=(y1-u.y)*1.7,m=Math.min(dl,dr,dt,db);
+  if(m===dl)u.x=x0;else if(m===dr)u.x=x1;else if(m===dt)u.y=y0;else u.y=y1;}}
 const SIDES=Object.keys(FIELD);
 const inVillage=(x,y)=>x>78&&x<260&&y>-12&&y<112; // 마을 경계: 그림의 울타리 안쪽
 // 사냥터별 출입문 [연결된 길 마디, 문 위치]
@@ -1572,7 +1591,7 @@ const diffAtkMul=(lv=diffLv())=>1+tierOfLv(lv)*.45+subOfLv(lv)*.045;
 // 사냥터 몬스터 수 3단계 (사냥터마다 동상을 눌러 바꿈, 보스·네임드는 별도)
 const MOB_LEVELS=[{name:'쉬움',n:5},{name:'보통',n:9},{name:'어려움',n:14}];
 const MOB_CD_SEC=30; // 어려움에서 한 번 더 눌러 쉬움으로 내려오면 변경 쿨타임 30초
-const STATUE_POS={left:[46,54],right:[294,56],farleft:[148,-36],farright:[148,144]}; // 사냥터마다 작은 동상 1개 (출입문 근처)
+const STATUE_POS={left:[46,54],right:[294,56],farleft:[148,-36],farright:[122,148]}; // 사냥터마다 작은 동상 1개 (출입문 근처)
 const mobLevelOf=side=>clamp(S?.mobBy?.[side]??1,0,MOB_LEVELS.length-1);
 const mobCdLeft=side=>Math.max(0,((S?.mobCd?.[side]||0)-Date.now())/1000);
 const LEFT_FACING={wolf:1,fox:1,boar:1,snake:1,cat:1,dog:1,bear:1}; // 원본이 왼쪽을 보는 스프라이트
@@ -2709,11 +2728,12 @@ function removeEnemy(e){
 function removeMinions(){
  for(const m of enemies.filter(e=>e.minion))removeEnemy(m);
 }
+const syncRulerGate=()=>{const g=$('rulerGate');if(g)g.classList.toggle('open',!!(rulerUnit&&rulerUnit.hp>0));};
 function startRulerRaid(){
  const canRaid=h=>h.state!=='expedition'&&h.state!=='ghost'&&h.state!=='revive'; // 유령은 부활의 샘행이 먼저
  if(rulerUnit&&rulerUnit.hp>0){ // 이미 전용 사냥터에 있으면 전원 재집합
   heroes.forEach(h=>{if(canRaid(h)){h.assembled=h.state==='raid'&&h.assembled;h.state='raid';h.route=null;h.target=rulerUnit;h.queue=[];}});
-  goCam(rulerUnit.x-50,rulerUnit.y);ring(rulerUnit.x,rulerUnit.y,'#ff5a4a',44);
+  syncRulerGate();goCam(rulerUnit.x-50,rulerUnit.y);ring(rulerUnit.x,rulerUnit.y,'#ff5a4a',44);
   toast(`🔱 ${rulerUnit.name} 레이드 전원 집합!`,true);return;
  }
  const cd=rulerCdLeft();
@@ -2724,7 +2744,7 @@ function startRulerRaid(){
  e.cd=rnd(1,2);e.stun=0;e.aggro=null;e.respawn=0;e.speed=3.2;
  setupEnemy(e,r.def,false,null,true);place(e);enemies.push(e);
  e.rskills=r.skills.map((sk,i)=>({sk,t:i?9:5})); // 첫 사용까지 지연
- rulerUnit=e;rulerT=RULER_TIME;rulerSummonT=MINION_SEC;summonMinions(e);
+ rulerUnit=e;syncRulerGate();rulerT=RULER_TIME;rulerSummonT=MINION_SEC;summonMinions(e);
  ring(e.x,e.y-4,'#c05aff',64);ring(e.x,e.y-4,'#ffd75e',44);
  bubble(e,`🔱 ${r.title}`,3);
  heroes.forEach(h=>{if(canRaid(h)){h.state='raid';h.assembled=false;h.route=null;h.target=e;h.queue=[];bubble(h,'지배자 사냥터로 출발!',2.4);}});
@@ -2734,7 +2754,7 @@ function startRulerRaid(){
 }
 function rulerTimeout(){
  const e=rulerUnit;if(!e)return;
- rulerUnit=null;S.rulerCd=Date.now()+RULER_CD_FAIL*1000;
+ rulerUnit=null;syncRulerGate();S.rulerCd=Date.now()+RULER_CD_FAIL*1000;
  removeMinions();removeEnemy(e);
  endRaidHeroes('물러났어… 다음엔 꼭 잡자!');
  toast(`🔱 ${e.name}이(가) 물러났어요. ${RULER_CD_FAIL}초 뒤 재도전`,true);save();
@@ -2786,7 +2806,7 @@ function killEnemy(h,e){
    for(const id of got)S.items[id]=(S.items[id]||0)+1;
    toast(`전직 증표 획득: ${got.map(id=>ITEMS[id][1]).join(', ')}`,true);}
   S.rulerKills=(S.rulerKills||0)+1;S.rulerKillsByTier[e.tier]++;S.rulerCd=Date.now()+RULER_CD_KILL*1000;
-  rulerUnit=null;removeMinions();endRaidHeroes('지배자를 잡았다! 🎉');
+  rulerUnit=null;syncRulerGate();removeMinions();endRaidHeroes('지배자를 잡았다! 🎉');
   after(.5,()=>removeEnemy(e));
   save();
  }else if(e.boss){
@@ -3884,7 +3904,7 @@ const TAB_BODY={
 /* ---------- 건물별 전용 창 ---------- */
 let shopTier=null; // 상점·대장간 창에서 고른 난이도 등급 (창을 새로 열면 현재 난이도)
 const selTier=()=>shopTier??diffTier();
-const tierRow=()=>`<div class="tierrow">${DIFF.map((n,i)=>btn(n,'shopTier',i,i===selTier()?'on':'')).join('')}</div>`;
+const tierRow=()=>`<div class="tierpick"><label for="tierPick">난이도</label><select id="tierPick" data-tierpick aria-label="건물 난이도 선택">${DIFF.map((n,i)=>`<option value="${i}"${i===selTier()?' selected':''}>${n}</option>`).join('')}</select></div>`;
 const matLack=mats=>mats.filter(([id,n])=>(S.items[id]||0)<n).map(([id,n])=>`${ITEMS[id][1]} ${n-(S.items[id]||0)}개 부족`);
 const matLine=mats=>mats.map(([id,n])=>`${ITEMS[id][1]} ${fmt(S.items[id]||0)}/${n}`).join(' · ');
 const payMats=mats=>{for(const [id,n] of mats)S.items[id]-=n;};
@@ -4442,6 +4462,7 @@ function updateScrollHint(){
  sheet.classList.toggle('at-bottom',!sc||sc.scrollTop+sc.clientHeight>=sc.scrollHeight-8);
 }
 sheet.addEventListener('scroll',updateScrollHint,true);
+sheet.addEventListener('change',e=>{const sel=e.target.closest?.('[data-tierpick]');if(!sel)return;shopTier=clamp(+sel.value|0,0,DIFF.length-1);renderSheet(false,true);});
 
 function showItemInfo(arg){
  let file,name,lines=[];
