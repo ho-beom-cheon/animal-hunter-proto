@@ -638,7 +638,7 @@ body{background:#14220f;font-family:'Pretendard Variable',Pretendard,system-ui,-
 .lot.unbuilt.later::after{background:none;border:none;box-shadow:none;padding:0;font-size:max(2.2cqw,9px);opacity:.62;text-shadow:0 1px 2px #000,0 0 3px #000}
 /* 시작 화면: 마을 그림 위에 타이틀 + 로딩 막대. 움직임은 opacity·transform만 */
 #splash{position:absolute;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(9cqw + var(--sat)) 6cqw calc(10cqw + var(--sab));border:0;margin:0;width:100%;font-family:inherit;color:#fff3c4;text-align:center;cursor:pointer;background:#101c10;overflow:hidden;transition:opacity .6s}
-#splash::before{content:'';position:absolute;inset:-4%;background:url(assets-pixel/title.jpg) center/cover no-repeat;image-rendering:pixelated;animation:kenburns 24s ease-in-out infinite alternate}
+#splash::before{content:'';position:absolute;inset:-4%;background:url(assets-pixel/title.png) center/cover no-repeat;image-rendering:pixelated;animation:kenburns 24s ease-in-out infinite alternate}
 #splash::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(8,14,24,.55),transparent 30%,transparent 62%,rgba(6,10,6,.78)),radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.5))}
 @keyframes kenburns{from{transform:scale(1) translateY(0)}to{transform:scale(1.09) translateY(-1.6%)}}
 #splash>*{position:relative;z-index:1}
@@ -826,14 +826,14 @@ body,button,input,select,textarea{font-family:'Galmuri11','Galmuri14',sans-serif
 .pill{min-height:7.6cqw;padding:0 1.7cqw;font-size:3.2cqw;background:rgba(18,12,6,.62)!important}
 .iconbtn{width:8.6cqw;min-height:8.6cqw;background:rgba(18,12,6,.62)!important}
 .hud2{top:calc(11cqw + var(--sat));gap:1cqw;right:1.6cqw}
-.hud2 .hbtn{width:9.6cqw;height:9.6cqw;background:rgba(18,12,6,.66)!important}
-#hudFoldBtn{width:9.6cqw;height:6.4cqw}
+.hud2 .hbtn{width:9cqw;height:9cqw;background:rgba(18,12,6,.66)!important}
+#hudFoldBtn{width:9cqw;height:6.4cqw}
 .hud2 .hbtn .pxicon{width:4.8cqw;height:4.8cqw}
 .bottom{padding:2.6cqw 1.8cqw calc(1.5cqw + env(safe-area-inset-bottom))}
 .zones{gap:1cqw;margin-bottom:1.3cqw}
-.zones button{height:8.6cqw;font-size:2.55cqw;background:rgba(18,12,6,.62)!important}
+.zones button{height:7.6cqw;font-size:2.55cqw;background:rgba(18,12,6,.62)!important}
 .zones button.on{background:#e0a83c!important}
-.menu{height:10.6cqw;font-size:3.9cqw;background:rgba(32,20,10,.88)!important}
+.menu{height:9.6cqw;font-size:3.9cqw;background:rgba(32,20,10,.88)!important}
 .navrow .menu .pxicon{width:5.6cqw;height:5.6cqw}
 /* 이름표: 배경 없이 글자만, 작게 */
 .fac{font-size:max(2.55cqw,10px);padding:.2cqw .6cqw}
@@ -1598,7 +1598,7 @@ const diffUnlocked=()=>(unlockedTier()+1)*DIFF_SUB;
 function syncDiffUnlock(){
  const t=reqTier();if(t<=(S.diffUnlockTier||0))return;
  S.diffUnlockTier=t;
- toast(`🔓 난이도 ${DIFF[t]} 해금! 🗺️ 메뉴의 ⚔️에서 고를 수 있어요`,true);save();
+ toast(`난이도 ${DIFF[t]} 해금! 메뉴의 에서 고를 수 있어요`,true);save();
 }
 // 잠긴 등급에 무엇이 부족한지
 function diffLack(t){
@@ -1858,7 +1858,7 @@ function claimQuest(a){
  if(!reward)return;
  if(reward.tstone)S.items.tstone=(S.items.tstone||0)+reward.tstone;
  S.gold+=reward.gold;addGems(reward.gems);hud();save(); // 보상 골드는 '골드 획득' 통계에서 제외
- toast(`🎁 보상 수령 완료! ${rewardText(reward)}`,true);
+ toast(`보상 수령 완료! ${rewardText(reward)}`,true);
 }
 const upCost=k=>Math.round(FAC[k].base*Math.pow(1.65,S.b[k]-1));
 const statMul=d=>GRADES[d.grade].mult*(1+d.reb*.35)*(1+(d.transcend||0)*.03);
@@ -2637,7 +2637,7 @@ function rebirth(h){
  pxFx('buff',h.x,h.y-4,16,1000);
  updateTag(h);fxEl('pillar',h.x,h.y,900);ring(h.x,h.y,'#8ff0ff',36);pop(h,'환생!','lvup');addGems(30);
  bubble(h,`${sk.icon} ${REB_SKILL_KIND[sk.kind]} 「${sk.name}」 습득!`,3.5);
- toast(`${d.name} 환생 ${d.reb}회! ${REB_SKILL_KIND[sk.kind]} 「${sk.name}」 습득 · 👕 ${rebOutfitOf(d).name}으로 착장 업그레이드 · 숲에 자동 배치`,true);
+ toast(`${d.name} 환생 ${d.reb}회! ${REB_SKILL_KIND[sk.kind]} 「${sk.name}」 습득 · ${rebOutfitOf(d).name}으로 착장 업그레이드 · 숲에 자동 배치`,true);
  save();
 }
 function removeHero(h){
@@ -2759,11 +2759,11 @@ function startRulerRaid(){
  if(rulerUnit&&rulerUnit.hp>0){ // 이미 전용 사냥터에 있으면 전원 재집합
   heroes.forEach(h=>{if(canRaid(h)){h.assembled=h.state==='raid'&&h.assembled;h.state='raid';h.route=null;h.target=rulerUnit;h.queue=[];}});
   syncRulerGate();goCam(rulerUnit.x-50,rulerUnit.y);ring(rulerUnit.x,rulerUnit.y,'#ff5a4a',44);
-  toast(`🔱 ${rulerUnit.name} 레이드 전원 집합!`,true);return;
+  toast(`${rulerUnit.name} 레이드 전원 집합!`,true);return;
  }
  const cd=rulerCdLeft();
- if(cd>0)return toast(`🔱 지배자 재도전까지 ${Math.ceil(cd)}초`);
- if(!heroes.some(canRaid))return toast('👻 싸울 수 있는 헌터가 없어요. 부활을 기다려주세요',true);
+ if(cd>0)return toast(`지배자 재도전까지 ${Math.ceil(cd)}초`);
+ if(!heroes.some(canRaid))return toast('싸울 수 있는 헌터가 없어요. 부활을 기다려주세요',true);
  const r=rulerDef(),e=makeUnit(r.def[0],r.def[3],r.def[4],'enemy boss');
  e.side='ruler';e.x=e.tx=(RULER_FIELD.xmin+RULER_FIELD.xmax)/2;e.y=e.ty=(RULER_FIELD.ymin+RULER_FIELD.ymax)/2;e.px=e.x;e.py=e.y;
  e.cd=rnd(1,2);e.stun=0;e.aggro=null;e.respawn=0;e.speed=3.2;
@@ -2771,10 +2771,10 @@ function startRulerRaid(){
  e.rskills=r.skills.map((sk,i)=>({sk,t:i?9:5})); // 첫 사용까지 지연
  rulerUnit=e;syncRulerGate();rulerT=RULER_TIME;rulerSummonT=MINION_SEC;summonMinions(e);
  ring(e.x,e.y-4,'#c05aff',64);ring(e.x,e.y-4,'#ffd75e',44);
- bubble(e,`🔱 ${r.title}`,3);
+ bubble(e,`${r.title}`,3);
  heroes.forEach(h=>{if(canRaid(h)){h.state='raid';h.assembled=false;h.route=null;h.target=e;h.queue=[];bubble(h,'지배자 사냥터로 출발!',2.4);}});
  goCam(e.x-50,e.y);
- toast(`🔱 지배자 ${e.name} 출현! (보스 전용 사냥터 · ${tierName()} 난이도)`,true);
+ toast(`지배자 ${e.name} 출현! (보스 전용 사냥터 · ${tierName()} 난이도)`,true);
  save();
 }
 function rulerTimeout(){
@@ -2782,7 +2782,7 @@ function rulerTimeout(){
  rulerUnit=null;syncRulerGate();S.rulerCd=Date.now()+RULER_CD_FAIL*1000;
  removeMinions();removeEnemy(e);
  endRaidHeroes('물러났어… 다음엔 꼭 잡자!');
- toast(`🔱 ${e.name}이(가) 물러났어요. ${RULER_CD_FAIL}초 뒤 재도전`,true);save();
+ toast(`${e.name}이(가) 물러났어요. ${RULER_CD_FAIL}초 뒤 재도전`,true);save();
 }
 // 몬스터 수 단계 적용: 사냥터마다 목표 수에 맞춰 일반 몬스터를 늘리거나 줄임 (보스·네임드는 유지)
 function applyMobLevel(only){
@@ -2800,7 +2800,7 @@ function applyMobLevel(only){
 }
 function cycleMob(side){
  const cd=mobCdLeft(side);
- if(cd>0)return toast(`🗿 ${PLACE[side]} 동상 쿨타임 ${Math.ceil(cd)}초`);
+ if(cd>0)return toast(`${PLACE[side]} 동상 쿨타임 ${Math.ceil(cd)}초`);
  const cur=mobLevelOf(side),next=(cur+1)%MOB_LEVELS.length;
  S.mobBy[side]=next;
  if(next<cur)S.mobCd[side]=Date.now()+MOB_CD_SEC*1000; // 어려움에서 쉬움으로 내려오면 30초 쿨타임
@@ -2825,7 +2825,7 @@ function killEnemy(h,e){
   const raid=raidQualifiers(e);
   for(const o of raid)gainXp(o,xp*10);
   ring(e.x,e.y-4,'#c05aff',70);
-  toast(`🔱 지배자 ${e.name} 토벌!`,true);
+  toast(`지배자 ${e.name} 토벌!`,true);
   { // 전직의 증표: 1차 확정, 2차 50%, 3차 25%
    const got=[1,.5,.25].map((p,i)=>Math.random()<p?'advtok'+(i+1):null).filter(Boolean);
    for(const id of got)S.items[id]=(S.items[id]||0)+1;
@@ -2837,7 +2837,7 @@ function killEnemy(h,e){
  }else if(e.boss){
   const raid=raidQualifiers(e);
   for(const o of raid)gainXp(o,xp*6);
-  toast(`👑 ${e.name} 토벌!`,true);
+  toast(`${e.name} 토벌!`,true);
   boss[e.side].u=null;boss[e.side].t=90;boss[e.side].n++;
   after(.5,()=>removeEnemy(e));
  }else if(e.named){
@@ -2902,7 +2902,7 @@ function becomeGhost(h){
  for(const e of enemies)if(e.aggro===h)e.aggro=null;
  updateTag(h);ring(h.x,h.y-3,'#8fd8ff',30);pop(h,'👻 사망','info');
  bubble(h,'유령이 됐어. 부활의 샘으로 갈게',3.4);
- toast(`👻 ${d.name} 사망! 유령이 되어 부활의 샘으로 가요`,true);
+ toast(`${d.name} 사망! 유령이 되어 부활의 샘으로 가요`,true);
  save();
 }
 function reviveHero(h){
@@ -3053,7 +3053,7 @@ function useEnemySkill(e,h){
  e.casting=.65;e.cd=Math.max(e.cd,1.2);
  e.skillCd=rnd(...sk.cd)*(e.boss?.75:1)*(e.enraged?.7:1);
  setWalk(e,false);setFacing(e,h.x-e.x);playAct(e,'skill',.95);
- bubble(e,`${e.boss?'👑':'⭐'} ${sk.icon} ${sk.name}!`,1.6);
+ bubble(e,`${e.boss?'':'⭐'} ${sk.icon} ${sk.name}!`,1.6);
  ring(e.x,e.y,sk.color,Math.round(radius*1.7)); // 시전 예고 링 (기절시키면 중단)
  after(.65,()=>{
   if(e.hp<=0)return;
@@ -3096,7 +3096,7 @@ function useRulerSkill(e,s){
  e.casting=k.cast;e.castBroken=false;e.cd=Math.max(e.cd,k.cast+.4);
  s.t=sk.cd*(e.enraged?.8:1);
  setWalk(e,false);playAct(e,'skill',k.cast+.4);
- bubble(e,`🔱 ${sk.icon} ${sk.name}!`,k.cast+.8);
+ bubble(e,`${sk.icon} ${sk.name}!`,k.cast+.8);
  ring(e.x,e.y,k.color,Math.round(k.radius*1.7)); // 시전 예고 링 (기절시키면 중단)
  if(k.cast>1)after(k.cast*.55,()=>{if(e===rulerUnit&&!e.castBroken)ring(e.x,e.y,k.color,Math.round(k.radius*2));});
  after(k.cast,()=>{
@@ -3206,7 +3206,7 @@ function useFacility(h,key){
   for(const [k,v,price] of picks){S.shopStock[k][stockKey(v)]--;d.purse-=price;d.equip[k]=v;addGold(price,h);}
   const old=h.maxHp;h.maxHp=heroMaxHp(h);h.hp=Math.min(h.maxHp,h.hp+Math.max(0,h.maxHp-old));
   if(useLink('weapon'))d.mood=clamp(d.mood+10,0,100);
-  bubble(h,`🛍${picks.map(([k,v])=>gearName(k,v)).join(', ')} 구매!`,3);ring(h.x,h.y-4,'#ffd75e',18);
+  bubble(h,`${picks.map(([k,v])=>gearName(k,v)).join(', ')} 구매!`,3);ring(h.x,h.y-4,'#ffd75e',18);
   return;
  }
  if(key==='potion'){
@@ -3214,13 +3214,13 @@ function useFacility(h,key){
   if(!picks.length){bubble(h,'구경 잘 했다');return;}
   const off=useLink('potion')?.9:1;
   for(const [id,price] of picks){const p=Math.round(price*off);S.potionStock[id]--;d.purse-=p;d.potions.push(id);addGold(p,h);}
-  bubble(h,`🧪 포션 ${picks.length}개 구매!`,2.6);ring(h.x,h.y-4,'#ff9df0',18);
+  bubble(h,`포션 ${picks.length}개 구매!`,2.6);ring(h.x,h.y-4,'#ff9df0',18);
   return;
  }
  if(key==='forge'){
   const stone=bestStone(),base=forgePrice(d);
   if(d.gear<S.b.forge*3&&d.purse>=base){const cost=Math.round(base*(useLink('forge')?.9:1));
-   d.purse-=cost;if(stone)S.items[stone]--;d.gear++;addGold(cost,h);h.maxHp=heroMaxHp(h);bubble(h,`장비 +${d.gear}! ⚒${stone?` ${ITEMS[stone][0]}${ITEMS[stone][1]} 사용`:''}`);ring(h.x,h.y-4,'#ffb05a',16);}
+   d.purse-=cost;if(stone)S.items[stone]--;d.gear++;addGold(cost,h);h.maxHp=heroMaxHp(h);bubble(h,`장비 +${d.gear}! ${stone?` ${ITEMS[stone][0]}${ITEMS[stone][1]} 사용`:''}`);ring(h.x,h.y-4,'#ffb05a',16);}
   else bubble(h,'장비 손질 끝!');
   return;
  }
@@ -3392,7 +3392,7 @@ function updateEnemy(e,dt){
  if(e.aggro&&!e.origin)e.origin={x:e.x,y:e.y}; // 순찰 중 교전을 시작한 자리
  if(e.boss&&!e.enraged&&e.hp<e.maxHp*.3){ // 보스 광폭화
   e.enraged=true;e.atk*=1.3;e.speed*=1.25;e.skillCd=Math.min(e.skillCd,2);
-  bubble(e,(e.ruler?'🔱':'👑')+' 광폭화!',2);ring(e.x,e.y,'#ff5a4a',56);
+  bubble(e,(e.ruler?'':'')+' 광폭화!',2);ring(e.x,e.y,'#ff5a4a',56);
  }
  if(e.casting>0){e.casting-=dt;setWalk(e,false);return;} // 스킬 시전 중 이동·공격 정지
  if(e.ruler){
@@ -3428,7 +3428,7 @@ const recruitCost=g=>Math.round(GRADES[g].cost*(1+Math.max(0,S.heroes.length-5)*
 const evictIndex=q=>Math.max(0,q.findIndex(v=>!v.paid));
 function addNewcomer(paid){
  const q=S.visitorQueue;
- if(q.length>=QUEUE_MAX){const [gone]=q.splice(evictIndex(q),1);toast(`🧳 대기열이 가득 차서 ${gone.d.name} 동료가 떠나요`,true);}
+ if(q.length>=QUEUE_MAX){const [gone]=q.splice(evictIndex(q),1);toast(`대기열이 가득 차서 ${gone.d.name} 동료가 떠나요`,true);}
  const sp=pick(Object.keys(SPECIES));
  q.push({id:q.reduce((a,v)=>Math.max(a,v.id),0)+1,d:newHeroData(sp,rollGrade(paid==='gem')),paid:paid||null,life:VISIT_LIFE});
  syncVisitor();
@@ -3445,7 +3445,7 @@ function syncVisitor(){
  const d=v.d,sp=d.sp,u=makeUnit(sp,SPECIES[sp].h,'','visitor');
  u.d=d;u.entry=v;u.x=v.paid==='gem'?PLAZA.x:GUILD.x;u.y=v.paid==='gem'?PLAZA.y+2:GUILD.y;u.tx=PLAZA.x+rnd(-12,12);u.ty=PLAZA.y+rnd(-1,4);
  u.tagEl.innerHTML=`<span class="${d.grade===5?'g5t':''}" style="color:${GRADES[d.grade].color}">Lv.${d.lv} ${d.name}</span>`; // 방문 헌터도 레벨+이름만, 등급은 색으로
- u.hpBox.style.display='none';dressUnit(u);visitor=u;place(u);bubble(u,'동료 할래요? 👆',v.paid?1e9:v.life);
+ u.hpBox.style.display='none';dressUnit(u);visitor=u;place(u);bubble(u,'동료 할래요? ',v.paid?1e9:v.life);
 }
 function removeNewcomer(id){
  const i=S.visitorQueue.findIndex(v=>v.id===id);if(i<0)return;
@@ -3490,8 +3490,8 @@ function update(dt,visitDt){
  for(const side of SIDES){
   const b=boss[side];
   if(!b.u){b.t-=dt;
-   if(b.t<=0){b.u=makeEnemy(side,bossDef(side),true);bubble(b.u,`👑 ${b.u.skill.icon} ${b.u.skill.name} 조심!`,2.5);
-    toast(`👑 ${b.u.name} 출현! (${PLACE[side]})`);}}
+   if(b.t<=0){b.u=makeEnemy(side,bossDef(side),true);bubble(b.u,`${b.u.skill.icon} ${b.u.skill.name} 조심!`,2.5);
+    toast(`${b.u.name} 출현! (${PLACE[side]})`);}}
  }
  if(rulerUnit&&rulerUnit.hp>0){
   rulerSummonT-=dt;if(rulerSummonT<=0){rulerSummonT=MINION_SEC;summonMinions(rulerUnit);}
@@ -3640,7 +3640,7 @@ function startExpedition(){
  if(unlockedTier()<d.tier)return toast(`원정 잠김: ${DIFF[d.tier]} 난이도 해금 필요`,true);
  S.expedition={dest:expDest,tier:diffTier(),dlv:diffLv(),members:list.map(h=>h.d.name),endsAt:Date.now()+d.sec*1000};
  applyExpeditionAway();save();
- toast(`🧭 원정대 출발! ${d.icon} ${d.name} · ${list.map(h=>h.d.name).join(', ')} · ${fmtTime(d.sec)} 뒤 귀환`,true);
+ toast(`원정대 출발! ${d.icon} ${d.name} · ${list.map(h=>h.d.name).join(', ')} · ${fmtTime(d.sec)} 뒤 귀환`,true);
 }
 function finishExpedition(){
  const ex=S.expedition;if(!ex)return;
@@ -3666,7 +3666,7 @@ function finishExpedition(){
  S.expedition=null;S.expDone=(S.expDone||0)+1;
  S.expLast=`${d.icon} ${d.name} ${ok?'원정 성공':'원정 고전'}`;
  addGold(gold);if(gems)addGems(gems);hud();save();
- toast(`🧭 원정대 귀환! ${S.expLast} · ${drops}${got.tstone?' · 초월석 획득!':''}`,true);
+ toast(`원정대 귀환! ${S.expLast} · ${drops}${got.tstone?' · 초월석 획득!':''}`,true);
 }
 
 /* ---------- HUD ---------- */
@@ -3716,7 +3716,7 @@ const canDouble=()=>!!(S.speed2||S.speed3); // 옛 3배속 팩 보유자도 2배
 const maxSpeed=()=>canDouble()?2:1;
 const speedMul=()=>S.speed>=2?2.2:1.2; // 표시 1×=실제 1.2배, 표시 2×=실제 2.2배
 function toggleSpeed(target){
- if(!canDouble())return toast('🔒 상점에서 2배속 팩을 구매해 주세요');
+ if(!canDouble())return toast('상점에서 2배속 팩을 구매해 주세요');
  const next=target===2?2:target===1?1:(S.speed>=2?1:2);
  S.speed=next;speedLabel();save();
  toast(next+'배속');
@@ -3742,8 +3742,8 @@ function grantPack(k){
    const sp=pick(Object.keys(SPECIES)),d=newHeroData(sp,rollGrade(true));
    S.heroes.push(d);const h=spawnHero(d,PLAZA.x,PLAZA.y);
    ring(h.x,h.y,GRADES[d.grade].color,34);bubble(h,'잘 부탁해!');
-   toast(`🎁 ${GRADES[d.grade].name} ${d.name} 영입!`,true);
-  }else{S.gold+=3000;toast('🎁 정원이 가득 차서 헌터 대신 골드 3,000을 더 받았어요',true);}
+   toast(`${GRADES[d.grade].name} ${d.name} 영입!`,true);
+  }else{S.gold+=3000;toast('정원이 가득 차서 헌터 대신 골드 3,000을 더 받았어요',true);}
  }
  hud();save();
 }
@@ -4054,8 +4054,8 @@ function scheduleArenaTick(){
 }
 function startArenaBattle(opp){
  const a=arenaState();
- if(arenaBattle&&!arenaBattle.done)return toast('⚔️ 대전이 진행 중이에요');
- if(a.tickets<1)return toast(`🎫 대전권이 없어요. ${fmtTime(Math.ceil((a.ticketT+ARENA_TICKET_MS-Date.now())/1000))} 뒤에 1장 회복돼요`);
+ if(arenaBattle&&!arenaBattle.done)return toast('대전이 진행 중이에요');
+ if(a.tickets<1)return toast(`대전권이 없어요. ${fmtTime(Math.ceil((a.ticketT+ARENA_TICKET_MS-Date.now())/1000))} 뒤에 1장 회복돼요`);
  if(!myArenaTeam().length)return toast('대전에 나갈 헌터가 없어요 (유령·원정·레이드 중 제외)');
  a.tickets--;if(a.tickets===ARENA_TICKET_MAX-1)a.ticketT=Date.now();
  arenaBattle=simArenaBattle(opp);
@@ -4084,9 +4084,9 @@ function finishArenaBattle(){
  if(b.win){a.wins++;a.streak++;b.team.forEach(h=>gainXp(h,25+h.d.lv));}else{a.losses++;a.streak=0;}
  if(b.win&&useLink('arena'))b.reward.gold=Math.round(b.reward.gold*1.1);
  addGold(b.reward.gold);if(b.reward.gems)S.gems+=b.reward.gems;
- if(b.reward.tstone){S.items.tstone=(S.items.tstone||0)+b.reward.tstone;toast(`✴️ 초월석 ${b.reward.tstone}개 획득`,true);}
+ if(b.reward.tstone){S.items.tstone=(S.items.tstone||0)+b.reward.tstone;toast(`초월석 ${b.reward.tstone}개 획득`,true);}
  arenaOpponents=null;hud();save();
- toast(b.win?`🏟️ 아레나 ${b.opp.friend?'친구전':'봇전'} 승리! 레이팅 ${a.rating} (${b.delta>=0?'+':''}${b.delta}) · 골드 ${fmt(b.reward.gold)} · 보석 ${b.reward.gems}`
+ toast(b.win?`아레나 ${b.opp.friend?'친구전':'봇전'} 승리! 레이팅 ${a.rating} (${b.delta>=0?'+':''}${b.delta}) · 골드 ${fmt(b.reward.gold)} · 보석 ${b.reward.gems}`
   :`🏟️ 아레나 ${b.opp.friend?'친구전':'봇전'} 패배… 레이팅 ${a.rating} (${b.delta}) · 골드 ${fmt(b.reward.gold)}`,true);
 }
 /* 팀 코드: 친구와 주고받아 실제 팀끼리 비동기 대전 */
@@ -4513,16 +4513,16 @@ const ACT={
  shopTier:a=>{shopTier=clamp(+a|0,0,DIFF.length-1);},
  buyToggle:id=>{if(!BUY_IDS.includes(id))return;S.buyList[id]=!isBuying(id);save();},
  construct:k=>{const b=BUILD_ORDER.find(x=>x[0]===k);if(!b||built(k))return;
-  const lock=buildLock(k);if(lock)return toast(`🔒 건설 조건 부족: ${lock}`,true);
+  const lock=buildLock(k);if(lock)return toast(`건설 조건 부족: ${lock}`,true);
   if(S.gold<b[1])return toast(`골드가 부족해요 (${fmt(b[1])} 필요)`,true);
   const before=villageLv();S.gold-=b[1];S.built[k]=true;syncBuilt();syncApo();
   const f=FAC[k],cx=130+f.px+f.w/2,cy=f.py+f.h;ring(cx,cy-6,'#ffe45e',40);fxEl('pillar',cx,cy,1000);
-  toast(`🔨 ${f.name} 건설 완료!${villageLv()>before?` 🎉 마을 Lv.${villageLv()}`:''}`,true);hud();save();},
+  toast(`${f.name} 건설 완료!${villageLv()>before?` 마을 Lv.${villageLv()}`:''}`,true);hud();save();},
  transcend:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;const d=h.d,busy=busyReason(h);if(busy)return toast(busy,true);
   if((d.transcend||0)>=20)return toast('초월 20단계가 최대예요',true);
   if(!(S.items.tstone>0))return toast('초월석이 부족해요 (상점·아레나·일일 목표·업적·원정)',true);
   S.items.tstone--;d.transcend=(d.transcend||0)+1;h.maxHp=heroMaxHp(h);h.hp=h.maxHp;
-  fxEl('pillar',h.x,h.y,900);ring(h.x,h.y,'#8ff0ff',30);toast(`✴️ ${d.name} 초월 ${d.transcend}단계!`,true);save();},
+  fxEl('pillar',h.x,h.y,900);ring(h.x,h.y,'#8ff0ff',30);toast(`${d.name} 초월 ${d.transcend}단계!`,true);save();},
  spUp:a=>{const i=a.indexOf(':'),h=heroes.find(x=>x.uid===+a.slice(0,i)),id=a.slice(i+1);if(!h)return;const d=h.d;
   if(!skillNodes(d).some(n=>n.id===id)||(d.sk?.[id]||0)>=SK_MAX)return;
   if(spEarned(d)-spSpent(d)<1)return toast('스킬 포인트가 부족해요 (5레벨마다 1점 · 전직마다 5점)',true);
@@ -4534,13 +4534,13 @@ const ACT={
   S.gold-=r.gold;payMats(r.mats);const id='advtok'+(+i+1);S.items[id]=(S.items[id]||0)+1;hud();save();toast(`${ITEMS[id][1]} 제작!`,true);},
  bless:k=>{if(!BLESS[k]||!built('tree'))return;const c=blessCost(k);
   if(S.gold<c)return toast(`골드가 부족해요 (${fmt(c)} 필요)`,true);
-  S.gold-=c;S.bless[k]=Date.now()+(blessLeft(k)+blessDur())*1000;hud();save();toast(`🌳 ${BLESS[k][1]} 적용!`,true);},
+  S.gold-=c;S.bless[k]=Date.now()+(blessLeft(k)+blessDur())*1000;hud();save();toast(`${BLESS[k][1]} 적용!`,true);},
  craft:a=>{const [k,ts,s]=a.split(':'),t=+ts,special=s==='1';if(!GEAR_KINDS[k]||!GEAR_NAMES[k][t]||(special&&t<SPECIAL_MIN_TIER))return;
-  const why=craftLack(k,t,special);if(why)return toast(`⚒ ${why}`,true);
+  const why=craftLack(k,t,special);if(why)return toast(`${why}`,true);
   const v=special?t+10:t,key=stockKey(v);payMats(recipeOf(k,t,special).mats);S.shopStock[k][key]=(S.shopStock[k][key]||0)+1;S.stats.craft++;
-  save();toast(`⚒ ${gearName(k,v)} 제작! 장비 상점에 진열했어요`,true);},
+  save();toast(`${gearName(k,v)} 제작! 장비 상점에 진열했어요`,true);},
  brew:a=>{const [type,ts]=a.split(':'),t=+ts,id=type+t;if(!Object.hasOwn(POTIONS,type)||!isPotion(id))return;
-  const why=brewLack(type,t);if(why)return toast(`🧪 ${why}`,true);
+  const why=brewLack(type,t);if(why)return toast(`${why}`,true);
   payMats(potionRecipe(type,t).mats);S.potionStock[id]=(S.potionStock[id]||0)+1;S.stats.potion++;
   save();toast(`${potionName(id)} 제작 완료!`,true);},
  claim:claimQuest,
@@ -4564,7 +4564,7 @@ const ACT={
  advTier:a=>{advTierSel=+a;advNodeSel=null;},
  advNode:a=>{advNodeSel=advNodeSel===a?null:a;},
  lock:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;h.d.locked=!h.d.locked;save();
-  toast(h.d.locked?`🔒 ${h.d.name} 잠금 — 작별할 수 없어요`:`🔓 ${h.d.name} 잠금 해제`);},
+  toast(h.d.locked?`${h.d.name} 잠금 — 작별할 수 없어요`:`${h.d.name} 잠금 해제`);},
  hideSkin:()=>{hideSkin=!hideSkin;},
  skinPick:id=>{previewSkin=id;setConfirm(null);},
  skinBuy:id=>{const k=SKINS[id];if(!k||S.skins.includes(id))return;
@@ -4591,7 +4591,7 @@ const ACT={
   const stage=advPath(d).length+1;
   S.items['advtok'+stage]--;d.advStages=[...advPath(d).map(n=>n.id),j.id];d.adv=d.advStages[0];h.maxHp=heroMaxHp(h);h.hp=h.maxHp;
   fxEl('pillar',h.x,h.y,1100);ring(h.x,h.y,'#ffe45e',42);pop(h,'전직!','lvup');
-  dressUnit(h);updateTag(h);bubble(h,`${j.icon} ${j.name} 전직!`,3.5);toast(`⚔️ ${d.name} ${stage}차 전직! ${j.icon} ${j.name} · 스킬 포인트 +5`,true);save();},
+  dressUnit(h);updateTag(h);bubble(h,`${j.icon} ${j.name} 전직!`,3.5);toast(`${d.name} ${stage}차 전직! ${j.icon} ${j.name} · 스킬 포인트 +5`,true);save();},
  rebirth:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;
   const busy=busyReason(h);if(busy)return toast(busy);
   if(h.d.reb>=REBIRTH_MAX)return toast(advNext(h.d)?'환생 5회 완료! 전직소에서 전직할 수 있어요':'환생 5회 완료! 이제 강화와 템의 영역이에요');
@@ -4600,17 +4600,17 @@ const ACT={
   if(h.state==='expedition')return toast(`${h.d.name}은(는) 원정 중이라 따라갈 수 없어요`);
   closeSheet();goCam(h.x-50,h.y-5);ring(h.x,h.y,'#fff27a',26);},
  fire:a=>{const h=heroes.find(x=>x.uid===+a);if(!h)return;
-  if(h.d.locked)return toast(`🔒 ${h.d.name}은(는) 잠금 중이에요`);
+  if(h.d.locked)return toast(`${h.d.name}은(는) 잠금 중이에요`);
   const busy=busyReason(h);if(busy)return toast(busy);
   if(heroes.length<=1)return toast('마지막 헌터는 보낼 수 없어요');
   if(confirmKey!=='fire'+a){setConfirm('fire'+a);return;}
   removeHero(h);closeSheet();toast(`${h.d.name}, 잘 가!`);},
  up:k=>{if(!FAC[k]||!built(k)||S.b[k]>=20)return;
-  const lack=upLack(k);if(lack.length)return toast(`🔒 ${FAC[k].name} 업그레이드 · ${lack.join(' · ')}`,true);
+  const lack=upLack(k);if(lack.length)return toast(`${FAC[k].name} 업그레이드 · ${lack.join(' · ')}`,true);
   const r=upReq(k),before=villageLv();S.gold-=r.gold;payMats(r.mats);S.b[k]++;
   for(const h of heroes)h.maxHp=heroMaxHp(h);
   const f=FAC[k],cx=130+f.px+f.w/2,cy=f.py+f.h;ring(cx,cy-6,'#ffe45e',34);fxEl('pillar',cx,cy,900);
-  if(villageLv()>before)toast(`🎉 마을 Lv.${villageLv()}! 헌터 정원 +1`);
+  if(villageLv()>before)toast(`마을 Lv.${villageLv()}! 헌터 정원 +1`);
   else toast(`${f.name} Lv.${S.b[k]}`);
   hud();speedLabel();save();},
  invite:kind=>{
@@ -4618,7 +4618,7 @@ const ACT={
   if(kind!=='gem'&&S.gold<150)return toast('골드가 부족해요');
   const q=S.visitorQueue;
   const ck='invite'+(kind==='gem'?'gem':'gold'); // 결제수단마다 따로 확인
-  if(q.length>=QUEUE_MAX&&q.every(v=>v.paid)&&confirmKey!==ck){setConfirm(ck);return toast('⚠ 초대한 동료로 가득해요. 한 번 더 누르면 가장 오래된 동료가 떠나요',true);}
+  if(q.length>=QUEUE_MAX&&q.every(v=>v.paid)&&confirmKey!==ck){setConfirm(ck);return toast('초대한 동료로 가득해요. 한 번 더 누르면 가장 오래된 동료가 떠나요',true);}
   setConfirm(null);
   if(kind==='gem')S.gems-=100;else S.gold-=150;
   const invited=addNewcomer(kind);hud();save();goCam(120,46);showGradeReveal(invited.d,()=>openSheet('newcomers',invited.id));},
@@ -4636,17 +4636,17 @@ const ACT={
  arenaRefresh:()=>{if(arenaBattle&&!arenaBattle.done)return;arenaOpponents=null;},
  arenaBack:()=>{arenaBattle=null;},
  arenaCode:()=>{const code=myTeamCode();
-  const ok=()=>toast('📋 팀 코드를 복사했어요. 친구에게 보내면 내 팀과 대전할 수 있어요',true);
+  const ok=()=>toast('팀 코드를 복사했어요. 친구에게 보내면 내 팀과 대전할 수 있어요',true);
   try{navigator.clipboard.writeText(code).then(ok,()=>prompt('내 팀 코드예요. 복사해서 친구에게 보내세요',code));}
   catch(e){prompt('내 팀 코드예요. 복사해서 친구에게 보내세요',code);}},
  arenaImport:()=>{const code=prompt('친구의 팀 코드를 붙여넣으세요');if(!code)return;
-  const o=parseTeamCode(code);if(!o)return toast('⚠ 팀 코드를 읽을 수 없어요');
+  const o=parseTeamCode(code);if(!o)return toast('팀 코드를 읽을 수 없어요');
   startArenaBattle(o);},
  pay:k=>{if(PACKS[k]&&!PACKS[k].owned())openSheet('pay',k);},
  payDone:k=>{const p=PACKS[k];if(!p||p.owned())return;grantPack(k);
-  toast(`✅ ${p.name} 결제 완료!`,true);openSheet('shop');},
- diff:a=>{const lv=clamp(Math.round(+a)||1,1,DIFF_MAX);if(lv>diffUnlocked())return toast(`🔒 ${diffName(lv)} 잠김 · ${diffLack(Math.floor((lv-1)/DIFF_SUB))}`,true);if(lv===diffLv())return;S.diffLv=lv;save();slowHud();toast(`⚔️ 난이도 ${diffName()} · 새로 나오는 적부터 적용돼요`,true);},
- save:()=>{const ok=save();sheetHtml='';toast(ok?'💾 저장했어요':'⚠ 저장에 실패했어요',true);},
+  toast(`${p.name} 결제 완료!`,true);openSheet('shop');},
+ diff:a=>{const lv=clamp(Math.round(+a)||1,1,DIFF_MAX);if(lv>diffUnlocked())return toast(`${diffName(lv)} 잠김 · ${diffLack(Math.floor((lv-1)/DIFF_SUB))}`,true);if(lv===diffLv())return;S.diffLv=lv;save();slowHud();toast(`난이도 ${diffName()} · 새로 나오는 적부터 적용돼요`,true);},
+ save:()=>{const ok=save();sheetHtml='';toast(ok?'저장했어요':'저장에 실패했어요',true);},
  reset:()=>{if(confirmKey!=='reset'){setConfirm('reset');return;}
   noSave=true;try{[SAVE_KEY,BAK_KEY,CORRUPT_KEY].forEach(k=>localStorage.removeItem(k));}catch(e){}location.reload();},
  copyRaw:()=>{const ok=()=>toast('원본을 복사했어요'),no=()=>toast('복사할 수 없는 환경이에요');
@@ -5052,14 +5052,14 @@ function endEdit(commit){
  // 옮긴 건물을 이용 중이던 헌터는 새 위치로 다시 걸어감
  for(const h of heroes)if(h.state==='facility'&&moved.includes(h.queue[0])){h.state='return';bubble(h,'건물이 이사했네!');}
  if(moved.includes(built('spring')?'spring':'hall'))for(const h of heroes)if(h.state==='revive'){h.state='ghost';bubble(h,'샘이 이사했네!');}
- toast(save()?'건물 배치를 저장했어요':'⚠ 배치는 바꿨지만 저장에 실패했어요');
+ toast(save()?'건물 배치를 저장했어요':'배치는 바꿨지만 저장에 실패했어요');
 }
 
 /* ---------- 저장 / 불러오기 / 오프라인 ---------- */
 let saveError='',corruptRaw=null,lastWarn=0,staleTab=false,lastWrittenRaw=null,lastGoodRaw=null; // lastGoodRaw: 이 탭이 검증까지 마친 저장본 (5초마다 다시 파싱하지 않게)
 function setSaveError(msg){
  saveError=msg;$('saveWarn').classList.toggle('show',!!msg);
- if(msg&&Date.now()-lastWarn>30000){lastWarn=Date.now();toast('⚠ '+msg,true);}
+ if(msg&&Date.now()-lastWarn>30000){lastWarn=Date.now();toast(''+msg,true);}
 }
 // 저장 문자열 검증 + 필드 정규화. NaN·범위 밖 값은 안전한 값으로 되돌리고,
 // 의뢰 gems 누락·잘못된 전직 ID처럼 복구 가능한 손상은 여기서 고친다. 치명적 손상이면 null
