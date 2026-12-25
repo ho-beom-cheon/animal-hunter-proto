@@ -138,7 +138,7 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .unit img{display:block;image-rendering:pixelated}
 .unit .bob{transform-origin:50% 100%}
 .unit .face{transform-origin:50% 100%}/* 방향 반전(scaleX)에 트랜지션을 걸면 1→-1 사이에서 가로폭이 0까지 접혀 카드 뒤집듯 보임. 즉시 반전 */
-.unit.hit .face{filter:brightness(1.16) saturate(.92)}
+.unit.hit .face{filter:brightness(1.07) saturate(.96)}
 .unit.stun .face{filter:grayscale(.7) brightness(1.05) contrast(1.1)}
 .tag{position:absolute;left:50%;top:-.4cqw;transform:translate(-50%,-100%);background:rgba(30,20,8,.55);color:#fff;border-radius:99px;padding:.15cqw 1.1cqw;font-size:max(2.3cqw,9px);font-weight:800;white-space:nowrap}
 .tag b{color:#ffd75e}
@@ -184,9 +184,9 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 .proj{position:absolute;z-index:120;width:2.6cqw;height:2.6cqw;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
 .proj.arrow{width:4.5cqw;height:.9cqw;border-radius:1cqw;background:linear-gradient(90deg,#8a5a2b,#fff3c4)}
 .proj.magic{background:radial-gradient(circle,#fff,#b46bff 55%,transparent 72%);width:3.8cqw;height:3.8cqw}
-.ring{position:absolute;z-index:110;border:.8cqw solid #ffdc78;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);animation:ring .55s ease-out forwards}
+.ring{position:absolute;z-index:110;border:.55cqw solid #ffdc78;opacity:.75;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);animation:ring .55s ease-out forwards}
 @keyframes ring{from{width:4cqw;height:2.4cqw;opacity:1}to{width:var(--w,28cqw);height:calc(var(--w,28cqw)*.55);opacity:0}}
-.slash{opacity:.4;position:absolute;z-index:120;width:8cqw;height:1.2cqw;background:linear-gradient(90deg,transparent,#fff,#c7a6ff,transparent);pointer-events:none;animation:slash .3s ease-out forwards}
+.slash{opacity:.28;position:absolute;z-index:120;width:8cqw;height:1.2cqw;background:linear-gradient(90deg,transparent,#fff,#c7a6ff,transparent);pointer-events:none;animation:slash .3s ease-out forwards}
 @keyframes slash{from{transform:translate(-50%,-50%) rotate(var(--r)) scaleX(.2)}to{transform:translate(-50%,-50%) rotate(var(--r)) scaleX(1.5);opacity:0}}
 .pillar{position:absolute;z-index:115;width:10cqw;height:22cqw;transform:translate(-50%,-100%);background:linear-gradient(transparent,rgba(255,235,120,.85));border-radius:50%;pointer-events:none;animation:pillar .9s ease-out forwards}
 @keyframes pillar{from{opacity:1;transform:translate(-50%,-100%) scale(1,.3)}to{opacity:0;transform:translate(-50%,-110%) scale(.6,1.2)}}
@@ -1526,7 +1526,7 @@ const origSrc=(sp,f)=>`assets-v2/walk/${sp}-${f}.png?v=rabbitfix1`; // 픽셀 �
 /* ---------- 픽셀 에셋 (assets-pixel/) ---------- */
 const PX='assets-pixel/';
 const pxCache=new Map(),pxBad=new Set();
-function pxImg(p){let im=pxCache.get(p);if(!im){im=new Image();im.onerror=()=>pxBad.add(p);im.src=PX+p;pxCache.set(p,im);}return im;}
+function pxImg(p){let im=pxCache.get(p);if(!im){im=new Image();im.decoding='async';im.onerror=()=>pxBad.add(p);im.src=PX+p;im.decode?.().catch(()=>{});pxCache.set(p,im);}return im;}
 const pxReady=p=>{const im=pxImg(p);return !pxBad.has(p)&&im.complete&&im.naturalWidth>0;};
 const heroPath=(sp,f)=>`hunters/${sp}-${f}.png`;
 const mobPath=(key,f)=>`monsters/${key}-${f}.png`;
@@ -1738,7 +1738,8 @@ function place(u){
  // 화면 밖 몬스터와 헌터의 이름표 숨김
  if(u.side||u.d){
   const sy=(u.y-camY)*zoom*TILT/100+.5;
-  u.tagEl.style.display=sx<0||sx>1||sy<0||sy>1?'none':'';
+  const off=u.tagEl.style.display==='none';
+  u.tagEl.style.display=(off?(sx<-.05||sx>1.05||sy<-.05||sy>1.05):(sx<-.1||sx>1.1||sy<-.1||sy>1.1))?'none':'';
  }
  const shift=(u.tagShift||0)+(u.side?0:sx<.14?(.14-sx)*100/Math.max(zoom,.001):sx>.86?-(sx-.86)*100/Math.max(zoom,.001):0);
  const lift=u.tagLift||0;
@@ -1890,7 +1891,7 @@ function tickBubble(u,dt){if(u.bubbleT>0){u.bubbleT-=dt;
 
 /* ---------- 이펙트 ---------- */
 function fxEl(cls,x,y,life,text){
- if(fx.childElementCount>90)fx.firstElementChild.remove();
+ if(fx.childElementCount>36)fx.firstElementChild.remove(); // 동시 이펙트 상한: 번쩍임 방지
  const p=document.createElement('div');p.className=cls;if(text)p.textContent=text;
  p.style.left=(x/3.6)+'%';p.style.top=((y+100)/3)+'%';fx.appendChild(p);
  if(life)setTimeout(()=>p.remove(),life);
@@ -1898,14 +1899,17 @@ function fxEl(cls,x,y,life,text){
 }
 const pop=(u,text,cls='')=>fxEl('pop '+cls,u.x+rnd(-1.5,1.5),u.y-6,1000,text);
 const ring=(x,y,color,w)=>{const r=fxEl('ring',x,y,600);r.style.borderColor=color;r.style.setProperty('--w',w+'cqw');};
-function slash(x,y){const s=fxEl('slash',x+rnd(-2,2),y-4+rnd(-2,2),320);s.style.setProperty('--r',rnd(-60,60)+'deg');}
+let slashT=0;
+function slash(x,y){const now=performance.now();if(now-slashT<110)return;slashT=now; // 베기 효과는 전역 스로틀
+ const s=fxEl('slash',x+rnd(-2,2),y-4+rnd(-2,2),320);s.style.setProperty('--r',rnd(-60,60)+'deg');}
 function shake(x,power=1,y=camY,rulerSkill=false){
  if(!rulerSkill)return; // 화면 흔들림은 지배자 레이드에서 지배자 스킬이 발동할 때만
  if(Math.abs(x-(cam+50))>50/zoom+5||Math.abs(y-camY)>50/zoom+5||!shaker.animate)return; // 화면에 보일 때만
  const p=power*1.2;
  shaker.animate([{transform:'translate(0,0)'},{transform:`translate(${p}cqw,${-p}cqw)`},{transform:`translate(${-p}cqw,${p*.6}cqw)`},{transform:`translate(${p*.5}cqw,0)`},{transform:'translate(0,0)'}],{duration:240});
 }
-function flash(u,fromX){u.el.classList.add('hit');after(.07,()=>u.el.classList.remove('hit'));
+function flash(u,fromX){const now=performance.now(); // 플래시는 실제 시간 기준: 배속에서도 1프레임 스트로브가 안 되게
+ if(now-(u.flashT||0)>260){u.flashT=now;u.el.classList.add('hit');clearTimeout(u.flashTo);u.flashTo=setTimeout(()=>u.el.classList.remove('hit'),110);}
  u.hitT=.28;u.kbX=(fromX===undefined?(u.flip?1:-1):(u.x<fromX?-1:1))*(u.boss?.7:u.named?1:1.5);}
 function lunge(u,dx,dy,back=.18){ // 예비동작 → 빠르게 뻗음 → 천천히 복귀
  if(!u.body.animate){u.body.style.transform=`translate(${dx}cqw,${dy*1.78}cqw)`;after(back,()=>u.body.style.transform='');return;}
@@ -2246,7 +2250,7 @@ function hitEnemy(h,e,dmg,crit){
  if(e.evadeT>0&&Math.random()<.4){pop(e,'회피','info');return;} // 여우 그림자 분신 중
  e.dmgBy.set(h,(e.dmgBy.get(h)||0)+Math.min(dmg,Math.max(e.hp,0))); // 막타 초과분은 인정 데미지에서 제외
  e.hp-=dmg;e.hitters.add(h);flash(e,h.x);if(!e.aggro&&!e.origin&&canChase(e,h))e.aggro=h;
- if(crit||animT-(e.popT||0)>.45){e.popT=animT;pop(e,(crit?'치명타 ':'')+fmt(dmg),crit?'crit':'dmg');}
+ {const nowMs=performance.now();if(nowMs-(e.popT||0)>(crit?220:480)){e.popT=nowMs;pop(e,(crit?'치명타 ':'')+fmt(dmg),crit?'crit':'dmg');}}
  if(crit){pxFx('critical',e.x,e.y-3,10,450);}
  if(e.hp<=0)killEnemy(h,e);
 }
@@ -2254,7 +2258,7 @@ function hurtHero(e,h,mul=1){
  if(h.d.ghost||h.state==='expedition')return; // 유령은 더 맞지 않음
  const def=defOf(h.d);
  const dmg=e.atk*rnd(.8,1.2)*mul*(e.buffT>0?1.25:1)*(1-def)*(isProtected(h.d)?.5:1)*(h.guardT>0?.35:1);
- h.hp-=dmg;h.d.mood=clamp(h.d.mood-.7,0,100);flash(h,e.x);if(animT-(h.popT||0)>.6){h.popT=animT;pop(h,'-'+Math.max(1,Math.round(dmg)),'hurt');}
+ h.hp-=dmg;h.d.mood=clamp(h.d.mood-.7,0,100);flash(h,e.x);{const nowMs=performance.now();if(nowMs-(h.popT||0)>650){h.popT=nowMs;pop(h,'-'+Math.max(1,Math.round(dmg)),'hurt');}}
  if(h.hp<=0)becomeGhost(h); // 죽으면 유령이 되어 부활의 샘으로 가야 함
 }
 /* 사망 → 유령 → 마을 광장 부활의 샘 → 부활. 다쳐서 병원 가는 것(returnReason)과는 별개 */
@@ -2304,7 +2308,7 @@ function attack(h,e){
 const foesNear=(side,c,r)=>enemies.filter(e=>e.side===side&&e.hp>0&&dist(e,c)<r);
 function useSkill(h,e){
  const sp=h.d.sp,side=e.side;
- bubble(h,SPECIES[sp].skill+'!',1.4);
+ /* 일반 스킬 말풍선 생략 */
  playAct(h,'skill',.6);
  {const at=sp==='bear'?h:e;after(.15,()=>pxFx(SKILL_FX[sp],at.x,at.y-3,14,700));}
  if(sp==='dog')after(.2,()=>pxFx('heal',h.x,h.y-3,12,800));
@@ -2341,7 +2345,7 @@ function healAllies(h,frac,guard=0){
 }
 function useRebSkill(h,e,slot){
  const sk=REB_SKILLS[h.d.sp][slot],side=e.side,sp=h.d.sp;
- bubble(h,`${sk.icon} ${sk.name}!`,sk.kind==='ultimate'?2.2:1.5);
+ if(sk.kind==='ultimate')bubble(h,`${sk.icon} ${sk.name}!`,2.2);
  ring(h.x,h.y-3,sk.kind==='ultimate'?'#ff8ce0':'#8ff0ff',sk.kind==='ultimate'?52:30);
  playAct(h,'skill',.7);
  if(sk.kind==='ultimate'){const at=sp==='dog'||sp==='bear'?h:e;pxFx(ULT_FX[sp],at.x,at.y-4,40,1400);}
@@ -2888,8 +2892,12 @@ function declutterTags(){
    if(prot.some(pr=>overlap(r,pr)>area*.2))hide=true; // HUD·건물 라벨 침범 금지
    else if(kept.some(kr=>overlap(r,kr)>area*.5))hide=true; // 낮은 우선순위가 먼저 숨음
   }
-  u.tagEl.style.visibility=hide?'hidden':'';
-  if(onScreen&&!hide)kept.push(r);
+  // 히스테리시스: 경계에서 숨겼다 보였다 반복(깜빡임) 방지
+  if(hide){u.tagHideN=(u.tagHideN||0)+1;u.tagShowN=0;}else{u.tagShowN=(u.tagShowN||0)+1;u.tagHideN=0;}
+  const vis=u.tagEl.style.visibility;
+  if(hide&&u.tagHideN>=2&&vis!=='hidden')u.tagEl.style.visibility='hidden';
+  else if(!hide&&u.tagShowN>=2&&vis==='hidden')u.tagEl.style.visibility='';
+  if(onScreen&&u.tagEl.style.visibility!=='hidden')kept.push(r);
  }
 }
 let tagLayoutT=0;
@@ -2916,9 +2924,13 @@ function layoutTags(){
    }
    break;
   }
-  u.tagLift=Math.min(lv,5)*3.35;u.tagShift=sh;
-  u.tagEl.classList.toggle('crowd',lv>=2);
-  placed.push({x:sx+sh*zoom,y:sy-Math.min(lv,5)*step,w});
+  const wantLv=Math.min(lv,5);
+  if(u.tagLv===undefined||wantLv===u.tagLv){u.tagLv=wantLv;u.tagLvPend=null;}
+  else if(u.tagLvPend===wantLv){u.tagLv=wantLv;u.tagLvPend=null;} // 2회 연속 같은 단일 때만 이동(점프 깜빡임 방지)
+  else u.tagLvPend=wantLv;
+  u.tagLift=u.tagLv*3.35;u.tagShift=sh;
+  u.tagEl.classList.toggle('crowd',u.tagLv>=2);
+  placed.push({x:sx+sh*zoom,y:sy-u.tagLv*step,w});
  }
 }
 function render(){
@@ -3345,7 +3357,7 @@ function scheduleArenaTick(){
   arenaBattle.step++;
   if(arenaBattle.step>=arenaBattle.steps.length-1){finishArenaBattle();}
   else setTimeout(tick,450);
-  renderSheet();
+  renderSheet(false,true);
  };
  setTimeout(tick,450);
 }
@@ -3767,8 +3779,12 @@ const PANELS={
 
 function openSheet(mode,arg){shopTier=null;sheetMode=mode;sheetArg=arg;sheetHtml='';sheet.classList.remove('hint-off');setConfirm(null);previewSkin=null;sheet.classList.add('show');sheet.classList.toggle('full',mode==='hero'||mode==='list'||mode==='characters');sheet.classList.toggle('assignsheet',mode==='list');renderSheet(true);}
 function closeSheet(){sheetMode=null;setConfirm(null);sheet.classList.remove('show','scrollable','at-bottom','hint-off');}
-function renderSheet(reset){
+let sheetDrawT=0;
+function renderSheet(reset,force){
  if(!sheetMode||(pressing&&!reset))return; // 누르는 중에는 다시 그리지 않음
+ const nowMs=performance.now();
+ if(!reset&&!force&&nowMs-sheetDrawT<1400)return; // 주기 갱신은 1.4초 간격: 창 깜빡임 방지
+ sheetDrawT=nowMs;
  const r=PANELS[sheetMode]();if(!r)return closeSheet();
  const html=`<div class="shead"><span>${r[0]}</span><button class="close" data-act="close">×</button></div><div id="sbody"${sheetMode==='list'?' class="assignbody"':sheetMode==='characters'?' class="charbody"':''}>${r[1]}</div>`;
  if(html===sheetHtml)return;
@@ -3941,7 +3957,7 @@ stage.addEventListener('click',e=>{
  pressing=false;
  if(!['fire','sellMats','skinBuy','invite','dismiss','reset','fresh'].includes(act))setConfirm(null);
  ACT[act](el.dataset.arg);
- renderSheet();
+ renderSheet(false,true);
 });
 sheet.addEventListener('pointerdown',()=>pressing=true);
 /* 헌터 배치 카드 드래그: 끌어서 구역에 놓으면 배치, 그냥 누르면 상세 정보 */
@@ -4001,7 +4017,7 @@ let stageW=0,stageH=0;
 function measureStage(){stageW=stage.clientWidth;stageH=stage.clientHeight;}
 function applyCam(){
  if(!stageW)measureStage();
- world.style.transform=`translate3d(${stageW/2-(cam+50)/100*stageW*zoom}px,${stageH/2-(camY+100)/100*stageH*zoom*TILT}px,0) scale(${zoom},${zoom*TILT})`;
+ world.style.transform=`translate3d(${Math.round((stageW/2-(cam+50)/100*stageW*zoom)*2)/2}px,${Math.round((stageH/2-(camY+100)/100*stageH*zoom*TILT)*2)/2}px,0) scale(${zoom},${zoom*TILT})`; // 0.5px 스냅
  cullDeco();
 }
 // 화면 밖 장식 숨김: 카메라가 일정 거리 움직였을 때만 621개를 훑어 visibility 토글.
@@ -4009,9 +4025,9 @@ function applyCam(){
 function cullDeco(){
  if(!decoItems.length)return;
  const cx=cam+50,cy=camY;
- if(cullAt&&Math.abs(cx-cullAt[0])<9&&Math.abs(cy-cullAt[1])<9&&Math.abs(zoom-cullAt[2])<.04)return;
+ if(cullAt&&Math.abs(cx-cullAt[0])<14&&Math.abs(cy-cullAt[1])<14&&Math.abs(zoom-cullAt[2])<.04)return;
  cullAt=[cx,cy,zoom];
- const hw=50/zoom+18,hh=50/(zoom*TILT)+22;
+ const hw=50/zoom+30,hh=50/(zoom*TILT)+34;
  for(const d of decoItems){
   const vis=Math.abs(d.x-cx)<hw+d.s&&d.y>cy-hh&&d.y<cy+hh+d.s*1.6;
   if(d.vis!==vis){d.vis=vis;d.el.style.visibility=vis?'':'hidden';}
