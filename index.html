@@ -548,6 +548,20 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
 /* 장식 성능: 621개 전부에 걸린 drop-shadow 필터 제거(개별 오프스크린 페인트 유발).
    그림자는 발밑 타원 배경으로 대체하고, 화면 밖 장식은 JS 컬링으로 숨김 */
 .deco-item{filter:none;background:radial-gradient(ellipse 48% 8% at 50% 98%,rgba(14,28,6,.48),transparent 72%)}
+/* ---------- 퀄리티 리뷰 R3: 매크로 타일·이름표 다단·앞마당 소품·픽셀 아이콘 ---------- */
+/* 바닥: 512px 매크로 타일(mx-*, 다중 스케일 노이즈+큰 얼룩) 96cqw 주기.
+   기존 128px 타일(24cqw 주기)의 반복 무늬가 전체 보기에서 읽히던 문제 완화 */
+.area.town{background-image:radial-gradient(58cqw 36cqw at 22% 26%,rgba(255,255,220,.10),transparent 70%),radial-gradient(64cqw 40cqw at 80% 76%,rgba(20,50,12,.15),transparent 72%),radial-gradient(40cqw 26cqw at 68% 18%,rgba(255,255,230,.07),transparent 70%),radial-gradient(44cqw 28cqw at 14% 84%,rgba(16,44,10,.12),transparent 72%),url(assets-pixel/grounds/mx-left-t1.png)!important;background-size:cover,cover,cover,cover,96cqw!important;background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,repeat!important;background-position:center,center,center,center,center!important;image-rendering:pixelated}
+/* 이름표: 밀집 구역에서 위로 밀린 이름표는 조금 작고 옅게 */
+.tag.crowd{font-size:max(2.25cqw,9px);opacity:.94}
+/* 픽셀 UI 아이콘 (이모지 교체) */
+.pxicon{width:6.2cqw;height:6.2cqw;image-rendering:pixelated;vertical-align:middle;pointer-events:none;filter:drop-shadow(0 .5cqw .4cqw rgba(0,0,0,.55))}
+.hud2 .hbtn .pxicon{width:5.4cqw;height:5.4cqw}
+.top .iconbtn .pxicon{width:6.6cqw;height:6.6cqw}
+.navrow .menu .pxicon{width:6.9cqw;height:6.9cqw}
+.zones button .pxicon{width:4.4cqw;height:4.4cqw;vertical-align:-1.1cqw;margin-right:.4cqw}
+#speedBtn .pxicon{width:4.2cqw;height:4.2cqw;vertical-align:-.9cqw}
+.lot.unbuilt::after{content:'건설'}
 </style></head><body>
 <main id="stage">
 <div id="shaker"><div id="world">
@@ -581,18 +595,18 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
  <div class="lv"><span id="placeName">마을</span><small id="placeLv">마을 Lv.1</small></div>
  <div class="pill"><span class="coin"></span><span id="gold">0</span></div>
  <div class="pill gems"><span class="gem"></span><span id="gems">0</span></div>
- <button class="iconbtn" data-act="open" data-arg="settings" aria-label="설정">⚙</button>
+ <button class="iconbtn" data-act="open" data-arg="settings" aria-label="설정"><img class="pxicon" src="assets-pixel/ui/gear.png" alt=""></button>
 </div>
 <div class="hud2" id="hud2">
- <button id="menuBtn" class="hbtn" data-act="hudMenu" aria-label="메뉴 펼치기 (난이도·원정·퀘스트·레이드)">🗺️<i class="dot e"></i><i class="dot r"></i></button>
+ <button id="menuBtn" class="hbtn" data-act="hudMenu" aria-label="메뉴 펼치기 (난이도·원정·퀘스트·레이드)"><img class="pxicon" src="assets-pixel/ui/map.png" alt=""><i class="dot e"></i><i class="dot r"></i></button>
  <div class="hudmore">
-  <button id="diffBtn" class="hbtn" data-act="open" data-arg="difficulty" aria-label="난이도 선택">⚔️<small>난이도</small></button>
-  <button id="expBtn" class="hbtn" data-act="open" data-arg="expedition" aria-label="마을 주민 원정">🧭<small>원정</small><i class="dot e"></i></button>
-  <button id="questBtn" class="hbtn" data-act="open" data-arg="quest" aria-label="퀘스트">📋<small>퀘스트</small><i class="cnt" id="questCnt"></i></button>
-  <button id="raidBtn" class="hbtn" data-act="open" data-arg="raid" aria-label="지배자 레이드">🔱<small>레이드</small><i class="dot r"></i></button>
+  <button id="diffBtn" class="hbtn" data-act="open" data-arg="difficulty" aria-label="난이도 선택"><img class="pxicon" src="assets-pixel/ui/swords.png" alt=""><small>난이도</small></button>
+  <button id="expBtn" class="hbtn" data-act="open" data-arg="expedition" aria-label="마을 주민 원정"><img class="pxicon" src="assets-pixel/ui/compass.png" alt=""><small>원정</small><i class="dot e"></i></button>
+  <button id="questBtn" class="hbtn" data-act="open" data-arg="quest" aria-label="퀘스트"><img class="pxicon" src="assets-pixel/ui/scroll.png" alt=""><small>퀘스트</small><i class="cnt" id="questCnt"></i></button>
+  <button id="raidBtn" class="hbtn" data-act="open" data-arg="raid" aria-label="지배자 레이드"><img class="pxicon" src="assets-pixel/ui/trident.png" alt=""><small>레이드</small><i class="dot r"></i></button>
  </div>
- <button id="newBtn" class="hbtn" data-act="open" data-arg="newcomers" aria-label="새로 온 동료">🧳<small>동료</small><i class="cnt" id="newCnt"></i></button>
- <button id="speedBtn" class="hbtn" data-act="speed" aria-label="배속">2×🔒</button>
+ <button id="newBtn" class="hbtn" data-act="open" data-arg="newcomers" aria-label="새로 온 동료"><img class="pxicon" src="assets-pixel/ui/bag.png" alt=""><small>동료</small><i class="cnt" id="newCnt"></i></button>
+ <button id="speedBtn" class="hbtn" data-act="speed" aria-label="배속">2×<img class="pxicon" src="assets-pixel/ui/lock.png" alt=""></button>
 </div>
 <div id="sheet"></div>
 <div id="editBar"><div class="sub" id="editMsg"></div><div class="btns"><button class="b" data-act="editCancel">취소</button><button class="b" data-act="editDefault">기본 배치</button><button class="b gold" data-act="editDone">완료</button></div></div>
@@ -605,13 +619,13 @@ body{background:#14220f;font-family:system-ui,-apple-system,'Malgun Gothic',sans
   <button id="z2" data-act="cam" data-arg="180,50">마을</button>
   <button id="z3" data-act="cam" data-arg="300,50">깊은 숲</button>
   <button id="z4" data-act="cam" data-arg="180,150">용암</button>
-  <button id="z5" data-act="cam" data-arg="300,-50">🔱 지배자</button>
+  <button id="z5" data-act="cam" data-arg="300,-50"><img class="pxicon" src="assets-pixel/ui/trident.png" alt="">지배자</button>
  </div>
  <div class="navrow">
-  <button class="menu" data-act="open" data-arg="characters">🐾<small>주민</small><i class="badge" id="charBadge"></i></button>
-  <button class="menu" data-act="open" data-arg="list">🧭<small>배치</small></button>
-  <button class="menu" data-act="open" data-arg="build">🔨<small>건물</small></button>
-  <button class="menu" data-act="open" data-arg="shop">🛒<small>상점</small><i class="badge" id="shopBadge"></i></button>
+  <button class="menu" data-act="open" data-arg="characters"><img class="pxicon" src="assets-pixel/ui/paw.png" alt=""><small>주민</small><i class="badge" id="charBadge"></i></button>
+  <button class="menu" data-act="open" data-arg="list"><img class="pxicon" src="assets-pixel/ui/compass.png" alt=""><small>배치</small></button>
+  <button class="menu" data-act="open" data-arg="build"><img class="pxicon" src="assets-pixel/ui/hammer.png" alt=""><small>건물</small></button>
+  <button class="menu" data-act="open" data-arg="shop"><img class="pxicon" src="assets-pixel/ui/cart.png" alt=""><small>상점</small><i class="badge" id="shopBadge"></i></button>
  </div>
 </nav>
 </main>
@@ -1567,7 +1581,7 @@ function setGround(el,p,size){
  el.dataset.want=p;
  const apply=()=>{if(el.dataset.want!==p)return;
   if(size==='hall'){Object.assign(el.style,{backgroundImage:`radial-gradient(70% 55% at 50% 42%,rgba(150,92,220,.28),transparent 70%),url(${PX+p}),linear-gradient(#241238,#180b2a)`,backgroundSize:'cover,118cqw auto,cover',backgroundRepeat:'no-repeat',backgroundPosition:'center,center 44%,center'});}
-  else Object.assign(el.style,{backgroundImage:`radial-gradient(46cqw 30cqw at 24% 28%,rgba(255,255,255,.10),transparent 70%),radial-gradient(52cqw 34cqw at 78% 72%,rgba(0,0,0,.16),transparent 72%),radial-gradient(115% 90% at 50% 45%,transparent 58%,rgba(0,0,0,.30)),url(${PX+p})`,backgroundSize:`cover,cover,cover,${size}`,backgroundRepeat:'no-repeat,no-repeat,no-repeat,repeat',backgroundPosition:'center,center,center,center'});
+  else Object.assign(el.style,{backgroundImage:`radial-gradient(52cqw 32cqw at 22% 26%,rgba(255,255,255,.09),transparent 70%),radial-gradient(58cqw 36cqw at 80% 76%,rgba(0,0,0,.15),transparent 72%),radial-gradient(38cqw 24cqw at 70% 16%,rgba(255,255,255,.06),transparent 70%),radial-gradient(42cqw 26cqw at 12% 86%,rgba(0,0,0,.11),transparent 72%),radial-gradient(115% 90% at 50% 45%,transparent 58%,rgba(0,0,0,.30)),url(${PX+p})`,backgroundSize:`cover,cover,cover,cover,cover,${size}`,backgroundRepeat:'no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,repeat',backgroundPosition:'center,center,center,center,center,center'});
   el.classList.add('px');};
  pxReady(p)?apply():pxImg(p).addEventListener('load',apply,{once:true});
 }
@@ -1575,14 +1589,14 @@ function setGround(el,p,size){
 let pxTier=-1;
 function syncPixel(){
  const t=diffTier();if(t===pxTier)return;pxTier=t;
- for(const k of [...pxCache.keys()]){const m=k.match(/^(?:monsters\/t|grounds\/(?:px-)?[\w-]+-t)(\d)/);if(m&&+m[1]!==t+1)pxCache.delete(k);}
+ for(const k of [...pxCache.keys()]){const m=k.match(/^(?:monsters\/t|grounds\/(?:mx-|px-)?[\w-]+-t)(\d)/);if(m&&+m[1]!==t+1)pxCache.delete(k);}
  for(let s=0;s<4;s++)for(const f of MOB_FRAMES)pxImg(mobPath(`t${t+1}s${s}`,f));
  for(const sp of Object.keys(SPECIES))for(const f of HERO_FRAMES)pxImg(heroPath(sp,f));
  const zone=c=>document.querySelector('.zone.hunt'+c);
- setGround(zone('.snow'),`grounds/px-farleft-t${t+1}.png`,'24cqw');
- setGround(zone(':not(.snow):not(.deep):not(.lava):not(.ruler)'),`grounds/px-left-t${t+1}.png`,'24cqw');
- setGround(zone('.deep'),`grounds/px-right-t${t+1}.png`,'24cqw');
- setGround(zone('.lava'),`grounds/px-farright-t${t+1}.png`,'24cqw');
+ setGround(zone('.snow'),`grounds/mx-farleft-t${t+1}.png`,'96cqw');
+ setGround(zone(':not(.snow):not(.deep):not(.lava):not(.ruler)'),`grounds/mx-left-t${t+1}.png`,'96cqw');
+ setGround(zone('.deep'),`grounds/mx-right-t${t+1}.png`,'96cqw');
+ setGround(zone('.lava'),`grounds/mx-farright-t${t+1}.png`,'96cqw');
  setGround(zone('.ruler'),'grounds/raid.png','hall');
 }
 // 건물 그림: 지은 건물만 받음. 회관·여관·대장간은 Lv.10부터 고급 외형
@@ -1616,7 +1630,7 @@ const TOKEN_RECIPE=[{mats:[['e0',6],['emb0',3]],gold:1500,lv:1},{mats:[['e1',8],
 function syncApo(){
  if(!built('potion')){if(apo){apo.el.remove();apo=null;}return;}
  if(!apo){apo=makeUnit('rabbit',13.4,'hue-rotate(250deg) saturate(1.6)','npcunit');apo.hpBox.style.display='none';
-  apo.tagEl.textContent='🌿 약제상 로즈메리';apo.talk=3;
+  apo.tagEl.textContent='약제상 로즈메리';apo.talk=3;
   const im=apo.face.firstElementChild;im.className='px';im.onerror=()=>pxFallback(im,'rabbit');im.src=PX+heroPath('rabbit','idle');}
  const f=FAC.potion;apo.x=apo.px=130+f.px+f.w*.22;apo.y=apo.py=f.py+f.h+.6;
 }
@@ -1726,7 +1740,7 @@ function place(u){
   const sy=(u.y-camY)*zoom*TILT/100+.5;
   u.tagEl.style.display=sx<0||sx>1||sy<0||sy>1?'none':'';
  }
- const shift=u.side?0:sx<.14?(.14-sx)*100/Math.max(zoom,.001):sx>.86?-(sx-.86)*100/Math.max(zoom,.001):0;
+ const shift=(u.tagShift||0)+(u.side?0:sx<.14?(.14-sx)*100/Math.max(zoom,.001):sx>.86?-(sx-.86)*100/Math.max(zoom,.001):0);
  const lift=u.tagLift||0;
  u.tagEl.style.transform=`translate(calc(-50% + ${shift.toFixed(1)}cqw),calc(-100% - ${lift}cqw))`;
  u.bubbleEl.style.transform=`translate(calc(-50% + ${shift.toFixed(1)}cqw),calc(-30% - ${lift}cqw))`;
@@ -2871,21 +2885,45 @@ function declutterTags(){
    (r.right>townRect.left&&r.left<townRect.right&&r.bottom>townRect.top&&r.top<townRect.bottom));
   if(onScreen&&!hide){
    const area=Math.max(1,r.width*r.height);
-   if(prot.some(pr=>overlap(r,pr)>area*.18))hide=true; // HUD·건물 라벨 침범 금지
-   else if(kept.some(kr=>overlap(r,kr)>area*.28))hide=true; // 낮은 우선순위가 먼저 숨음
+   if(prot.some(pr=>overlap(r,pr)>area*.2))hide=true; // HUD·건물 라벨 침범 금지
+   else if(kept.some(kr=>overlap(r,kr)>area*.5))hide=true; // 낮은 우선순위가 먼저 숨음
   }
   u.tagEl.style.visibility=hide?'hidden':'';
   if(onScreen&&!hide)kept.push(r);
  }
 }
-function render(){
- // 이름표 겹침 방지: 가까이 붙은 유닛은 이름표를 번갈아 한 단씩 올림
- const units=[...heroes,...enemies].filter(u=>u.hp>0||u.d).sort((a,b)=>a.x-b.x);
- let prev=null;
+let tagLayoutT=0;
+function layoutTags(){
+ // 이름표 겹침 방지: 화면 좌표로 추정해 겹치는 이름표를 최대 4단까지 위로 밀고,
+ // 그래도 겹치면 좌우로 비켜 세움. 앞쪽(남쪽)·헌터가 낮은 단을 먼저 차지.
+ const prio=u=>u===visitor?0:u.boss||u.ruler?1:u.named?2:3;
+ const units=[...heroes,...enemies,...(visitor?[visitor]:[]),...(apo?[apo]:[])]
+  .filter(u=>(u.hp>0||u.d||u===apo)&&u.el.style.display!=='none')
+  .sort((a,b)=>prio(a)-prio(b)||b.y-a.y);
+ const placed=[];
  for(const u of units){
-  u.tagLift=(prev&&Math.abs(u.x-prev.x)<10&&Math.abs(u.y-prev.y)<5&&!prev.tagLift)?3.6:0;
-  prev=u;
+  const txt=u.tagEl.textContent||'';
+  let tw=2.4;for(const ch of txt)tw+=ch.charCodeAt(0)>0x2000?2.8:1.6; // 글자폭 추정(cqw)
+  const sx=(u.x-(cam+50))*zoom,sy=(u.y-camY)*zoom*TILT-(u.h||10)*zoom*.92;
+  const w=tw*zoom,step=3.35*zoom*TILT;
+  let lv=0,sh=0;
+  outer:for(;lv<=5;lv++){
+   for(const q of placed){
+    if(Math.abs(sx-q.x)<(w+q.w)/2&&Math.abs(sy-lv*step-q.y)<3.45*zoom){
+     if(lv===5){sh=(sx>=q.x?1:-1)*Math.min(7,((w+q.w)/2-Math.abs(sx-q.x))/zoom+1.2);}
+     continue outer;
+    }
+   }
+   break;
+  }
+  u.tagLift=Math.min(lv,5)*3.35;u.tagShift=sh;
+  u.tagEl.classList.toggle('crowd',lv>=2);
+  placed.push({x:sx+sh*zoom,y:sy-Math.min(lv,5)*step,w});
  }
+}
+function render(){
+ const nowT=performance.now();
+ if(nowT-tagLayoutT>110){tagLayoutT=nowT;layoutTags();}
  for(const e of enemies)place(e);
  for(const h of heroes)place(h);
  if(visitor)place(visitor);
@@ -2993,7 +3031,7 @@ function slowHud(){
  for(const k in FAC){
   const el=facEls[k];
   if(!built(k))continue;
-  const txt=`${FAC[k].icon} ${FAC[k].name} ${S.b[k]}`+(S.b[k]<20&&!upLack(k).length?'▲':'');
+  const txt=`${FAC[k].name} ${S.b[k]}`+(S.b[k]<20&&!upLack(k).length?'▲':'');
   if(el.innerHTML!==txt)el.innerHTML=txt;
  }
 }
@@ -3020,7 +3058,7 @@ function toggleSpeed(target){
  S.speed=next;speedLabel();save();
  toast(!target&&next===1&&!S.speed3?'1배속 · 🔒 상점에서 3배속 팩 구매 시 이용 가능':next+'배속');
 }
-function speedLabel(){$('speedBtn').textContent=canDouble()?S.speed+'×':'2×🔒';}
+function speedLabel(){$('speedBtn').innerHTML=canDouble()?S.speed+'×':'2×<img class="pxicon" src="assets-pixel/ui/lock.png" alt="">';}
 
 /* ---------- 임시 결제: 실제 결제 연동 전까지 사용자가 직접 눌러 구매할 수 있는 임시 결제창.
    실제 돈은 나가지 않고, 구매 즉시 지급·저장된다. 나중에 실제 결제(PG/스토어)로 교체할 자리 ---------- */
@@ -3051,7 +3089,7 @@ function grantPack(k){
 
 /* ---------- 패널 ---------- */
 let advHero=null;
-function syncBuilt(){for(const k in FAC){lotEls[k].classList.toggle('unbuilt',!built(k));if(built(k))syncBldImg(k);facEls[k].style.display=built(k)?'':'none';}}
+function syncBuilt(){for(const k in FAC){lotEls[k].classList.toggle('unbuilt',!built(k));if(built(k))syncBldImg(k);facEls[k].style.display=built(k)?'':'none';for(const yd of yardEls[k]||[])yd.el.style.display=built(k)?'':'none';}}
 // 건물별 담당 NPC와 진열 선반 [아이콘, 이름, 수량/설명]. 수량 0 은 흐리게
 const matGoods=cats=>cats.map(c=>[MAT_CATS[c].icon,MAT_CATS[c].name,fmt(linkStock(c))+'개']);
 const gearGoods=()=>Object.keys(GEAR_KINDS).flatMap(k=>GEAR_VALUES.filter(v=>S.shopStock[k][stockKey(v)]>0).map(v=>[GEAR_KINDS[k].icon,gearName(k,v),S.shopStock[k][stockKey(v)]+'개']));
@@ -4014,6 +4052,7 @@ world.addEventListener('pointermove',e=>{
  if(drag.moved&&drag.bld){ // 건물 끌기 (화면은 고정)
   for(const el of [lotEls[drag.bld],facEls[drag.bld]]){el.classList.add('drag');
    el.style.transform=`translate(${dx/zoom}px,${dy/(zoom*TILT)}px)`+(el===facEls[drag.bld]?' translate(-50%,-30%) scaleY(1.19)':' scaleY(1.19)');}
+  for(const yd of yardEls[drag.bld]||[])yd.el.style.transform=`translate(${dx/zoom}px,${dy/(zoom*TILT)}px) `+yd.el.dataset.base;
  }else if(drag.moved){if(!stageW)measureStage();setCam(drag.cam-dx/stageW*100/zoom,drag.camY-dy/stageH*100/(zoom*TILT),zoom);slowHudSoon();}
 });
 world.addEventListener('wheel',e=>{
@@ -4094,6 +4133,31 @@ for(const k in FAC){
  el.dataset.k=k;lotEls[k]=el;
  const d=document.createElement('div');d.className='fac';d.dataset.k=k;$('facs').appendChild(d);facEls[k]=d;
 }
+/* 건물 앞마당 소품: 건물마다 테마 소품을 앞쪽 양 모서리에 고정 배치(배치를 따라감).
+   무작위 흩뿌리기와 달리 건물에 붙어 있어 수작업으로 꾸민 마을처럼 읽힘 */
+const YARD={hall:['lamp','fence','flower'],adv:['crystal','lamp','signpost'],tree:['flower','mushroom','fence'],
+ spring:['flower2','pebble','mushroom'],potion:['mushroom','flower3','crate'],hospital:['flower','fence','lamp'],
+ inn:['barrel','lamp','signpost'],food:['crate','barrel','signpost'],tavern:['barrel','barrel','lamp'],
+ weapon:['crate','signpost','barrel'],board:['signpost','fence','lamp'],trade:['crate','crate','barrel'],
+ forge:['barrel','crate','rock'],training:['fence','stump','signpost'],arena:['signpost','lamp','rock']};
+const yardEls={};
+for(const k in FAC){
+ const kinds=YARD[k]||['crate','lamp','flower'];
+ let seed=0;for(const ch of k)seed=seed*31+ch.charCodeAt(0);
+ const jit=n=>((seed>>n)%7)/7; // 건물마다 조금씩 다른 자리·크기 (결정적)
+ const spots=[[kinds[0],.05+jit(0)*.05,1.7,5.6],[kinds[1],.95-jit(3)*.05,1.7,5.2],
+  [kinds[2],(seed%2?.22:.78)+jit(6)*.06,3.1,4.4]];
+ yardEls[k]=spots.map(([kind,fx,fy,size],i)=>{
+  if(kind==='fence')size=9.5;if(kind==='lamp')size=5.4;if(kind==='crystal')size=5.8;
+  const d=document.createElement('img');d.className='deco-item yard-item';d.alt='';d.draggable=false;d.decoding='async';
+  d.src='assets-pixel/deco/'+kind+'.png';d.style.width=size+'cqw';
+  const base=((seed+i)%2?'translate(-50%,-100%) scale(-1,1) scaleY(1.19)':'translate(-50%,-100%) scaleY(1.19)');
+  d.style.transform=base;d.dataset.base=base;
+  $('deco').appendChild(d);
+  const rec={el:d,x:0,y:0,s:size,vis:true};decoItems.push(rec);
+  return {el:d,fx,fy,rec};
+ });
+}
 /* 마을 광장 표지판은 띄우지 않음 */
 /* ---------- 장식 흩뿌리기 (결정적 의사난수, 길·건물 자리 피함) ---------- */
 {let seed=1234567;const sr=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
@@ -4172,6 +4236,10 @@ function drawLayout(layout){
   tag.style.left=(130+px+w/2)/3.6+'%';tag.style.top=(py+h-2.2+100)/3+'%';tag.style.zIndex=Math.round(py+h+100)+1; // 이름표는 부지 밑변, 층은 그 y 기준(남쪽 헌터가 위로 지남)
   el.style.setProperty('--rot',rot+'deg');el.style.transform=`rotate(${rot}deg) scaleY(1.19)`;tag.style.transform='translate(-50%,-30%) scaleY(1.19)';
   el.classList.remove('drag');tag.classList.remove('drag');
+  for(const yd of yardEls[k]||[]){const wx=130+px+w*yd.fx,wy=py+h+yd.fy;
+   yd.el.style.left=(wx/3.6)+'%';yd.el.style.top=((wy+100)/3)+'%';
+   yd.el.style.zIndex=Math.round(wy+100)+2;yd.el.style.transform=yd.el.dataset.base;
+   yd.rec.x=wx;yd.rec.y=wy;}
   el.classList.toggle('sel',!!edit&&edit.sel===k);
  }
 }
